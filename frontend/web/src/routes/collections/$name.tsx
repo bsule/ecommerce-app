@@ -28,7 +28,13 @@ export const Route = createFileRoute('/collections/$name')({
     )
     return collection
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params, match }) => ({
+    links: [
+      {
+        rel: 'canonical',
+        href: `/collections/${encodeURIComponent(params.name)}${match.search.page && match.search.page > 1 ? `?page=${match.search.page}` : ''}`,
+      },
+    ],
     meta: loaderData
       ? [
           { title: `${loaderData.title} | Ecom` },

@@ -14,7 +14,17 @@
     "flags": [
       "best-seller"
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Play modes",
+        "value": "TV, tabletop, handheld"
+      },
+      {
+        "label": "TV connection",
+        "value": "Included dock"
+      }
+    ]
   },
   {
     "name": "Xbox Series S",
@@ -31,11 +41,25 @@
     "flags": [
       "sale"
     ],
-    "compare_at_price": "299.99"
+    "compare_at_price": "299.99",
+    "specs": [
+      {
+        "label": "Game format",
+        "value": "Digital"
+      },
+      {
+        "label": "Maximum frame rate",
+        "value": "Up to 120 FPS in supported games"
+      },
+      {
+        "label": "Resume feature",
+        "value": "Quick Resume"
+      }
+    ]
   },
   {
     "name": "iPhone 15",
-    "description": "iPhone 15. Forged in titanium and featuring the groundbreaking A17 Pro chip, a customizable Action button, and a more versatile Pro camera system.",
+    "description": "iPhone 15 features a 6.1-inch OLED display, an A16 Bionic chip, a 48 MP main camera, and USB-C charging.",
     "price": 899.99,
     "amount_in_stock": 9,
     "image": "iphone-15.png",
@@ -51,7 +75,25 @@
       "featured",
       "best-seller"
     ],
-    "compare_at_price": "999.99"
+    "compare_at_price": "999.99",
+    "specs": [
+      {
+        "label": "Chip",
+        "value": "A16 Bionic"
+      },
+      {
+        "label": "Display",
+        "value": "6.1-inch OLED"
+      },
+      {
+        "label": "Main camera",
+        "value": "48 MP"
+      },
+      {
+        "label": "Connector",
+        "value": "USB-C"
+      }
+    ]
   },
   {
     "name": "iPad Air",
@@ -69,7 +111,25 @@
       "sale",
       "new"
     ],
-    "compare_at_price": "449.99"
+    "compare_at_price": "449.99",
+    "specs": [
+      {
+        "label": "Chip",
+        "value": "Apple M2"
+      },
+      {
+        "label": "Display",
+        "value": "11-inch Liquid Retina"
+      },
+      {
+        "label": "Wireless",
+        "value": "Wi-Fi 6E"
+      },
+      {
+        "label": "Stylus compatibility",
+        "value": "Apple Pencil Pro"
+      }
+    ]
   },
   {
     "name": "Samsung Galaxy A15",
@@ -86,7 +146,25 @@
     "flags": [
       ""
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Network",
+        "value": "5G"
+      },
+      {
+        "label": "Rear cameras",
+        "value": "Triple lens"
+      },
+      {
+        "label": "Storage expansion",
+        "value": "Supported"
+      },
+      {
+        "label": "Charging",
+        "value": "Super Fast Charging"
+      }
+    ]
   },
   {
     "name": "Samsung Galaxy S23 FE",
@@ -103,7 +181,17 @@
     "flags": [
       "sale"
     ],
-    "compare_at_price": "599.99"
+    "compare_at_price": "599.99",
+    "specs": [
+      {
+        "label": "Rear cameras",
+        "value": "Triple lens"
+      },
+      {
+        "label": "Software features",
+        "value": "Galaxy AI"
+      }
+    ]
   },
   {
     "name": "MacBook Air 13-inch",
@@ -122,11 +210,25 @@
       "featured",
       "best-seller"
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Chip",
+        "value": "Apple M3"
+      },
+      {
+        "label": "Display size",
+        "value": "13-inch class"
+      },
+      {
+        "label": "Battery life",
+        "value": "Up to 18 hours"
+      }
+    ]
   },
   {
     "name": "Motorola One Ace",
-    "description": "With our most advanced low-light features on the 50MP camera, it’s easy to capture sharp and bright photos at night. Get power for the day by charging 50% of your battery in just 15 minutes. Enjoy a beautifully curved design featuring vegan leather. Access anything with one touch of the Quick Button—plus get 256GB of storage, Snapdragon performance, and a cinematic pOLED display. Day or night, Motorola edge is just right.",
+    "description": "Motorola One 5G Ace features a 6.7-inch display, a Snapdragon 750G processor, and a 5,000 mAh battery.",
     "price": 89.99,
     "amount_in_stock": 10,
     "image": "motorola-one-ace.jpg",
@@ -139,7 +241,25 @@
     "flags": [
       ""
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Chip",
+        "value": "Snapdragon 750G 5G"
+      },
+      {
+        "label": "Display",
+        "value": "6.7-inch"
+      },
+      {
+        "label": "Battery capacity",
+        "value": "5,000 mAh"
+      },
+      {
+        "label": "Main camera",
+        "value": "48 MP"
+      }
+    ]
   },
   {
     "name": "HP Envy 14\"",
@@ -156,7 +276,17 @@
     "flags": [
       "new"
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Display size",
+        "value": "14-inch class"
+      },
+      {
+        "label": "Form factor",
+        "value": "Convertible 2-in-1"
+      }
+    ]
   },
   {
     "name": "AirPods Max - Space Gray",
@@ -173,7 +303,25 @@
     "flags": [
       "featured"
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Fit",
+        "value": "Over-ear"
+      },
+      {
+        "label": "Driver",
+        "value": "Apple-designed dynamic driver"
+      },
+      {
+        "label": "Noise control",
+        "value": "Active Noise Cancellation and Transparency mode"
+      },
+      {
+        "label": "Spatial audio",
+        "value": "Dynamic head tracking"
+      }
+    ]
   },
   {
     "name": "LG C3 Series OLED",
@@ -190,7 +338,21 @@
     "flags": [
       "featured"
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Display technology",
+        "value": "OLED evo"
+      },
+      {
+        "label": "Processor",
+        "value": "α9 AI Processor Gen6"
+      },
+      {
+        "label": "Brightness feature",
+        "value": "Brightness Booster"
+      }
+    ]
   },
   {
     "name": "Microsoft Surface Pro",
@@ -208,7 +370,17 @@
       "sale",
       "best-seller"
     ],
-    "compare_at_price": "1099.99"
+    "compare_at_price": "1099.99",
+    "specs": [
+      {
+        "label": "Form factor",
+        "value": "2-in-1"
+      },
+      {
+        "label": "Software features",
+        "value": "Copilot experiences"
+      }
+    ]
   },
   {
     "name": "Apple Watch Series 10",
@@ -227,7 +399,21 @@
       "new",
       "best-seller"
     ],
-    "compare_at_price": "429.99"
+    "compare_at_price": "429.99",
+    "specs": [
+      {
+        "label": "Display",
+        "value": "Larger display area than the preceding generation"
+      },
+      {
+        "label": "Health features",
+        "value": "Sleep apnea notifications"
+      },
+      {
+        "label": "Charging",
+        "value": "Fast charging"
+      }
+    ]
   },
   {
     "name": "Apple Airpods 4",
@@ -245,7 +431,21 @@
       "new",
       "best-seller"
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Fit",
+        "value": "Open-ear"
+      },
+      {
+        "label": "Noise control",
+        "value": "Active Noise Cancellation and Transparency mode"
+      },
+      {
+        "label": "Sound modes",
+        "value": "Adaptive Audio"
+      }
+    ]
   },
   {
     "name": "Razer Huntsman TKL",
@@ -263,7 +463,21 @@
       "sale",
       "new"
     ],
-    "compare_at_price": "219.99"
+    "compare_at_price": "219.99",
+    "specs": [
+      {
+        "label": "Layout",
+        "value": "Tenkeyless"
+      },
+      {
+        "label": "Key features",
+        "value": "Rapid Trigger and Snap Tap"
+      },
+      {
+        "label": "Actuation",
+        "value": "Adjustable"
+      }
+    ]
   },
   {
     "name": "Basilisk V3 Gaming Mouse",
@@ -281,6 +495,16 @@
       "new",
       "best-seller"
     ],
-    "compare_at_price": null
+    "compare_at_price": null,
+    "specs": [
+      {
+        "label": "Device type",
+        "value": "Gaming mouse"
+      },
+      {
+        "label": "Use case",
+        "value": "PC gaming"
+      }
+    ]
   }
 ]

@@ -2,6 +2,7 @@ import {
   deleteCookie,
   getCookie,
   getRequestIP,
+  getRequest,
   setCookie,
 } from '@tanstack/react-start/server'
 import { django } from './django.server'
@@ -48,14 +49,24 @@ export function authenticatedClient(access?: string) {
   return api
 }
 
+const refreshes = new WeakMap<Request, ReturnType<typeof refreshAccess>>()
+
+function refreshAccess(refresh: string) {
+  return django().POST('/api/users/token/refresh/', { body: { refresh } })
+}
+
 export async function sessionClient() {
   const refresh = getCookie('ec_refresh')
   if (!refresh) return authenticatedClient()
   const access = getCookie('ec_access')
   if (access) return authenticatedClient(access)
-  const response = await django().POST('/api/users/token/refresh/', {
-    body: { refresh },
-  })
+  const request = getRequest()
+  let pending = refreshes.get(request)
+  if (!pending) {
+    pending = refreshAccess(refresh)
+    refreshes.set(request, pending)
+  }
+  const response = await pending
   if (response.data) {
     rememberSession({ access: response.data.access, refresh })
     return authenticatedClient(response.data.access)

@@ -1,18 +1,13 @@
+import { CatalogFilters } from '@/components/CatalogFilters'
 import { Suspense, useEffect, useRef } from 'react'
 import { AddToCart } from '@/components/AddToCart'
 import { Price } from '@/components/ProductCard'
 import { productQuery } from '@/lib/catalog'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { ClientOnly, createFileRoute, Link } from '@tanstack/react-router'
-import { Search } from 'lucide-react'
 import { CompareTray, SaveControls } from '@/components/SavedProducts'
 import { ProductCard } from '@/components/ProductCard'
-import {
-  catalogParams,
-  catalogSearch,
-  facetsQuery,
-  itemsQuery,
-} from '@/lib/catalog'
+import { catalogParams, catalogSearch, itemsQuery } from '@/lib/catalog'
 
 export const Route = createFileRoute('/search')({
   validateSearch: catalogSearch,
@@ -34,113 +29,17 @@ function Catalog() {
   const { quickView } = search
   const filters = catalogParams(search)
   const { data } = useSuspenseQuery(itemsQuery(filters))
-  const facets = useQuery(facetsQuery(filters)).data
   return (
     <main className="content collection">
       <h1>
         {search.on_sale ? 'Deals' : search.new ? 'New arrivals' : 'Shop all'}
       </h1>
-      <ClientOnly>
-        <form
-          className="filters"
-          key={JSON.stringify(search)}
-          onSubmit={(event) => {
-            event.preventDefault()
-            const form = new FormData(event.currentTarget)
-            void navigate({
-              search: catalogSearch.parse({
-                ...search,
-                q: String(form.get('q')).trim() || undefined,
-                sort: form.get('sort'),
-                brand: form.get('brand') || undefined,
-                category: form.get('category') || undefined,
-                min_price: form.get('min_price') || undefined,
-                max_price: form.get('max_price') || undefined,
-                in_stock: form.has('in_stock') || undefined,
-                page: undefined,
-              }),
-            })
-          }}
-        >
-          <input
-            aria-label="Search products"
-            type="search"
-            maxLength={100}
-            name="q"
-            placeholder="Search products"
-            defaultValue={search.q}
-          />
-          <select
-            aria-label="Sort products"
-            name="sort"
-            defaultValue={search.sort ?? 'relevance'}
-          >
-            <option value="relevance">Best match</option>
-            <option value="featured">Featured</option>
-            <option value="price_asc">Price low to high</option>
-            <option value="price_desc">Price high to low</option>
-            <option value="newest">Newest</option>
-            <option value="rating">Top rated</option>
-          </select>
-          {facets && (
-            <>
-              <select
-                aria-label="Category"
-                name="category"
-                defaultValue={search.category ?? ''}
-              >
-                <option value="">All categories</option>
-                {facets.categories.map((category) => (
-                  <option key={category.slug} value={category.slug ?? ''}>
-                    {category.name} ({category.count})
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Brand"
-                name="brand"
-                defaultValue={search.brand ?? ''}
-              >
-                <option value="">All brands</option>
-                {facets.brands.map((brand) => (
-                  <option key={brand.slug} value={brand.slug ?? ''}>
-                    {brand.name} ({brand.count})
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
-          <input
-            aria-label="Minimum price"
-            type="number"
-            step="0.01"
-            min="0"
-            name="min_price"
-            placeholder="Min price"
-            defaultValue={search.min_price}
-          />
-          <input
-            aria-label="Maximum price"
-            type="number"
-            step="0.01"
-            min="0"
-            name="max_price"
-            placeholder="Max price"
-            defaultValue={search.max_price}
-          />
-          <label>
-            <input
-              type="checkbox"
-              name="in_stock"
-              defaultChecked={search.in_stock}
-            />{' '}
-            In stock
-          </label>
-          <button className="button" type="submit">
-            <Search size={16} /> Apply
-          </button>
-        </form>
-      </ClientOnly>
+      <CatalogFilters
+        search={filters}
+        apply={(next) => {
+          void navigate({ search: next })
+        }}
+      />
       <p className="muted">
         {data.count} {data.count === 1 ? 'product' : 'products'}
       </p>
@@ -153,6 +52,7 @@ function Catalog() {
               <ClientOnly>
                 <Link
                   className="quick-link"
+                  data-quick-view={item.slug}
                   to="/search"
                   search={{ ...filters, quickView: item.slug }}
                   mask={{
@@ -216,8 +116,16 @@ function QuickView({ slug, close }: { slug: string; close: () => void }) {
   useEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
-    return () => dialog?.close()
-  }, [])
+    return () => {
+      dialog?.close()
+      requestAnimationFrame(() => {
+        const opener = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-quick-view]'),
+        ).find((element) => element.dataset.quickView === slug)
+        opener?.focus({ preventScroll: true })
+      })
+    }
+  }, [slug])
 
   return (
     <dialog
@@ -262,7 +170,7 @@ function QuickProduct({ slug }: { slug: string }) {
         <h2 id="quick-title">{item.name}</h2>
         <Price price={item.price} original={item.compare_at_price} />
         <p>{item.short_description}</p>
-        <AddToCart id={item.id} available={item.in_stock} />
+        <AddToCart product={item} />
         <Link to="/products/$slug" params={{ slug }}>
           View full details
         </Link>

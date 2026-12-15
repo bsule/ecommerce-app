@@ -98,3 +98,124 @@ test('opens search by shortcut and selects a product using the keyboard', async 
   await result.press('Enter')
   await expect(page).toHaveURL('/products/iphone-15')
 })
+
+test('filters a department and restores its filter on reload', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByText('Departments', { exact: true }).click()
+  await page.getByRole('link', { name: 'Phones', exact: true }).click()
+  await page.getByRole('searchbox', { name: 'Search products' }).fill('iPhone')
+  await page.getByRole('button', { name: 'Apply' }).click()
+  await expect(page).toHaveURL(/\/c\/phones\?q=iPhone/)
+  await page.reload()
+  await expect(
+    page.getByRole('searchbox', { name: 'Search products' }),
+  ).toHaveValue('iPhone')
+  await expect(page.getByRole('link', { name: /iPhone 15/ })).toBeVisible()
+})
+
+test('low-motion mobile keyboard navigation restores quick-view focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/search?q=iPhone')
+  const opener = page.getByRole('link', { name: 'Quick view', exact: true })
+  await opener.focus()
+  await opener.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'iPhone 15' })
+  await expect(dialog).toBeVisible()
+  await expect(
+    dialog.getByRole('button', { name: 'Close quick view' }),
+  ).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(opener).toBeFocused()
+})
+
+test('syncs saved products across tabs', async ({ context, page }) => {
+  const other = await context.newPage()
+  await other.goto('/wishlist')
+  await expect(other.getByText('Your wishlist is empty.')).toBeVisible()
+  await page.goto('/search?q=iPhone')
+  const save = page.getByRole('button', { name: 'Save iPhone 15' })
+  await save.click()
+  await expect(other.getByRole('heading', { name: 'iPhone 15' })).toBeVisible()
+  await save.click()
+  await expect(other.getByText('Your wishlist is empty.')).toBeVisible()
+})
+
+test('renders parseable product and breadcrumb metadata', async ({ page }) => {
+  await page.goto('/products/iphone-15')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    '/products/iphone-15',
+  )
+  const metadata = await page
+    .locator('script[type="application/ld+json"]')
+    .allTextContents()
+  const payloads = metadata.map((text) => JSON.parse(text))
+  expect(payloads).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        '@type': 'Product',
+        sku: 'iphone-15',
+        offers: expect.objectContaining({ priceCurrency: 'USD' }),
+      }),
+      expect.objectContaining({
+        '@type': 'BreadcrumbList',
+        itemListElement: expect.arrayContaining([
+          expect.objectContaining({ name: 'iPhone 15' }),
+        ]),
+      }),
+    ]),
+  )
+})
+
+test('walks from the mobile catalog to the next page with keyboard controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/search')
+  const sort = page.getByRole('combobox', { name: 'Sort products' })
+  await sort.focus()
+  await sort.selectOption('price_desc')
+  await sort.press('Tab')
+  const apply = page.getByRole('button', { name: 'Apply' })
+  await apply.focus()
+  await apply.press('Enter')
+  await expect(page).toHaveURL(/sort=price_desc/)
+  const pageTwo = page
+    .getByRole('navigation', { name: 'Product pages' })
+    .getByRole('link', { name: '2' })
+  await pageTwo.focus()
+  await pageTwo.press('Enter')
+  await expect(page).toHaveURL(/page=2/)
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Product pages' })
+      .getByRole('link', { name: '2' }),
+  ).toHaveAttribute('aria-current', 'page')
+})
+
+test('remembers submitted searches after reload and clears them on request', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Search products' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Search products' })
+  const input = dialog.getByRole('searchbox', { name: 'Search catalog' })
+  await input.fill('not in the catalogue')
+  await input.press('Enter')
+  await expect(page.getByText('No products match these filters.')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Search products' }).click()
+  await expect(
+    dialog.getByRole('link', { name: 'not in the catalogue' }),
+  ).toBeVisible()
+  await dialog.getByRole('button', { name: 'Clear', exact: true }).click()
+  await expect(
+    dialog.getByRole('heading', { name: 'Recent searches' }),
+  ).toHaveCount(0)
+})

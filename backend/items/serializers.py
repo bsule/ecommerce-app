@@ -4,7 +4,7 @@ from django.conf import settings
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from .models import items
+from .models import Brand, Category, items
 
 
 class CatalogReferenceSerializer(serializers.Serializer):
@@ -90,6 +90,41 @@ class ItemDetailSerializer(ItemSummarySerializer):
             *primary,
             *({"url": media_url(image.image), "alt": image.alt} for image in item.images.all()),
         ]
+
+
+class ItemWriteSerializer(serializers.ModelSerializer):
+    brand = serializers.SlugRelatedField(slug_field="slug", queryset=Brand.objects.all())
+    category = serializers.SlugRelatedField(
+        slug_field="slug", queryset=Category.objects.exclude(slug__isnull=True)
+    )
+    stock = serializers.IntegerField(source="amount_in_stock", min_value=0, required=False)
+    specs = ProductSpecSerializer(many=True, required=False)
+
+    class Meta:
+        model = items
+        fields = (
+            "name",
+            "slug",
+            "brand",
+            "category",
+            "price",
+            "compare_at_price",
+            "stock",
+            "description",
+            "short_description",
+            "is_active",
+            "is_featured",
+            "specs",
+        )
+
+    def validate(self, data):
+        price = data.get("price", getattr(self.instance, "price", None))
+        compare_at_price = data.get(
+            "compare_at_price", getattr(self.instance, "compare_at_price", None)
+        )
+        if compare_at_price is not None and price is not None and compare_at_price <= price:
+            raise serializers.ValidationError({"compare_at_price": "Must be greater than price."})
+        return data
 
 
 class ItemFilters(serializers.Serializer):

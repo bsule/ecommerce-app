@@ -2,8 +2,24 @@ import { useDebouncedValue } from '@tanstack/react-pacer'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
+import { Price } from '@/components/ProductCard'
 import { useEffect, useRef, useState } from 'react'
-import { itemsQuery } from '@/lib/catalog'
+import { categoriesQuery, itemsQuery } from '@/lib/catalog'
+
+const recentKey = 'ecom.search.recent'
+
+function readRecent(): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(recentKey) ?? '[]')
+    return Array.isArray(value)
+      ? value
+          .filter((entry): entry is string => typeof entry === 'string')
+          .slice(0, 6)
+      : []
+  } catch {
+    return []
+  }
+}
 
 export function SearchPalette() {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -12,11 +28,40 @@ export function SearchPalette() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [recent, setRecent] = useState<string[]>([])
+  function remember(text: string) {
+    const value = text.trim()
+    if (!value) return
+    const latest = [
+      value,
+      ...readRecent().filter(
+        (term) => term.toLowerCase() !== value.toLowerCase(),
+      ),
+    ].slice(0, 6)
+    setRecent(latest)
+    try {
+      localStorage.setItem(recentKey, JSON.stringify(latest))
+    } catch {
+      /* Storage is optional. */
+    }
+  }
   const [debounced] = useDebouncedValue(query.trim(), { wait: 200 })
   const results = useQuery({
-    ...itemsQuery({ q: debounced, sort: 'relevance' }),
+    ...itemsQuery({ q: debounced, sort: 'relevance', page_size: 6 }),
     enabled: open && debounced.length >= 2,
   })
+  const categories = useQuery({ ...categoriesQuery, enabled: open })
+  const matchingCategories =
+    debounced.length >= 2
+      ? (categories.data ?? [])
+          .flatMap((category) => [category, ...category.children])
+          .filter(
+            (category) =>
+              category.slug &&
+              category.name.toLowerCase().includes(debounced.toLowerCase()),
+          )
+          .slice(0, 5)
+      : []
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       const target = event.target
@@ -30,6 +75,7 @@ export function SearchPalette() {
         event.preventDefault()
         if (!dialog.current?.open) {
           dialog.current?.showModal()
+          setRecent(readRecent())
           setOpen(true)
           input.current?.focus()
         }
@@ -45,6 +91,7 @@ export function SearchPalette() {
         aria-label="Search products"
         onClick={() => {
           dialog.current?.showModal()
+          setRecent(readRecent())
           setOpen(true)
           input.current?.focus()
         }}
@@ -71,6 +118,7 @@ export function SearchPalette() {
             className="stack-form"
             onSubmit={(event) => {
               event.preventDefault()
+              remember(query)
               dialog.current?.close()
               void navigate({
                 to: '/search',
@@ -96,6 +144,69 @@ export function SearchPalette() {
               />
             </label>
           </form>
+          {!query.trim() && (
+            <div className="search-links">
+              {recent.length > 0 && (
+                <>
+                  <div className="section-heading">
+                    <h3>Recent searches</h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          localStorage.removeItem(recentKey)
+                        } catch {
+                          /* Storage is optional. */
+                        }
+                        setRecent([])
+                      }}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <ul>
+                    {recent.map((term) => (
+                      <li key={term}>
+                        <Link
+                          to="/search"
+                          search={{ q: term }}
+                          onClick={() => {
+                            remember(term)
+                            dialog.current?.close()
+                          }}
+                        >
+                          {term}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <nav aria-label="Popular collections">
+                <Link
+                  to="/collections/$name"
+                  params={{ name: 'deals' }}
+                  onClick={() => dialog.current?.close()}
+                >
+                  Deals
+                </Link>
+                <Link
+                  to="/collections/$name"
+                  params={{ name: 'new-arrivals' }}
+                  onClick={() => dialog.current?.close()}
+                >
+                  New arrivals
+                </Link>
+                <Link
+                  to="/collections/$name"
+                  params={{ name: 'best-sellers' }}
+                  onClick={() => dialog.current?.close()}
+                >
+                  Best sellers
+                </Link>
+              </nav>
+            </div>
+          )}
           {results.isFetching && <p role="status">Searching…</p>}
           {debounced.length >= 2 && results.data?.count === 0 && (
             <p>No matching products</p>
@@ -123,27 +234,83 @@ export function SearchPalette() {
                   item.slug && (
                     <li key={item.id}>
                       <Link
+                        className="palette-result"
+                        aria-label={item.name}
                         to="/products/$slug"
                         params={{ slug: item.slug }}
-                        onClick={() => dialog.current?.close()}
+                        onClick={() => {
+                          remember(query)
+                          dialog.current?.close()
+                        }}
                       >
-                        {item.name}
+                        {item.image && (
+                          <img
+                            src={item.image}
+                            alt=""
+                            width={36}
+                            height={36}
+                            loading="lazy"
+                          />
+                        )}
+                        <span>{highlight(item.name, debounced)}</span>
+                        <span className="muted">{item.brand?.name}</span>
+                        <Price price={item.price} />
                       </Link>
                     </li>
                   ),
               )}
             </ul>
           )}
+          {matchingCategories.length > 0 && (
+            <section className="search-links" aria-label="Matching categories">
+              <h3>Categories</h3>
+              <ul>
+                {matchingCategories.map(
+                  (category) =>
+                    category.slug && (
+                      <li key={category.slug}>
+                        <Link
+                          to="/c/$slug"
+                          params={{ slug: category.slug }}
+                          onClick={() => {
+                            remember(query)
+                            dialog.current?.close()
+                          }}
+                        >
+                          {category.name}
+                        </Link>
+                      </li>
+                    ),
+                )}
+              </ul>
+            </section>
+          )}
           <Link
             className="button"
             to="/search"
             search={{ q: query.trim() || undefined }}
-            onClick={() => dialog.current?.close()}
+            onClick={() => {
+              remember(query)
+              dialog.current?.close()
+            }}
           >
             View search results
           </Link>
         </div>
       </dialog>
+    </>
+  )
+}
+
+function highlight(text: string, query: string) {
+  const start = text.toLowerCase().indexOf(query.toLowerCase())
+  return start < 0 || !query ? (
+    text
+  ) : (
+    <>
+      {text.slice(0, start)}
+      <mark>{text.slice(start, start + query.length)}</mark>
+      {text.slice(start + query.length)}
     </>
   )
 }

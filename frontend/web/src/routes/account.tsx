@@ -25,7 +25,7 @@ function Account() {
   const logout = useMutation({
     mutationFn: () => signOut(),
     onSuccess: async () => {
-      client.removeQueries({ queryKey: ['cart'] })
+      await client.resetQueries({ queryKey: ['cart'] })
       await router.navigate({ to: '/' })
       await router.invalidate()
     },

@@ -12,7 +12,7 @@ export function AuthForm({
   destination,
 }: {
   signup?: boolean
-  destination?: '/checkout'
+  destination?: string
 }) {
   const router = useRouter()
   const navigate = useNavigate()
@@ -38,9 +38,10 @@ export function AuthForm({
     },
     onSuccess: async (result) => {
       if (!result.user) return
-      client.removeQueries({ queryKey: ['cart'] })
+      await client.resetQueries({ queryKey: ['cart'] })
       await router.invalidate()
-      await navigate({ to: destination ?? '/account' })
+      if (destination) await navigate({ href: destination })
+      else await navigate({ to: '/account' })
     },
   })
   return (

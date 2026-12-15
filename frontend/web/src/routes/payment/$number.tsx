@@ -22,7 +22,11 @@ import {
 export const Route = createFileRoute('/payment/$number')({
   ssr: false,
   loader: async ({ params }) => {
-    if (!(await getSession())) throw redirect({ to: '/login' })
+    if (!(await getSession()))
+      throw redirect({
+        to: '/login',
+        search: { redirect: `/payment/${params.number}` },
+      })
     const [payment, config] = await Promise.all([
       resumeStripePayment({ data: params.number }),
       getPaymentConfig(),

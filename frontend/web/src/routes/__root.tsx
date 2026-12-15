@@ -1,4 +1,5 @@
-import { CartDrawer } from '@/components/CartDrawer'
+import { DepartmentMenu } from '@/components/DepartmentMenu'
+import { CartLauncher } from '@/components/CartLauncher'
 import { getPreferences, setTheme } from '@/lib/theme'
 import { SearchPalette } from '@/components/SearchPalette'
 import {
@@ -48,6 +49,9 @@ function RootDocument({ children }: { children: ReactNode }) {
               Ecom<span>.</span>
             </Link>
             <nav aria-label="Shop">
+              <ClientOnly>
+                <DepartmentMenu />
+              </ClientOnly>
               <Link to="/search" search={{}}>
                 Shop all
               </Link>
@@ -65,7 +69,7 @@ function RootDocument({ children }: { children: ReactNode }) {
               <UserCircle size={22} />
             </Link>
             <ClientOnly>
-              <CartDrawer />
+              <CartLauncher />
             </ClientOnly>
             <ClientOnly>
               <SearchPalette />

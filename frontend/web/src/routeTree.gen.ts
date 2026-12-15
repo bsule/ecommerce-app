@@ -21,12 +21,14 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as DevDesignRouteImport } from './routes/[_]dev.design'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminProductsRouteImport } from './routes/admin/products'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as CSlugRouteImport } from './routes/c/$slug'
 import { Route as CollectionsNameRouteImport } from './routes/collections/$name'
+import { Route as ConfirmationNumberRouteImport } from './routes/confirmation/$number'
 import { Route as OrderNumberRouteImport } from './routes/order/$number'
 import { Route as PaymentNumberRouteImport } from './routes/payment/$number'
 import { Route as ProductsSlugRouteImport } from './routes/products/$slug'
@@ -91,6 +93,11 @@ const WishlistRoute = WishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevDesignRoute = DevDesignRouteImport.update({
+  id: '/_dev/design',
+  path: '/_dev/design',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -119,6 +126,11 @@ const CSlugRoute = CSlugRouteImport.update({
 const CollectionsNameRoute = CollectionsNameRouteImport.update({
   id: '/collections/$name',
   path: '/collections/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfirmationNumberRoute = ConfirmationNumberRouteImport.update({
+  id: '/confirmation/$number',
+  path: '/confirmation/$number',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrderNumberRoute = OrderNumberRouteImport.update({
@@ -150,11 +162,13 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wishlist': typeof WishlistRoute
+  '/_dev/design': typeof DevDesignRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/api/health': typeof ApiHealthRoute
   '/c/$slug': typeof CSlugRoute
   '/collections/$name': typeof CollectionsNameRoute
+  '/confirmation/$number': typeof ConfirmationNumberRoute
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -172,11 +186,13 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wishlist': typeof WishlistRoute
+  '/_dev/design': typeof DevDesignRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/api/health': typeof ApiHealthRoute
   '/c/$slug': typeof CSlugRoute
   '/collections/$name': typeof CollectionsNameRoute
+  '/confirmation/$number': typeof ConfirmationNumberRoute
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -196,11 +212,13 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wishlist': typeof WishlistRoute
+  '/_dev/design': typeof DevDesignRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/api/health': typeof ApiHealthRoute
   '/c/$slug': typeof CSlugRoute
   '/collections/$name': typeof CollectionsNameRoute
+  '/confirmation/$number': typeof ConfirmationNumberRoute
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -221,11 +239,13 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/wishlist'
+    | '/_dev/design'
     | '/admin/orders'
     | '/admin/products'
     | '/api/health'
     | '/c/$slug'
     | '/collections/$name'
+    | '/confirmation/$number'
     | '/order/$number'
     | '/payment/$number'
     | '/products/$slug'
@@ -243,11 +263,13 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/wishlist'
+    | '/_dev/design'
     | '/admin/orders'
     | '/admin/products'
     | '/api/health'
     | '/c/$slug'
     | '/collections/$name'
+    | '/confirmation/$number'
     | '/order/$number'
     | '/payment/$number'
     | '/products/$slug'
@@ -266,11 +288,13 @@ export interface FileRouteTypes {
     | '/signup'
     | '/sitemap.xml'
     | '/wishlist'
+    | '/_dev/design'
     | '/admin/orders'
     | '/admin/products'
     | '/api/health'
     | '/c/$slug'
     | '/collections/$name'
+    | '/confirmation/$number'
     | '/order/$number'
     | '/payment/$number'
     | '/products/$slug'
@@ -290,9 +314,11 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WishlistRoute: typeof WishlistRoute
+  DevDesignRoute: typeof DevDesignRoute
   ApiHealthRoute: typeof ApiHealthRoute
   CSlugRoute: typeof CSlugRoute
   CollectionsNameRoute: typeof CollectionsNameRoute
+  ConfirmationNumberRoute: typeof ConfirmationNumberRoute
   OrderNumberRoute: typeof OrderNumberRoute
   PaymentNumberRoute: typeof PaymentNumberRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
@@ -384,6 +410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_dev/design': {
+      id: '/_dev/design'
+      path: '/_dev/design'
+      fullPath: '/_dev/design'
+      preLoaderRoute: typeof DevDesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -424,6 +457,13 @@ declare module '@tanstack/react-router' {
       path: '/collections/$name'
       fullPath: '/collections/$name'
       preLoaderRoute: typeof CollectionsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confirmation/$number': {
+      id: '/confirmation/$number'
+      path: '/confirmation/$number'
+      fullPath: '/confirmation/$number'
+      preLoaderRoute: typeof ConfirmationNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/order/$number': {
@@ -477,9 +517,11 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   WishlistRoute: WishlistRoute,
+  DevDesignRoute: DevDesignRoute,
   ApiHealthRoute: ApiHealthRoute,
   CSlugRoute: CSlugRoute,
   CollectionsNameRoute: CollectionsNameRoute,
+  ConfirmationNumberRoute: ConfirmationNumberRoute,
   OrderNumberRoute: OrderNumberRoute,
   PaymentNumberRoute: PaymentNumberRoute,
   ProductsSlugRoute: ProductsSlugRoute,

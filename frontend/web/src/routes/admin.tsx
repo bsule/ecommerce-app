@@ -9,9 +9,10 @@ import { getSession } from '@/lib/commerce'
 
 export const Route = createFileRoute('/admin')({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const user = await getSession()
-    if (!user) throw redirect({ to: '/login' })
+    if (!user)
+      throw redirect({ to: '/login', search: { redirect: location.pathname } })
     if (!user.is_staff) throw notFound()
   },
   head: () => ({ meta: [{ name: 'robots', content: 'noindex,nofollow' }] }),

@@ -71,3 +71,13 @@ def test_change_password(django_user_model):
     assert client.post("/api/users/me/password/", payload).status_code == 204
     user.refresh_from_db()
     assert user.check_password(payload["new_password"])
+
+
+def test_sign_in_rate_limit_returns_retry_after():
+    client = APIClient()
+    for _ in range(10):
+        assert client.post("/api/users/login/", {}, format="json").status_code == 400
+    response = client.post("/api/users/login/", {}, format="json")
+    assert response.status_code == 429
+    assert int(response["Retry-After"]) > 0
+    assert response.json()["code"] == "throttled"

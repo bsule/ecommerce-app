@@ -81,7 +81,11 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "600/min", "user": "1200/min", "auth": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "600/min",
+        "user": "1200/min",
+        "auth": env("DJANGO_AUTH_THROTTLE_RATE", default="10/min"),
+    },
     "NUM_PROXIES": env.int("TRUSTED_PROXY_COUNT", default=1),
     "COERCE_DECIMAL_TO_STRING": True,
     "PAGE_SIZE": 12,

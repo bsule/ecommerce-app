@@ -82,6 +82,7 @@ class Command(BaseCommand):
                 "specs": [
                     {"label": "Brand", "value": brand.name},
                     {"label": "Category", "value": categories[row["category"]].name},
+                    *row["specs"],
                 ],
             }
             save = (

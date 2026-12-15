@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -19,6 +20,11 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        super().clean()
+        if self.parent_id and any(node.pk == self.pk for node in self.parent.breadcrumbs()):
+            raise ValidationError({"parent": "A category cannot be its own ancestor."})
 
     def breadcrumbs(self):
         current = self
@@ -87,6 +93,16 @@ class items(models.Model):
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        super().clean()
+        if not isinstance(self.specs, list) or any(
+            not isinstance(spec, dict)
+            or set(spec) != {"label", "value"}
+            or not all(isinstance(value, str) and value.strip() for value in spec.values())
+            for spec in self.specs
+        ):
+            raise ValidationError({"specs": "Provide a list of non-empty label and value pairs."})
 
     def save(self, *args, **kwargs):
         if not self.slug:

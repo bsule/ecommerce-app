@@ -15,24 +15,25 @@ const sort = z.enum([
   'discount',
 ])
 
+const priceParam = z
+  .union([z.string(), z.number()])
+  .transform(String)
+  .pipe(z.string().regex(/^\d+(\.\d{1,2})?$/))
+  .optional()
+  .catch(undefined)
+
 export const catalogSearch = z.object({
   quickView: z.string().optional().catch(undefined),
   ids: z.string().optional().catch(undefined),
-  q: z.string().trim().max(100).optional().catch(undefined),
+  q: z.string().trim().min(1).max(100).optional().catch(undefined),
   sort: sort.optional().catch(undefined),
   page: z.number().int().positive().optional().catch(undefined),
-  min_price: z
-    .string()
-    .regex(/^\d+(\.\d{1,2})?$/)
-    .optional()
-    .catch(undefined),
-  max_price: z
-    .string()
-    .regex(/^\d+(\.\d{1,2})?$/)
-    .optional()
-    .catch(undefined),
+  page_size: z.number().int().min(1).max(48).optional().catch(undefined),
+  min_price: priceParam,
+  max_price: priceParam,
   category: z.string().optional().catch(undefined),
-  brand: z.string().optional().catch(undefined),
+  brand: z.string().min(1).optional().catch(undefined),
+  featured: z.boolean().optional().catch(undefined),
   on_sale: z.boolean().optional().catch(undefined),
   new: z.boolean().optional().catch(undefined),
   in_stock: z.boolean().optional().catch(undefined),
@@ -134,3 +135,15 @@ export const facetsQuery = (params: CatalogSearch) =>
     queryFn: () => getFacets({ data: params }),
     staleTime: 60_000,
   })
+
+const getCategories = createServerFn().handler(async () => {
+  const result = await django().GET('/api/categories/')
+  if (!result.data) throw new Error('Categories are unavailable.')
+  return result.data
+})
+
+export const categoriesQuery = queryOptions({
+  queryKey: ['catalog-categories'],
+  queryFn: () => getCategories(),
+  staleTime: 60_000,
+})

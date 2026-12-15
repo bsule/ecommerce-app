@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
@@ -5,10 +7,43 @@ import { RecentlyViewed } from '@/components/SavedProducts'
 import { ProductCard } from '@/components/ProductCard'
 import { itemsQuery } from '@/lib/catalog'
 
-const featured = itemsQuery()
+const featured = itemsQuery({ featured: true })
+const rails = [
+  {
+    title: 'Shop the deals',
+    collection: 'deals',
+    query: itemsQuery({ on_sale: true, sort: 'discount' }),
+  },
+  {
+    title: 'New arrivals',
+    collection: 'new-arrivals',
+    query: itemsQuery({ new: true, sort: 'newest' }),
+  },
+  {
+    title: 'Best sellers',
+    collection: 'best-sellers',
+    query: itemsQuery({ sort: 'best_selling' }),
+  },
+] as const
 
 export const Route = createFileRoute('/')({
-  loader: ({ context }) => context.queryClient.ensureQueryData(featured),
+  loader: ({ context }) => {
+    for (const rail of rails) void context.queryClient.prefetchQuery(rail.query)
+    return context.queryClient.ensureQueryData(featured)
+  },
+  head: () => ({
+    links: [{ rel: 'canonical', href: '/' }],
+    meta: [
+      { title: 'Ecom | Electronics and accessories' },
+      {
+        name: 'description',
+        content: 'Shop phones, computers, audio and accessories at Ecom.',
+      },
+      { property: 'og:title', content: 'Ecom | Electronics and accessories' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
+    ],
+  }),
   component: Home,
 })
 
@@ -28,7 +63,13 @@ function Home() {
           </div>
           {hero?.image && hero.slug && (
             <Link to="/products/$slug" params={{ slug: hero.slug }}>
-              <img src={hero.image} alt={hero.name} fetchPriority="high" />
+              <img
+                src={hero.image}
+                alt={hero.name}
+                width={640}
+                height={480}
+                fetchPriority="high"
+              />
             </Link>
           )}
         </section>
@@ -76,7 +117,35 @@ function Home() {
           ))}
         </div>
       </section>
+      {rails.map((rail) => (
+        <Suspense
+          key={rail.collection}
+          fallback={<Skeleton className="my-6 h-40" />}
+        >
+          <MerchandisingRail rail={rail} />
+        </Suspense>
+      ))}
       <RecentlyViewed />
     </main>
+  )
+}
+
+function MerchandisingRail({ rail }: { rail: (typeof rails)[number] }) {
+  const { data } = useSuspenseQuery(rail.query)
+  if (data.results.length === 0) return null
+  return (
+    <section className="collection">
+      <div className="section-heading">
+        <h2>{rail.title}</h2>
+        <Link to="/collections/$name" params={{ name: rail.collection }}>
+          View collection <ArrowUpRight size={16} />
+        </Link>
+      </div>
+      <div className="products">
+        {data.results.slice(0, 4).map((item) => (
+          <ProductCard key={item.id} item={item} />
+        ))}
+      </div>
+    </section>
   )
 }

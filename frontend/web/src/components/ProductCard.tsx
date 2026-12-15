@@ -28,8 +28,12 @@ export function ProductCard({
 }) {
   if (!item.slug) return null
   return (
-    <Link className="product" to="/products/$slug" params={{ slug: item.slug }}>
+    <Link
+      className="product"
+      to="/products/$slug"
+      params={{ slug: item.slug }}
       viewTransition
+    >
       <div
         className="product-image"
         style={

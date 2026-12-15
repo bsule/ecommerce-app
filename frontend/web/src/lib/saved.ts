@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-db'
 import { useSyncExternalStore } from 'react'
 import type { components } from '@/lib/api/schema.gen'
+import { takeViewedQueue } from '@/lib/viewed-queue'
 
 type Product = components['schemas']['ItemSummary']
 type CollectionName = 'wishlist' | 'compare' | 'recent'
@@ -48,20 +49,28 @@ export function useSaved(name: CollectionName) {
   return data?.map((row) => row.product) ?? []
 }
 
-export function toggleSaved(name: 'wishlist' | 'compare', product: Product) {
+export async function toggleSaved(
+  name: 'wishlist' | 'compare',
+  product: Product,
+) {
   const collection = getCollection(name)
   if (!collection) return
+  await collection.preload()
   if (collection.has(product.id)) {
-    collection.delete(product.id)
+    await collection.delete(product.id).when('settled')
   } else if (name === 'wishlist' || collection.size < 4) {
-    collection.insert({ id: product.id, product, savedAt: Date.now() })
+    await collection
+      .insert({ id: product.id, product, savedAt: Date.now() })
+      .when('settled')
   }
+  window.dispatchEvent(new Event('ecom-saved-change'))
 }
 
-export function recordViewed(product: Product) {
+export async function recordViewed(product: Product) {
   const collection = getCollection('recent')
   if (!collection) return
-  void collection.preload().then(() => {
+  await collection.preload()
+  {
     const savedAt = Date.now()
     if (collection.has(product.id)) {
       collection.update(product.id, (row) => {
@@ -75,5 +84,9 @@ export function recordViewed(product: Product) {
       .sort((a, b) => b.savedAt - a.savedAt)
       .slice(12)
     if (expired.length) collection.delete(expired.map((row) => row.id))
-  })
+  }
+}
+
+export async function flushViewedQueue() {
+  for (const product of takeViewedQueue().reverse()) await recordViewed(product)
 }

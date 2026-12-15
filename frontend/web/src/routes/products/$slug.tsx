@@ -4,10 +4,10 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Suspense, useEffect } from 'react'
 import { RecentlyViewed, SaveControls } from '@/components/SavedProducts'
-import { recordViewed } from '@/lib/saved'
+import { queueViewed } from '@/lib/viewed-queue'
 import { Reviews } from '@/components/Reviews'
 import { reviewsQuery, reviewsSearch } from '@/lib/reviews'
-import { AddToCart } from '@/components/AddToCart'
+import { ProductPurchase } from '@/components/ProductPurchase'
 import { Price, ProductCard } from '@/components/ProductCard'
 import { productQuery, relatedQuery } from '@/lib/catalog'
 
@@ -33,6 +33,7 @@ export const Route = createFileRoute('/products/$slug')({
       ? [
           { title: `${loaderData.name} | Ecom` },
           { property: 'og:type', content: 'product' },
+          { name: 'twitter:card', content: 'summary_large_image' },
           { property: 'og:title', content: loaderData.name },
           { property: 'og:description', content: loaderData.short_description },
           ...(loaderData.image
@@ -49,7 +50,7 @@ function Product() {
   const { slug } = Route.useParams()
   const reviewSearch = Route.useSearch()
   const { data: item } = useSuspenseQuery(productQuery(slug))
-  useEffect(() => recordViewed(item), [item])
+  useEffect(() => queueViewed(item), [item])
   return (
     <main className="content collection">
       <script
@@ -113,7 +114,7 @@ function Product() {
           <p className="availability">
             {item.in_stock ? 'In stock' : 'Out of stock'}
           </p>
-          <AddToCart id={item.id} available={item.in_stock} />
+          <ProductPurchase item={item} />
           <SaveControls item={item} />
           <p>{item.description}</p>
           <h2>Specifications</h2>
@@ -127,9 +128,11 @@ function Product() {
           </dl>
         </div>
       </section>
-      <Suspense fallback={<p>Loading reviews…</p>}>
-        <Reviews slug={slug} search={reviewSearch} />
-      </Suspense>
+      <div className="reviews-region">
+        <Suspense fallback={<p role="status">Loading reviews…</p>}>
+          <Reviews slug={slug} search={reviewSearch} />
+        </Suspense>
+      </div>
       <Suspense fallback={<p>Loading related products…</p>}>
         <Related slug={slug} />
       </Suspense>

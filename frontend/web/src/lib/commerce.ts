@@ -1,3 +1,4 @@
+import { apiError, errorMessage } from '@/lib/api/errors'
 import { createServerFn } from '@tanstack/react-start'
 import { getCookie } from '@tanstack/react-start/server'
 import { z } from 'zod'
@@ -25,22 +26,19 @@ const line = z.object({
   quantity: z.number().int().nonnegative(),
 })
 
-function errorMessage(body: unknown, fallback: string) {
-  if (
-    body &&
-    typeof body === 'object' &&
-    'message' in body &&
-    typeof body.message === 'string'
-  )
-    return body.message
-  return fallback
-}
-
 export const getSession = createServerFn().handler(async () => {
   const client = await sessionClient()
   const result = await client.GET('/api/users/me/')
-  if (result.response.status === 401) return null
-  if (!result.data) throw new Error('Account details are unavailable.')
+  if (result.response.status === 401) {
+    if (getCookie('ec_access') || getCookie('ec_refresh')) forgetSession()
+    return null
+  }
+  if (!result.data)
+    throw apiError(
+      result.response,
+      result.error,
+      'Account details are unavailable.',
+    )
   return result.data
 })
 

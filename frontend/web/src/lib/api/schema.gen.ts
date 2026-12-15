@@ -237,7 +237,7 @@ export interface paths {
         };
         get: operations["items_list"];
         put?: never;
-        post?: never;
+        post: operations["items_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -254,10 +254,10 @@ export interface paths {
         get: operations["items_retrieve"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["items_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["items_partial_update"];
         trace?: never;
     };
     "/api/items/{slug}/related/": {
@@ -714,6 +714,22 @@ export interface components {
             readonly in_stock: boolean;
             readonly image: string | null;
         };
+        ItemWriteRequest: {
+            name: string;
+            slug?: (string) | null;
+            brand: string;
+            category: string | null;
+            /** Format: decimal */
+            price: string;
+            /** Format: decimal */
+            compare_at_price?: string | null;
+            stock?: number;
+            description?: string | null;
+            short_description?: string;
+            is_active?: boolean;
+            is_featured?: boolean;
+            specs?: components["schemas"]["ProductSpecRequest"][];
+        };
         LoginRequest: {
             username: string;
             password: string;
@@ -871,6 +887,22 @@ export interface components {
             ids?: number[];
             is_active?: boolean;
         };
+        PatchedItemWriteRequest: {
+            name?: string;
+            slug?: (string) | null;
+            brand?: string;
+            category?: string | null;
+            /** Format: decimal */
+            price?: string;
+            /** Format: decimal */
+            compare_at_price?: string | null;
+            stock?: number;
+            description?: string | null;
+            short_description?: string;
+            is_active?: boolean;
+            is_featured?: boolean;
+            specs?: components["schemas"]["ProductSpecRequest"][];
+        };
         PatchedSetQuantityRequest: {
             quantity?: number;
         };
@@ -922,6 +954,10 @@ export interface components {
             alt: string;
         };
         ProductSpec: {
+            label: string;
+            value: string;
+        };
+        ProductSpecRequest: {
             label: string;
             value: string;
         };
@@ -1455,6 +1491,31 @@ export interface operations {
             };
         };
     };
+    items_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ItemWriteRequest"];
+                "multipart/form-data": components["schemas"]["ItemWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
+                };
+            };
+        };
+    };
     items_retrieve: {
         parameters: {
             query?: never;
@@ -1465,6 +1526,53 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
+                };
+            };
+        };
+    };
+    items_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    items_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedItemWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedItemWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedItemWriteRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

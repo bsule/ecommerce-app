@@ -6,12 +6,15 @@ from django.db.models.functions import Cast, Round
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.exceptions import StoreError
+
 from .models import Brand, Category, items
+from .permissions import IsAdminOrReadOnly
 from .search import search_catalog
 from .serializers import (
     BrandCountSerializer,
@@ -21,6 +24,7 @@ from .serializers import (
     ItemDetailSerializer,
     ItemFilters,
     ItemSummarySerializer,
+    ItemWriteSerializer,
     media_url,
 )
 
@@ -90,7 +94,7 @@ def filter_catalog(params):
             discount=Case(
                 When(
                     compare_at_price__gt=F("price"),
-                    then=Round((original - F("price")) * 100 / original),
+                    then=Round((original - Cast("price", FloatField())) * 100 / original),
                 ),
                 default=Value(0.0),
                 output_field=FloatField(),
@@ -99,14 +103,28 @@ def filter_catalog(params):
     return queryset.order_by(*ORDER[sort], "pk")
 
 
-class ItemListView(generics.ListAPIView):
-    permission_classes = [AllowAny]
+class ItemNotFound(StoreError):
+    status_code = 404
+    default_code = "item_not_found"
+    default_detail = "The requested product does not exist."
+
+
+class ItemListView(generics.ListCreateAPIView):
+    permission_classes = [IsAdminOrReadOnly]
     serializer_class = ItemSummarySerializer
     queryset = items.objects.none()
 
     @extend_schema(parameters=[ItemFilters])
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
+
+    @extend_schema(request=ItemWriteSerializer, responses={201: ItemDetailSerializer})
+    def post(self, request, *args, **kwargs):
+        serializer = ItemWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(
+            ItemDetailSerializer(serializer.save()).data, status=status.HTTP_201_CREATED
+        )
 
     def get_queryset(self):
         filters = ItemFilters(data=self.request.query_params)
@@ -115,13 +133,34 @@ class ItemListView(generics.ListAPIView):
 
 
 class ItemDetailView(generics.RetrieveAPIView):
-    permission_classes = [AllowAny]
     serializer_class = ItemDetailSerializer
     queryset = catalog().prefetch_related("images")
     lookup_field = "slug"
+    permission_classes = [IsAdminOrReadOnly]
+
+    def get_object(self):
+        try:
+            return self.get_queryset().get(slug=self.kwargs["slug"])
+        except items.DoesNotExist as exc:
+            raise ItemNotFound() from exc
+
+    @extend_schema(request=ItemWriteSerializer, responses=ItemDetailSerializer)
+    def patch(self, request, *args, **kwargs):
+        item = get_object_or_404(items.objects.all(), slug=self.kwargs["slug"])
+        serializer = ItemWriteSerializer(item, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        return Response(ItemDetailSerializer(serializer.save()).data)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request, *args, **kwargs):
+        item = get_object_or_404(items.objects.all(), slug=self.kwargs["slug"])
+        item.is_active = False
+        item.save(update_fields=["is_active", "updated_at"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class RelatedItemsView(ItemDetailView):
+    http_method_names = ["get", "head", "options"]
     pagination_class = None
     filter_backends = []
 
@@ -142,13 +181,21 @@ class RelatedItemsView(ItemDetailView):
         return Response(ItemSummarySerializer(related, many=True).data)
 
 
-def category_counts(queryset):
+def category_counts(queryset, categories=None):
     direct_counts = dict(queryset.order_by().values_list("category_id").annotate(count=Count("pk")))
+    parents = (
+        dict(Category.objects.values_list("pk", "parent_id"))
+        if categories is None
+        else {category.pk: category.parent_id for category in categories}
+    )
     counts = {}
-    for category in Category.objects.all():
-        count = direct_counts.get(category.pk, 0)
-        for ancestor in category.breadcrumbs():
-            counts[ancestor.pk] = counts.get(ancestor.pk, 0) + count
+    for category, count in direct_counts.items():
+        current = category
+        visited = set()
+        while current is not None and current not in visited:
+            counts[current] = counts.get(current, 0) + count
+            visited.add(current)
+            current = parents.get(current)
     return counts
 
 
@@ -206,9 +253,10 @@ class FacetsView(APIView):
 
 
 def category_tree():
-    counts = category_counts(catalog())
+    categories = list(Category.objects.exclude(slug__isnull=True))
+    counts = category_counts(catalog(), categories)
     nodes = {}
-    for category in Category.objects.exclude(slug__isnull=True):
+    for category in categories:
         nodes[category.pk] = {
             "slug": category.slug,
             "name": category.name,

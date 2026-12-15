@@ -1,11 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { z } from 'zod'
+import { authSearch } from '@/lib/auth-redirect'
 import { AuthForm } from '@/components/AuthForm'
 
 export const Route = createFileRoute('/signup')({
-  validateSearch: z.object({
-    redirect: z.literal('/checkout').optional().catch(undefined),
-  }),
+  validateSearch: authSearch,
   component: Signup,
 })
 

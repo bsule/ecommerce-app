@@ -482,13 +482,38 @@ paths:
       security:
       - jwtAuth: []
       - cookieAuth: []
-      - {}
       responses:
         '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedItemSummaryList'
+          description: ''
+    post:
+      operationId: items_create
+      tags:
+      - items
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ItemWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ItemWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemDetail'
           description: ''
   /api/items/{slug}/:
     get:
@@ -504,7 +529,6 @@ paths:
       security:
       - jwtAuth: []
       - cookieAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -512,6 +536,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/ItemDetail'
           description: ''
+    patch:
+      operationId: items_partial_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - items
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItemWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedItemWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedItemWriteRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemDetail'
+          description: ''
+    delete:
+      operationId: items_destroy
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - items
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/items/{slug}/related/:
     get:
       operationId: items_related_list
@@ -526,7 +597,6 @@ paths:
       security:
       - jwtAuth: []
       - cookieAuth: []
-      - {}
       responses:
         '200':
           content:
@@ -1655,6 +1725,59 @@ components:
       - rating_avg
       - review_count
       - stock
+    ItemWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          nullable: true
+          oneOf:
+          - type: string
+            maxLength: 220
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        brand:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          nullable: true
+          minLength: 1
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        compare_at_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        stock:
+          type: integer
+          minimum: 0
+        description:
+          type: string
+          nullable: true
+        short_description:
+          type: string
+          maxLength: 280
+        is_active:
+          type: boolean
+        is_featured:
+          type: boolean
+        specs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSpecRequest'
+      required:
+      - brand
+      - category
+      - name
+      - price
     LoginRequest:
       type: object
       properties:
@@ -1997,6 +2120,54 @@ components:
           maxItems: 250
         is_active:
           type: boolean
+    PatchedItemWriteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          nullable: true
+          oneOf:
+          - type: string
+            maxLength: 220
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        brand:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          nullable: true
+          minLength: 1
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        compare_at_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        stock:
+          type: integer
+          minimum: 0
+        description:
+          type: string
+          nullable: true
+        short_description:
+          type: string
+          maxLength: 280
+        is_active:
+          type: boolean
+        is_featured:
+          type: boolean
+        specs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSpecRequest'
     PatchedSetQuantityRequest:
       type: object
       properties:
@@ -2133,6 +2304,18 @@ components:
           type: string
         value:
           type: string
+      required:
+      - label
+      - value
+    ProductSpecRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+        value:
+          type: string
+          minLength: 1
       required:
       - label
       - value

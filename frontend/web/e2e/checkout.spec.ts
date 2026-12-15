@@ -28,11 +28,13 @@ test('keeps a guest cart across reload, then merges it and checks out', async ({
   await expect(
     page.getByRole('heading', { name: 'Checkout', exact: true }),
   ).toBeVisible()
+  await page.getByRole('button', { name: 'Continue to shipping' }).click()
   await page.getByLabel('Full name').fill('Demo User')
   await page.getByLabel('Street address').fill('1 Main St')
   await page.getByLabel('City').fill('Austin')
   await page.getByLabel('State or region').fill('TX')
   await page.getByLabel('Postal code').fill('78701')
+  await page.getByRole('button', { name: 'Continue to payment' }).click()
   await page.getByLabel('Name on card').fill('Demo User')
   await page.getByLabel('Card number').fill('4000 0000 0000 0002')
   await page.getByLabel('Expiration month').fill('12')
@@ -84,13 +86,92 @@ test('keeps a guest cart across reload, then merges it and checks out', async ({
     page.getByRole('heading', { name: 'Your account' }),
   ).toBeVisible()
   await page.goto('/products/iphone-15')
-  await page.getByLabel('Title', { exact: true }).fill('Great phone')
+  await page
+    .getByLabel('Title', { exact: true })
+    .fill(`Great phone by ${username}`)
   await page
     .getByLabel('Review', { exact: true })
     .fill('Fast and easy to set up.')
   await page.getByRole('button', { name: 'Post review' }).click()
-  const review = page.getByRole('article').filter({ hasText: 'Great phone' })
+  const review = page
+    .getByRole('article')
+    .filter({ hasText: `Great phone by ${username}` })
   await expect(review.getByText('Verified purchase')).toBeVisible()
   await review.getByRole('button', { name: 'Delete review' }).click()
   await expect(review).toHaveCount(0)
+})
+
+test('coalesces rapid quantity changes and persists them across reload', async ({
+  page,
+}) => {
+  await page.goto('/products/iphone-15')
+  await page.getByRole('button', { name: 'Add to cart' }).click()
+  await page
+    .getByRole('dialog', { name: 'Your cart' })
+    .getByRole('link', { name: 'View cart' })
+    .click()
+  const increase = page.getByRole('button', {
+    name: 'Increase quantity for iPhone 15',
+  })
+  await expect(increase).toBeEnabled()
+  const writes: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().includes('/_serverFn/'))
+      writes.push(request.url())
+  })
+  await increase.click()
+  await increase.click()
+  await expect(
+    page.getByRole('link', { name: 'Checkout', exact: true }),
+  ).toBeVisible()
+  expect(writes).toHaveLength(1)
+  await page.reload()
+  await expect(
+    page.getByLabel('Quantity for iPhone 15').getByText('3', { exact: true }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Remove' }).click()
+  await expect(
+    page.getByRole('main').getByText('Your cart is empty.'),
+  ).toBeVisible()
+  await expect.poll(() => writes.length).toBe(2)
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(
+    page.getByLabel('Quantity for iPhone 15').getByText('3', { exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Undo', exact: true }),
+  ).toHaveCount(0)
+  await page.reload()
+  await expect(
+    page.getByLabel('Quantity for iPhone 15').getByText('3', { exact: true }),
+  ).toBeVisible()
+})
+
+test('rejects cross-site calls to the sign-in server function', async ({
+  page,
+}) => {
+  await page.goto('/login')
+  await page.getByLabel('Username', { exact: true }).fill('not-a-real-account')
+  await page.getByLabel('Password', { exact: true }).fill('not-a-real-password')
+  const original = page.waitForRequest(
+    (request) =>
+      request.method() === 'POST' && request.url().includes('/_serverFn/'),
+  )
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  const request = await original
+  const body = request.postDataBuffer()
+  expect(body).not.toBeNull()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Invalid username or password.',
+  )
+  const response = await page.request.post(request.url(), {
+    headers: {
+      'content-type': request.headers()['content-type'] ?? 'application/json',
+      origin: 'https://outside.invalid',
+      'sec-fetch-site': 'cross-site',
+      'x-tsr-server-fn': 'true',
+    },
+    data: body ?? undefined,
+  })
+  expect(response.status()).toBe(403)
 })

@@ -1,23 +1,25 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ClientOnly, Link } from '@tanstack/react-router'
-import { addLine } from '@/lib/commerce'
+import { Button } from '@/components/ui/button'
+import type { CartLine } from '@/lib/cart'
 
 export function AddToCart({
-  id,
-  available,
+  product,
+  label,
 }: {
-  id: number
-  available: boolean
+  product: CartLine['item']
+  label?: string
 }) {
   const client = useQueryClient()
+  const available = product.in_stock
   const add = useMutation({
-    mutationFn: () => addLine({ data: { item_id: id, quantity: 1 } }),
-    onSuccess: (result) => {
-      if (result.cart) {
-        client.setQueryData(['cart'], result.cart)
-        if (!document.querySelector('.quick-dialog[open]'))
-          window.dispatchEvent(new Event('ecom-cart-open'))
-      }
+    mutationFn: async () => {
+      const { addCartProduct } = await import('@/lib/cart')
+      await addCartProduct(client, product)
+    },
+    onSuccess: () => {
+      if (!document.querySelector('.quick-dialog[open]'))
+        window.dispatchEvent(new Event('ecom-cart-open'))
     },
   })
   return (
@@ -29,10 +31,12 @@ export function AddToCart({
       }
     >
       <div aria-live="polite">
-        <button
+        <Button
           type="button"
-          className="button"
-          disabled={!available || add.isPending}
+          variant="primary"
+          aria-label={label}
+          disabled={!available}
+          loading={add.isPending}
           onClick={() => add.mutate()}
         >
           {add.isPending
@@ -40,15 +44,13 @@ export function AddToCart({
             : available
               ? 'Add to cart'
               : 'Out of stock'}
-        </button>
-        {add.data?.cart && (
+        </Button>
+        {add.isSuccess && (
           <p>
             Added to cart. <Link to="/cart">View cart</Link>
           </p>
         )}
-        {(add.data?.error || add.error) && (
-          <p role="alert">{add.data?.error ?? 'Unable to add the product.'}</p>
-        )}
+        {add.error && <p role="alert">{add.error.message}</p>}
       </div>
     </ClientOnly>
   )

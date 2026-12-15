@@ -19,7 +19,11 @@ export const Route = createFileRoute('/order/$number')({
     }
   },
   loader: async ({ params }) => {
-    if (!(await getSession())) throw redirect({ to: '/login' })
+    if (!(await getSession()))
+      throw redirect({
+        to: '/login',
+        search: { redirect: `/order/${params.number}` },
+      })
     const order = await getOrder({ data: params.number })
     if (!order) throw notFound()
     return order

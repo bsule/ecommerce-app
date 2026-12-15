@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Price } from '@/components/ProductCard'
 import {
   beginStripePayment,
@@ -29,6 +29,18 @@ export const Route = createFileRoute('/checkout')({
 function Checkout() {
   const { user, quote, provider } = Route.useLoaderData()
   const [key] = useState(() => crypto.randomUUID())
+  const [step, setStep] = useState(0)
+  const fields = useRef<HTMLFieldSetElement>(null)
+
+  function validStep() {
+    const invalid =
+      fields.current?.querySelector<HTMLInputElement>('input:invalid')
+    if (invalid) {
+      invalid.reportValidity()
+      return false
+    }
+    return true
+  }
   const navigate = Route.useNavigate()
   const client = useQueryClient()
   const submit = useMutation({
@@ -63,9 +75,10 @@ function Checkout() {
     },
     onSuccess: async (result) => {
       if (!result.order) return
-      client.removeQueries({ queryKey: ['cart'] })
+      await client.resetQueries({ queryKey: ['cart'] })
       await navigate({
-        to: provider === 'stripe' ? '/payment/$number' : '/order/$number',
+        to:
+          provider === 'stripe' ? '/payment/$number' : '/confirmation/$number',
         params: { number: result.order.number },
         replace: true,
       })
@@ -78,12 +91,36 @@ function Checkout() {
       <div className="detail">
         <form
           className="stack-form"
+          noValidate
           onSubmit={(event) => {
             event.preventDefault()
-            submit.mutate(new FormData(event.currentTarget))
+            if (!validStep()) return
+            if (step < 2) setStep(step + 1)
+            else submit.mutate(new FormData(event.currentTarget))
           }}
         >
-          <fieldset disabled={submit.isPending}>
+          <ol className="checkout-progress" aria-label="Checkout steps">
+            {['Contact', 'Shipping', 'Payment'].map((label, index) => (
+              <li
+                key={label}
+                aria-current={step === index ? 'step' : undefined}
+              >
+                <button
+                  type="button"
+                  disabled={index >= step || submit.isPending}
+                  onClick={() => setStep(index)}
+                >
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <fieldset
+            disabled={submit.isPending}
+            className="checkout-step"
+            hidden={step !== 0}
+            ref={step === 0 ? fields : undefined}
+          >
             <legend>Contact</legend>
             <label>
               Email
@@ -95,6 +132,13 @@ function Checkout() {
                 autoComplete="email"
               />
             </label>
+          </fieldset>
+          <fieldset
+            disabled={submit.isPending}
+            className="checkout-step"
+            hidden={step !== 1}
+            ref={step === 1 ? fields : undefined}
+          >
             <legend>Shipping</legend>
             <label>
               Full name
@@ -154,9 +198,18 @@ function Checkout() {
                 autoComplete="shipping country"
               />
             </label>
+          </fieldset>
+          <fieldset
+            disabled={submit.isPending}
+            className="checkout-step"
+            hidden={step !== 2}
+            ref={step === 2 ? fields : undefined}
+          >
+            <legend>
+              {provider === 'mock' ? 'Mock payment' : 'Stripe payment'}
+            </legend>
             {provider === 'mock' ? (
               <>
-                <legend>Mock payment</legend>
                 <p>
                   Use test card 4242 4242 4242 4242 with a future expiration
                   date and any three-digit security code.
@@ -212,14 +265,24 @@ function Checkout() {
                 {submit.data?.error ?? 'Check your checkout details.'}
               </p>
             )}
+          </fieldset>
+          {step < 2 ? (
             <button type="submit" className="button">
+              {step === 0 ? 'Continue to shipping' : 'Continue to payment'}
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="button"
+              disabled={submit.isPending}
+            >
               {submit.isPending
                 ? 'Preparing order…'
                 : provider === 'stripe'
                   ? 'Continue to payment'
                   : 'Place order'}
             </button>
-          </fieldset>
+          )}
         </form>
         <section>
           <h2>Order summary</h2>

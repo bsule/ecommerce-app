@@ -1,3 +1,4 @@
+import { CatalogFilters } from '@/components/CatalogFilters'
 import { BreadcrumbData } from '@/components/BreadcrumbData'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -24,7 +25,19 @@ export const Route = createFileRoute('/c/$slug')({
         href: `/c/${encodeURIComponent(params.slug)}${match.search.page && match.search.page > 1 ? `?page=${match.search.page}` : ''}`,
       },
     ],
-    meta: loaderData ? [{ title: `${loaderData.name} | Ecom` }] : [],
+    meta: loaderData
+      ? [
+          { title: `${loaderData.name} | Ecom` },
+          {
+            name: 'description',
+            content:
+              loaderData.description ||
+              `Shop ${loaderData.name.toLowerCase()} at Ecom.`,
+          },
+          { property: 'og:title', content: `${loaderData.name} | Ecom` },
+          { name: 'twitter:card', content: 'summary' },
+        ]
+      : [],
   }),
   component: Category,
 })
@@ -33,6 +46,7 @@ function Category() {
   const category = Route.useLoaderData()
   const { slug } = Route.useParams()
   const search = Route.useSearch()
+  const navigate = Route.useNavigate()
   const { data } = useSuspenseQuery(itemsQuery({ ...search, category: slug }))
   return (
     <main className="content collection">
@@ -46,7 +60,16 @@ function Category() {
       />
       <h1>{category.name}</h1>
       {category.description && <p>{category.description}</p>}
-      <p>{data.count} products</p>
+      <CatalogFilters
+        search={search}
+        fixedCategory={slug}
+        apply={(next) => {
+          void navigate({ search: next })
+        }}
+      />
+      <p>
+        {data.count} {data.count === 1 ? 'product' : 'products'}
+      </p>
       <h2>Products</h2>
       <div className="products">
         {data.results.map((item) => (

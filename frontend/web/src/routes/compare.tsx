@@ -126,7 +126,7 @@ function Compare() {
                   <th scope="row">Availability</th>
                   {items.map((item) => (
                     <td key={item.id}>
-                      <AddToCart id={item.id} available={item.in_stock} />
+                      <AddToCart product={item} />
                     </td>
                   ))}
                 </tr>

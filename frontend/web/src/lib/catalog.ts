@@ -6,6 +6,7 @@ import { django } from '@/server/django.server'
 
 const sort = z.enum([
   'featured',
+  'relevance',
   'price_asc',
   'price_desc',
   'rating',

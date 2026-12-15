@@ -18,6 +18,27 @@ def product(db):
     )
 
 
+def checkout_payload():
+    return {
+        "email": "buyer@example.com",
+        "shipping_address": {
+            "full_name": "Demo User",
+            "line1": "1 Main St",
+            "city": "Austin",
+            "region": "TX",
+            "postal_code": "78701",
+            "country": "US",
+        },
+        "payment": {
+            "card_number": "4242424242424242",
+            "exp_month": 12,
+            "exp_year": date.today().year + 1,
+            "cvc": "123",
+            "name_on_card": "Demo User",
+        },
+    }
+
+
 def test_checkout_merges_guest_cart_and_places_one_order(product, django_user_model):
     client = APIClient()
     entry = {"item_id": product.pk, "quantity": 2}
@@ -37,24 +58,8 @@ def test_checkout_merges_guest_cart_and_places_one_order(product, django_user_mo
     assert merged.json()["token"] is None
     assert client.get("/api/orders/quote/").json()["total"] == "194.38"
 
-    data = {
-        "email": "buyer@example.com",
-        "shipping_address": {
-            "full_name": "Demo User",
-            "line1": "1 Main St",
-            "city": "Austin",
-            "region": "TX",
-            "postal_code": "78701",
-            "country": "US",
-        },
-        "payment": {
-            "card_number": "4000000000000002",
-            "exp_month": 12,
-            "exp_year": date.today().year + 1,
-            "cvc": "123",
-            "name_on_card": "Demo User",
-        },
-    }
+    data = checkout_payload()
+    data["payment"]["card_number"] = "4000000000000002"
     headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
     declined = client.post("/api/orders/", data, format="json", **headers)
     assert declined.status_code == 400
@@ -94,3 +99,50 @@ def test_catalog_and_review_flow(product, django_user_model):
     assert client.get(f"{endpoint}summary/").json()["rating_avg"] == "4.00"
     assert client.delete(f"/api/reviews/{review.json()['id']}/").status_code == 204
     assert client.get(f"{endpoint}summary/").json()["review_count"] == 0
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_checkout_sells_last_unit_once(django_user_model):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from django.db import connection, connections
+
+    from cart.models import Cart, CartItem
+    from orders.models import Order
+
+    if connection.vendor != "postgresql":
+        pytest.skip("Requires PostgreSQL row locks")
+
+    product = items.objects.create(
+        name="Last phone",
+        price="89.99",
+        amount_in_stock=1,
+        category=Category.objects.create(name="Phones", slug="phones"),
+    )
+    buyers = [django_user_model.objects.create_user(username=f"buyer-{i}") for i in range(2)]
+    for buyer in buyers:
+        CartItem.objects.create(cart=Cart.objects.create(user=buyer), item=product, quantity=1)
+
+    barrier = Barrier(len(buyers))
+
+    def checkout(buyer):
+        try:
+            client = APIClient()
+            client.force_authenticate(buyer)
+            barrier.wait(timeout=10)
+            return client.post(
+                "/api/orders/", checkout_payload(), format="json", HTTP_IDEMPOTENCY_KEY=str(uuid4())
+            )
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=len(buyers)) as pool:
+        responses = list(pool.map(checkout, buyers))
+    assert sorted(response.status_code for response in responses) == [201, 400]
+    declined = next(response for response in responses if response.status_code == 400)
+    assert declined.json()["code"] == "insufficient_stock"
+    assert Order.objects.count() == 1
+    product.refresh_from_db()
+    assert product.amount_in_stock == 0
+    assert product.sales_count == 1

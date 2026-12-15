@@ -113,6 +113,13 @@ if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
     if name != ":memory:":
         DATABASES["default"]["NAME"] = BASE_DIR / name
 
+if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    DATABASES["default"].update(
+        CONN_MAX_AGE=env.int("DJANGO_CONN_MAX_AGE", default=60),
+        CONN_HEALTH_CHECKS=True,
+    )
+    INSTALLED_APPS.append("django.contrib.postgres")
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Ecom API",
     "VERSION": "2.0.0",
@@ -175,3 +182,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", default=str(BASE_DIR / "media")))
 MEDIA_PUBLIC_URL = env("MEDIA_PUBLIC_URL", default="http://127.0.0.1:8000/media/")
+
+PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER", default="mock")
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")

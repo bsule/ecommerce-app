@@ -120,7 +120,7 @@ class ItemFilters(serializers.Serializer):
             "best_selling",
             "discount",
         ],
-        default="featured",
+        required=False,
     )
 
 

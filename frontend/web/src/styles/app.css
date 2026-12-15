@@ -540,3 +540,24 @@ button:disabled {
 .thumbnails img {
   object-fit: contain;
 }
+
+.staff-table {
+  max-height: 35rem;
+  overflow: auto;
+}
+.staff-table table {
+  width: 100%;
+  text-align: left;
+}
+.staff-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.staff-table td, .staff-table th {
+  padding-inline: .75rem;
+}
+.staff-order {
+  border-bottom: 1px solid var(--line);
+  padding: .75rem;
+}

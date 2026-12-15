@@ -33,6 +33,7 @@ function Account() {
   return (
     <main className="content collection">
       <h1>Your account</h1>
+      {user.is_staff && <Link to="/admin">Store dashboard</Link>}
       <ProfileForms user={user} />
       <p>
         {user.first_name} {user.last_name}

@@ -42,9 +42,12 @@ class PaymentInputSerializer(serializers.Serializer):
         return attrs
 
 
-class PlaceOrderSerializer(serializers.Serializer):
+class CheckoutAddressSerializer(serializers.Serializer):
     email = serializers.EmailField()
     shipping_address = AddressSerializer()
+
+
+class PlaceOrderSerializer(CheckoutAddressSerializer):
     payment = PaymentInputSerializer()
 
 

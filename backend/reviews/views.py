@@ -116,7 +116,9 @@ class ReviewsView(generics.ListCreateAPIView):
 
     @transaction.atomic
     def perform_create(self, serializer):
-        item = get_object_or_404(catalog().select_for_update(), slug=self.kwargs["slug"])
+        item = get_object_or_404(
+            catalog().select_for_update(of=("self",)), slug=self.kwargs["slug"]
+        )
         if item.reviews.filter(user=self.request.user).exists():
             raise AlreadyReviewed()
         review = serializer.save(item=item, user=self.request.user)
@@ -151,6 +153,6 @@ class DeleteReviewView(generics.DestroyAPIView):
     def perform_destroy(self, review):
         if review.user_id != self.request.user.pk and not self.request.user.is_staff:
             raise exceptions.PermissionDenied()
-        item = get_object_or_404(catalog().select_for_update(), pk=review.item_id)
+        item = get_object_or_404(catalog().select_for_update(of=("self",)), pk=review.item_id)
         review.delete()
         update_rating(item)

@@ -5,13 +5,21 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny
 
+from core.staff import BulkVisibility, Product, Products, ShipOrder, StaffOrders, StaffStats
 from core.views import health
 from items.views import BrandsView, CategoriesView, CategoryDetailView
+from orders.stripe_checkout import PaymentConfig, ResumeStripePayment, StripePayment, StripeWebhook
 from reviews.views import DeleteReviewView
 
 urlpatterns = [
     path("api/reviews/<int:pk>/", DeleteReviewView.as_view(), name="review-delete"),
     path("api/health/", health),
+    path("api/admin/stats/", StaffStats.as_view()),
+    path("api/admin/products/", Products.as_view()),
+    path("api/admin/products/<int:pk>/", Product.as_view()),
+    path("api/admin/products/visibility/", BulkVisibility.as_view()),
+    path("api/admin/orders/", StaffOrders.as_view()),
+    path("api/admin/orders/<str:number>/", ShipOrder.as_view()),
     path("api/schema/", SpectacularAPIView.as_view(permission_classes=[AllowAny]), name="schema"),
     path("admin/", admin.site.urls),
     path("api/users/", include("users.urls")),
@@ -21,6 +29,10 @@ urlpatterns = [
     path("api/categories/<slug:slug>/", CategoryDetailView.as_view(), name="category-detail"),
     path("api/cart/", include("cart.urls")),
     path("api/orders/", include("orders.urls")),
+    path("api/payments/config/", PaymentConfig.as_view()),
+    path("api/payments/stripe/intent/", StripePayment.as_view()),
+    path("api/payments/stripe/intent/<str:number>/", ResumeStripePayment.as_view()),
+    path("api/payments/stripe/webhook/", StripeWebhook.as_view()),
 ]
 
 if settings.DEBUG:

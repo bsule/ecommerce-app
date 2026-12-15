@@ -5,7 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from django.conf import settings
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
@@ -28,8 +28,15 @@ class Command(BaseCommand):
             "--reset", action="store_true", help="Restore existing fixture products."
         )
 
+        parser.add_argument(
+            "--bulk", type=int, default=0, help="Add this many reproducible demo variants."
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
+        bulk = options["bulk"]
+        if not 0 <= bulk <= 10_000:
+            raise CommandError("--bulk must be between 0 and 10000.")
         fixture = Path(__file__).resolve().parents[2] / "fixtures" / "catalog.json"
         media = settings.MEDIA_ROOT / "items"
         media.mkdir(parents=True, exist_ok=True)
@@ -45,6 +52,7 @@ class Command(BaseCommand):
                 )
 
         now = timezone.now()
+        templates = []
         for index, row in enumerate(json.loads(fixture.read_text())):
             brand, _ = Brand.objects.get_or_create(
                 slug=slugify(row["brand"]), defaults={"name": row["brand"]}
@@ -80,4 +88,18 @@ class Command(BaseCommand):
                 items.objects.update_or_create if options["reset"] else items.objects.get_or_create
             )
             save(slug=row["slug"], defaults=values)
+            templates.append((row["slug"], values))
+
+        if bulk:
+            variants = []
+            for index in range(bulk):
+                slug, values = templates[index % len(templates)]
+                variant = {
+                    **values,
+                    "name": f"{values['name']} (Demo {index + 1})",
+                    "is_featured": False,
+                    "sales_count": 0,
+                }
+                variants.append(items(slug=f"{slug}-demo-{index + 1}", **variant))
+            items.objects.bulk_create(variants, batch_size=250, ignore_conflicts=True)
         self.stdout.write(self.style.SUCCESS("Demo catalog loaded."))

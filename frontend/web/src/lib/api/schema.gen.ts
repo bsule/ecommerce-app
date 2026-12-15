@@ -4,6 +4,102 @@
  */
 
 export interface paths {
+    "/api/admin/orders/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_orders_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{number}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin_orders_partial_update"];
+        trace?: never;
+    };
+    "/api/admin/products/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_products_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/products/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin_products_partial_update"];
+        trace?: never;
+    };
+    "/api/admin/products/visibility/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin_products_visibility_partial_update"];
+        trace?: never;
+    };
+    "/api/admin/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_stats_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/brands/": {
         parameters: {
             query?: never;
@@ -276,6 +372,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/payments/config/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["payments_config_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/stripe/intent/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["payments_stripe_intent_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/stripe/intent/{number}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["payments_stripe_intent_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviews/{id}/": {
         parameters: {
             query?: never;
@@ -433,6 +577,9 @@ export interface components {
             name: string;
             item_count: number;
         };
+        BulkVisibilityResult: {
+            updated: number;
+        };
         Cart: {
             /** Format: uuid */
             token: string | null;
@@ -487,6 +634,11 @@ export interface components {
         ChangePasswordRequest: {
             current_password: string;
             new_password: string;
+        };
+        CheckoutAddressRequest: {
+            /** Format: email */
+            email: string;
+            shipping_address: components["schemas"]["AddressRequest"];
         };
         FacetCount: {
             slug: string | null;
@@ -643,6 +795,24 @@ export interface components {
             page_size: number;
             total_pages: number;
         };
+        PaginatedOrderList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Order"][];
+            page: number;
+            page_size: number;
+            total_pages: number;
+        };
         PaginatedOrderSummaryList: {
             /** @example 123 */
             count: number;
@@ -679,14 +849,49 @@ export interface components {
             page_size: number;
             total_pages: number;
         };
+        PaginatedStaffProductList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StaffProduct"][];
+            page: number;
+            page_size: number;
+            total_pages: number;
+        };
+        PatchedBulkVisibilityRequest: {
+            ids?: number[];
+            is_active?: boolean;
+        };
         PatchedSetQuantityRequest: {
             quantity?: number;
+        };
+        PatchedShipOrderRequest: {
+            status?: components["schemas"]["ShipOrderStatusEnum"];
+        };
+        PatchedStaffProductRequest: {
+            /** Format: decimal */
+            price?: string;
+            stock?: number;
+            is_active?: boolean;
         };
         PatchedUserRequest: {
             /** Format: email */
             email?: string;
             first_name?: string;
             last_name?: string;
+        };
+        PaymentConfig: {
+            provider: components["schemas"]["ProviderEnum"];
+            publishable_key: string;
         };
         PaymentInputRequest: {
             card_number: string;
@@ -720,6 +925,12 @@ export interface components {
             label: string;
             value: string;
         };
+        /**
+         * @description * `mock` - mock
+         *     * `stripe` - stripe
+         * @enum {string}
+         */
+        ProviderEnum: "mock" | "stripe";
         Quote: {
             /** Format: decimal */
             subtotal: string;
@@ -777,6 +988,32 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /**
+         * @description * `shipped` - shipped
+         * @enum {string}
+         */
+        ShipOrderStatusEnum: "shipped";
+        StaffProduct: {
+            readonly id: number;
+            readonly slug: string | null;
+            readonly name: string;
+            /** Format: decimal */
+            price: string;
+            stock: number;
+            is_active?: boolean;
+        };
+        StaffStats: {
+            /** Format: decimal */
+            revenue: string;
+            orders: number;
+            /** Format: decimal */
+            average_order: string;
+            top_products: components["schemas"]["StaffProduct"][];
+        };
+        StripePayment: {
+            order: components["schemas"]["Order"];
+            client_secret: string;
+        };
         User: {
             readonly id: number;
             /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
@@ -787,6 +1024,11 @@ export interface components {
             last_name?: string;
             /** Format: date-time */
             readonly date_joined: string;
+            /**
+             * Staff status
+             * @description Designates whether the user can log into this admin site.
+             */
+            readonly is_staff: boolean;
         };
         UserResponse: {
             user: components["schemas"]["User"];
@@ -800,6 +1042,152 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    admin_orders_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedOrderList"];
+                };
+            };
+        };
+    };
+    admin_orders_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedShipOrderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedShipOrderRequest"];
+                "multipart/form-data": components["schemas"]["PatchedShipOrderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+        };
+    };
+    admin_products_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStaffProductList"];
+                };
+            };
+        };
+    };
+    admin_products_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStaffProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStaffProductRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStaffProductRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffProduct"];
+                };
+            };
+        };
+    };
+    admin_products_visibility_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBulkVisibilityRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBulkVisibilityRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBulkVisibilityRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkVisibilityResult"];
+                };
+            };
+        };
+    };
+    admin_stats_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffStats"];
+                };
+            };
+        };
+    };
     brands_list: {
         parameters: {
             query?: never;
@@ -1327,6 +1715,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Quote"];
+                };
+            };
+        };
+    };
+    payments_config_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentConfig"];
+                };
+            };
+        };
+    };
+    payments_stripe_intent_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutAddressRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckoutAddressRequest"];
+                "multipart/form-data": components["schemas"]["CheckoutAddressRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StripePayment"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StripePayment"];
+                };
+            };
+        };
+    };
+    payments_stripe_intent_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StripePayment"];
                 };
             };
         };

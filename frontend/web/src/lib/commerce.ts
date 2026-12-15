@@ -208,3 +208,41 @@ export const changePassword = createServerFn({ method: 'POST' })
       ? { ok: true }
       : { error: errorMessage(result.error, 'Unable to change your password.') }
   })
+
+export const getPaymentConfig = createServerFn().handler(async () => {
+  const api = await sessionClient()
+  const result = await api.GET('/api/payments/config/')
+  if (!result.data) throw new Error('Payment configuration is unavailable.')
+  return result.data
+})
+
+export const beginStripePayment = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      key: z.uuid(),
+      email: z.email(),
+      shipping_address: Address,
+    }),
+  )
+  .handler(async ({ data: { key, ...body } }) => {
+    const api = await sessionClient()
+    const result = await api.POST('/api/payments/stripe/intent/', {
+      body,
+      params: { header: { 'Idempotency-Key': key } },
+    })
+    if (!result.data)
+      return { error: errorMessage(result.error, 'Unable to prepare payment.') }
+    return { order: result.data.order }
+  })
+
+export const resumeStripePayment = createServerFn({ method: 'POST' })
+  .validator(z.string().min(1))
+  .handler(async ({ data: number }) => {
+    const api = await sessionClient()
+    const result = await api.GET('/api/payments/stripe/intent/{number}/', {
+      params: { path: { number } },
+    })
+    if (result.response.status === 404) return null
+    if (!result.data) throw new Error('Unable to load payment details.')
+    return result.data
+  })

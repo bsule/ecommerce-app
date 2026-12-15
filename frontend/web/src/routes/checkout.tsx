@@ -2,7 +2,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Price } from '@/components/ProductCard'
-import { getQuote, getSession, placeOrder } from '@/lib/commerce'
+import {
+  beginStripePayment,
+  getPaymentConfig,
+  getQuote,
+  getSession,
+  placeOrder,
+} from '@/lib/commerce'
 
 export const Route = createFileRoute('/checkout')({
   ssr: 'data-only',
@@ -10,34 +16,41 @@ export const Route = createFileRoute('/checkout')({
     const user = await getSession()
     if (!user)
       throw redirect({ to: '/login', search: { redirect: '/checkout' } })
-    const result = await getQuote()
+    const [result, payment] = await Promise.all([
+      getQuote(),
+      getPaymentConfig(),
+    ])
     if (!result.quote) throw redirect({ to: '/cart' })
-    return { user, quote: result.quote }
+    return { user, quote: result.quote, provider: payment.provider }
   },
   component: Checkout,
 })
 
 function Checkout() {
-  const { user, quote } = Route.useLoaderData()
+  const { user, quote, provider } = Route.useLoaderData()
   const [key] = useState(() => crypto.randomUUID())
   const navigate = Route.useNavigate()
   const client = useQueryClient()
   const submit = useMutation({
     mutationFn: (form: FormData) => {
       const value = (field: string) => String(form.get(field) ?? '').trim()
+      const details = {
+        key,
+        email: value('email'),
+        shipping_address: {
+          full_name: value('full_name'),
+          line1: value('line1'),
+          line2: value('line2'),
+          city: value('city'),
+          region: value('region'),
+          postal_code: value('postal_code'),
+          country: value('country').toUpperCase(),
+        },
+      }
+      if (provider === 'stripe') return beginStripePayment({ data: details })
       return placeOrder({
         data: {
-          key,
-          email: value('email'),
-          shipping_address: {
-            full_name: value('full_name'),
-            line1: value('line1'),
-            line2: value('line2'),
-            city: value('city'),
-            region: value('region'),
-            postal_code: value('postal_code'),
-            country: value('country').toUpperCase(),
-          },
+          ...details,
           payment: {
             card_number: value('card_number').replaceAll(/\s/g, ''),
             exp_month: Number(value('exp_month')),
@@ -52,7 +65,7 @@ function Checkout() {
       if (!result.order) return
       client.removeQueries({ queryKey: ['cart'] })
       await navigate({
-        to: '/order/$number',
+        to: provider === 'stripe' ? '/payment/$number' : '/order/$number',
         params: { number: result.order.number },
         replace: true,
       })
@@ -141,54 +154,70 @@ function Checkout() {
                 autoComplete="shipping country"
               />
             </label>
-            <legend>Mock payment</legend>
-            <p>
-              Use test card 4242 4242 4242 4242 with a future expiration date
-              and any three-digit security code.
-            </p>
-            <label>
-              Name on card
-              <input required name="name_on_card" />
-            </label>
-            <label>
-              Card number
-              <input
-                required
-                name="card_number"
-                inputMode="numeric"
-                maxLength={23}
-              />
-            </label>
-            <label>
-              Expiration month
-              <input required name="exp_month" type="number" min={1} max={12} />
-            </label>
-            <label>
-              Expiration year
-              <input
-                required
-                name="exp_year"
-                type="number"
-                min={2026}
-                max={9999}
-              />
-            </label>
-            <label>
-              Security code
-              <input
-                required
-                name="cvc"
-                inputMode="numeric"
-                pattern="[0-9]{3,4}"
-              />
-            </label>
+            {provider === 'mock' ? (
+              <>
+                <legend>Mock payment</legend>
+                <p>
+                  Use test card 4242 4242 4242 4242 with a future expiration
+                  date and any three-digit security code.
+                </p>
+                <label>
+                  Name on card
+                  <input required name="name_on_card" />
+                </label>
+                <label>
+                  Card number
+                  <input
+                    required
+                    name="card_number"
+                    inputMode="numeric"
+                    maxLength={23}
+                  />
+                </label>
+                <label>
+                  Expiration month
+                  <input
+                    required
+                    name="exp_month"
+                    type="number"
+                    min={1}
+                    max={12}
+                  />
+                </label>
+                <label>
+                  Expiration year
+                  <input
+                    required
+                    name="exp_year"
+                    type="number"
+                    min={2026}
+                    max={9999}
+                  />
+                </label>
+                <label>
+                  Security code
+                  <input
+                    required
+                    name="cvc"
+                    inputMode="numeric"
+                    pattern="[0-9]{3,4}"
+                  />
+                </label>
+              </>
+            ) : (
+              <p>Continue to Stripe to enter test card details.</p>
+            )}
             {(submit.data?.error || submit.error) && (
               <p role="alert">
                 {submit.data?.error ?? 'Check your checkout details.'}
               </p>
             )}
             <button type="submit" className="button">
-              {submit.isPending ? 'Placing order…' : 'Place order'}
+              {submit.isPending
+                ? 'Preparing order…'
+                : provider === 'stripe'
+                  ? 'Continue to payment'
+                  : 'Place order'}
             </button>
           </fieldset>
         </form>

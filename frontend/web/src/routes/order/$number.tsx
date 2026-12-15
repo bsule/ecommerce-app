@@ -8,6 +8,16 @@ import { Price } from '@/components/ProductCard'
 import { getOrder, getSession } from '@/lib/commerce'
 
 export const Route = createFileRoute('/order/$number')({
+  beforeLoad: ({ location, params }) => {
+    if ('payment_intent_client_secret' in location.search) {
+      throw redirect({
+        to: '/order/$number',
+        params,
+        search: {},
+        replace: true,
+      })
+    }
+  },
   loader: async ({ params }) => {
     if (!(await getSession())) throw redirect({ to: '/login' })
     const order = await getOrder({ data: params.number })
@@ -36,9 +46,20 @@ function Order() {
         ))}
         <h2>Total</h2>
         <Price price={order.total} />
-        <p>
-          Paid with {order.payment.brand} ending in {order.payment.last4}
-        </p>
+        {order.status === 'pending' && order.payment.brand === 'stripe' && (
+          <Link
+            className="button"
+            to="/payment/$number"
+            params={{ number: order.number }}
+          >
+            Continue payment
+          </Link>
+        )}
+        {order.payment.last4 && (
+          <p>
+            Paid with {order.payment.brand} ending in {order.payment.last4}
+          </p>
+        )}
       </section>
       <Link className="button" to="/search" search={{}}>
         Continue shopping

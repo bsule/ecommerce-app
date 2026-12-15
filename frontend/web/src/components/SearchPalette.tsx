@@ -14,7 +14,7 @@ export function SearchPalette() {
   const [query, setQuery] = useState('')
   const [debounced] = useDebouncedValue(query.trim(), { wait: 200 })
   const results = useQuery({
-    ...itemsQuery({ q: debounced }),
+    ...itemsQuery({ q: debounced, sort: 'relevance' }),
     enabled: open && debounced.length >= 2,
   })
   useEffect(() => {

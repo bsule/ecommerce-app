@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Brand, Category, items
+from .search import search_catalog
 from .serializers import (
     BrandCountSerializer,
     CategoryDetailSerializer,
@@ -52,12 +53,7 @@ def descendants(slug):
 def filter_catalog(params):
     queryset = catalog()
     if query := params.get("q"):
-        queryset = queryset.filter(
-            Q(name__icontains=query)
-            | Q(brand__name__icontains=query)
-            | Q(category__name__icontains=query)
-            | Q(short_description__icontains=query)
-        )
+        queryset = search_catalog(queryset, query)
     if category := params.get("category"):
         queryset = queryset.filter(category_id__in=descendants(category))
     if brand := params.get("brand"):
@@ -85,7 +81,9 @@ def filter_catalog(params):
         ids = list(dict.fromkeys(map(int, raw_ids.split(","))))
         order = Case(*[When(pk=pk, then=Value(index)) for index, pk in enumerate(ids)])
         return queryset.filter(pk__in=ids).order_by(order, "pk")
-    sort = params.get("sort", "featured")
+    sort = params.get("sort", "relevance" if query else "featured")
+    if sort == "relevance" and query and "relevance" in queryset.query.annotations:
+        return queryset.order_by("-relevance", "-sales_count", "pk")
     if sort == "discount":
         original = Cast("compare_at_price", FloatField())
         queryset = queryset.annotate(

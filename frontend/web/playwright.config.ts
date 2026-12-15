@@ -12,6 +12,7 @@ export default defineConfig({
     {
       command: 'uv run --project ../../backend python scripts/e2e-backend.py',
       url: 'http://127.0.0.1:8001/api/health/',
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
       reuseExistingServer: false,
     },
     {

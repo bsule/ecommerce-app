@@ -8,10 +8,26 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ecom
+          POSTGRES_USER: ecom
+          POSTGRES_PASSWORD: ecom
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ecom -d ecom"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --project backend --locked
+      - run: make check-backend
+        env:
+          DATABASE_URL: postgres://ecom:ecom@127.0.0.1:5432/ecom
       - run: make check-backend
       - run: uv run --project backend python backend/manage.py spectacular --file backend/schema.yml --validate --fail-on-warn
       - run: git diff --exit-code -- backend/schema.yml
@@ -35,6 +51,19 @@ jobs:
   e2e:
     needs: [backend, web]
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ecom
+          POSTGRES_USER: ecom
+          POSTGRES_PASSWORD: ecom
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ecom -d ecom"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -53,6 +82,8 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
         working-directory: frontend/web
       - run: make e2e
+        env:
+          ECOM_E2E_POSTGRES_URL: postgres://ecom:ecom@127.0.0.1:5432/ecom
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

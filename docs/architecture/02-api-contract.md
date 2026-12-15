@@ -162,7 +162,7 @@ Query params (all optional, combinable):
 | `featured` | `true` | `is_featured` |
 | `ids` | comma-separated ints | exact ids (max 8; used by Compare/recently viewed). Order of results follows `ids` order. |
 | `exclude` | comma-separated ints | exclude ids |
-| `sort` | enum | `featured` (default) · `relevance` (only meaningful with `q`; falls back to `featured` on SQLite) · `price_asc` · `price_desc` · `rating` · `newest` · `best_selling` · `discount` |
+| `sort` | enum | `featured` (default without `q`) · `relevance` (default with `q` on PostgreSQL; falls back to `featured` on SQLite) · `price_asc` · `price_desc` · `rating` · `newest` · `best_selling` · `discount` |
 
 Only `is_active=True` items are ever returned.
 
@@ -338,3 +338,34 @@ Client IP = `X-Forwarded-For` with `NUM_PROXIES = TRUSTED_PROXY_COUNT`.
 | Item fields `review_avg`, `total_reviews`, `amount_in_stock`, `category` (id), `category_name` | `rating_avg`, `review_count`, `stock`/`in_stock`, `category` (ref) |
 | Login returned `{access, refresh}` | `{access, refresh, user}` |
 | Refresh returned rotated refresh | returns `{access}` only |
+
+## 9. Local staff dashboard
+
+All staff endpoints require a session whose user has `is_staff=true`. The user
+response includes the read-only `is_staff` field.
+
+- `GET /api/admin/stats/` returns settled revenue, settled order count, average
+  order value, and up to five top-selling products.
+- `GET /api/admin/products/` lists products, including hidden products. Standard
+  pagination applies.
+- `PATCH /api/admin/products/<id>/` accepts `price`, `stock`, and `is_active`.
+- `PATCH /api/admin/products/visibility/` accepts up to 250 product `ids` and `is_active`, and returns the number of updated products.
+- `GET /api/admin/orders/` lists orders and their lines. Standard pagination applies.
+- `PATCH /api/admin/orders/<number>/` accepts `{"status":"shipped"}`. The order
+  must be paid. Repeating shipment returns the shipped order.
+
+## 10. Optional Stripe test checkout
+
+`GET /api/payments/config/` identifies the configured provider. The default mock
+provider uses the existing order endpoint. Stripe mode uses these authenticated
+endpoints:
+
+- `POST /api/payments/stripe/intent/` accepts `email` and `shipping_address`
+  with an `Idempotency-Key` UUID header. It reserves inventory and returns
+  the pending `order` and its `client_secret`.
+- `GET /api/payments/stripe/intent/<number>/` resumes the signed-in customer's
+  pending payment. Both payment responses prohibit caching.
+
+`POST /api/payments/stripe/webhook/` accepts signed Stripe test events. A
+successful matching payment marks the order paid. Cancellation releases its
+reservation. Repeated events preserve the original outcome.

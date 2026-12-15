@@ -31,10 +31,10 @@ Status reflects the local migration branch. 🟡 denotes a working implementatio
 | Q2 | Accessibility + performance pass | F5–F12 | 🟡 Automated axe in both themes and local Lighthouse desktop budgets verified. VoiceOver and full manual keyboard walkthrough remain open. |
 | Q3 | SEO: head meta, JSON-LD, sitemap/robots server routes | F5, F6 | 🟡 Sitemap, robots, noindex search and product metadata. Product and category canonical and breadcrumb metadata are present. External Rich Results validation remains open. |
 | Q4 | Cutover: delete old app, README, CI | Q1, Q2 | 🟡 Legacy frontend removed, docs archived, README and CI in place. Hosted CI and remaining Phase 3 verification are pending. |
-| S1 | (stretch) Admin dashboard (Table + Virtual, `ssr:false`) | Q4 | ⬜ |
-| S2 | (stretch) Stripe test-mode payments | Q4 | ⬜ |
-| S3 | (stretch) Deployment | Q4 | ⬜ |
-| PG1 | Postgres + full-text search | Q4 | ⬜ |
+| S1 | (stretch) Admin dashboard (Table + Virtual, `ssr:false`) | Q4 | 🟡 Local dashboard, virtualized products, inventory edits, status filtering and shipment actions. Bulk visibility, column controls and the optional large-catalog seed are available. |
+| S2 | (stretch) Stripe test-mode payments | Q4 | 🟡 Optional Elements checkout, signed webhooks and inventory reconciliation are covered with a mocked Stripe API. Stripe sandbox credentials are needed for an external integration run. |
+| S3 | (stretch) Deployment | Q4 | Out of scope. Local use only. |
+| PG1 | Postgres + full-text search | Q4 | ✅ Local PostgreSQL 17, migrations and seed, ranked and typo-tolerant search, and concurrent checkout verified. SQLite remains available. |
 
 ## Contract change log
 - The v2 OpenAPI schema and generated frontend types are current. Run `make schema` after API changes.

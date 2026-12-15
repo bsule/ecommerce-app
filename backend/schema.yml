@@ -3,6 +3,167 @@ info:
   title: Ecom API
   version: 2.0.0
 paths:
+  /api/admin/orders/:
+    get:
+      operationId: admin_orders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderList'
+          description: ''
+  /api/admin/orders/{number}/:
+    patch:
+      operationId: admin_orders_partial_update
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedShipOrderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedShipOrderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedShipOrderRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/admin/products/:
+    get:
+      operationId: admin_products_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffProductList'
+          description: ''
+  /api/admin/products/{id}/:
+    patch:
+      operationId: admin_products_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffProductRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffProductRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffProductRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffProduct'
+          description: ''
+  /api/admin/products/visibility/:
+    patch:
+      operationId: admin_products_visibility_partial_update
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBulkVisibilityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBulkVisibilityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBulkVisibilityRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkVisibilityResult'
+          description: ''
+  /api/admin/stats/:
+    get:
+      operationId: admin_stats_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffStats'
+          description: ''
   /api/brands/:
     get:
       operationId: brands_list
@@ -306,7 +467,6 @@ paths:
           - best_selling
           - discount
           type: string
-          default: featured
           minLength: 1
         description: |-
           * `featured` - featured
@@ -559,7 +719,6 @@ paths:
           - best_selling
           - discount
           type: string
-          default: featured
           minLength: 1
         description: |-
           * `featured` - featured
@@ -685,6 +844,82 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/payments/config/:
+    get:
+      operationId: payments_config_retrieve
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentConfig'
+          description: ''
+  /api/payments/stripe/intent/:
+    post:
+      operationId: payments_stripe_intent_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutAddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckoutAddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckoutAddressRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StripePayment'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StripePayment'
+          description: ''
+  /api/payments/stripe/intent/{number}/:
+    get:
+      operationId: payments_stripe_intent_retrieve
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: string
+        required: true
+      tags:
+      - payments
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StripePayment'
           description: ''
   /api/reviews/{id}/:
     delete:
@@ -978,6 +1213,13 @@ components:
       - item_count
       - name
       - slug
+    BulkVisibilityResult:
+      type: object
+      properties:
+        updated:
+          type: integer
+      required:
+      - updated
     Cart:
       type: object
       properties:
@@ -1151,6 +1393,18 @@ components:
       required:
       - current_password
       - new_password
+    CheckoutAddressRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        shipping_address:
+          $ref: '#/components/schemas/AddressRequest'
+      required:
+      - email
+      - shipping_address
     FacetCount:
       type: object
       properties:
@@ -1604,6 +1858,38 @@ components:
           type: integer
         total_pages:
           type: integer
+    PaginatedOrderList:
+      type: object
+      required:
+      - count
+      - results
+      - page
+      - page_size
+      - total_pages
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
     PaginatedOrderSummaryList:
       type: object
       required:
@@ -1668,6 +1954,49 @@ components:
           type: integer
         total_pages:
           type: integer
+    PaginatedStaffProductList:
+      type: object
+      required:
+      - count
+      - results
+      - page
+      - page_size
+      - total_pages
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffProduct'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+    PatchedBulkVisibilityRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 250
+        is_active:
+          type: boolean
     PatchedSetQuantityRequest:
       type: object
       properties:
@@ -1675,6 +2004,23 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+    PatchedShipOrderRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/ShipOrderStatusEnum'
+    PatchedStaffProductRequest:
+      type: object
+      properties:
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        stock:
+          type: integer
+          minimum: 0
+        is_active:
+          type: boolean
     PatchedUserRequest:
       type: object
       properties:
@@ -1689,6 +2035,16 @@ components:
         last_name:
           type: string
           maxLength: 150
+    PaymentConfig:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        publishable_key:
+          type: string
+      required:
+      - provider
+      - publishable_key
     PaymentInputRequest:
       type: object
       properties:
@@ -1780,6 +2136,14 @@ components:
       required:
       - label
       - value
+    ProviderEnum:
+      enum:
+      - mock
+      - stripe
+      type: string
+      description: |-
+        * `mock` - mock
+        * `stripe` - stripe
     Quote:
       type: object
       properties:
@@ -1945,6 +2309,72 @@ components:
       - histogram
       - rating_avg
       - review_count
+    ShipOrderStatusEnum:
+      enum:
+      - shipped
+      type: string
+      description: '* `shipped` - shipped'
+    StaffProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          nullable: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        stock:
+          type: integer
+          minimum: 0
+        is_active:
+          type: boolean
+      required:
+      - id
+      - name
+      - price
+      - slug
+      - stock
+    StaffStats:
+      type: object
+      properties:
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        orders:
+          type: integer
+        average_order:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        top_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffProduct'
+      required:
+      - average_order
+      - orders
+      - revenue
+      - top_products
+    StripePayment:
+      type: object
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+        client_secret:
+          type: string
+      required:
+      - client_secret
+      - order
     User:
       type: object
       properties:
@@ -1970,10 +2400,16 @@ components:
           type: string
           format: date-time
           readOnly: true
+        is_staff:
+          type: boolean
+          readOnly: true
+          title: Staff status
+          description: Designates whether the user can log into this admin site.
       required:
       - date_joined
       - email
       - id
+      - is_staff
       - username
     UserResponse:
       type: object

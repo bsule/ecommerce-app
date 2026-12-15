@@ -40,3 +40,43 @@ flowchart LR
 - [Design system](docs/architecture/06-design-system.md)
 - [Catalog routes and query integration](frontend/web/src/lib/catalog.ts)
 - [Browser-local wishlist, compare and recent collections](frontend/web/src/lib/saved.ts)
+
+## PostgreSQL development
+
+Run `make db-setup` to start PostgreSQL 17, apply migrations, and seed demo
+products. Run `DATABASE_URL=postgres://ecom:ecom@127.0.0.1:5432/ecom make dev`
+to use that database. `make db-down` stops the container and retains its volume.
+`make db-shell` opens psql.
+
+SQLite is the default when `DATABASE_URL` is unset. PostgreSQL adds ranked
+full-text search and typo matching. Setup seeds a separate database from the
+catalog fixture. Existing SQLite accounts, reviews, and orders stay in SQLite.
+
+## Local staff dashboard
+
+Create a local staff account using `cd backend && uv run python manage.py
+createsuperuser`. For PostgreSQL, use the same `DATABASE_URL` you passed
+to `make dev`. Sign in through the storefront and open `/admin` to view sales,
+edit product inventory and prices, and mark paid orders shipped.
+
+## Optional local Stripe test mode
+
+The default checkout remains the built-in mock. For Stripe Elements, set
+`PAYMENTS_PROVIDER=stripe` and provide a Stripe test secret key, test publishable
+key, and webhook signing secret in `backend/.env`. Forward these events with
+the Stripe CLI:
+
+```sh
+stripe listen --events payment_intent.succeeded,payment_intent.canceled --forward-to http://127.0.0.1:8000/api/payments/stripe/webhook/
+```
+
+Use the webhook signing secret printed by that command. Restart Django after
+changing the environment. Stripe checkout reserves stock while payment is
+pending. To reconcile or release abandoned test reservations older than
+30 minutes, run `cd backend && uv run python manage.py expire_stripe_orders`
+against the same local database.
+
+[Stripe Payment Intents documentation](https://docs.stripe.com/payments/payment-intents)
+
+For a large local test catalog, run `cd backend && uv run python manage.py seed
+--bulk 1000` against your chosen development database.

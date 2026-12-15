@@ -83,4 +83,14 @@ test('keeps a guest cart across reload, then merges it and checks out', async ({
   await expect(
     page.getByRole('heading', { name: 'Your account' }),
   ).toBeVisible()
+  await page.goto('/products/iphone-15')
+  await page.getByLabel('Title', { exact: true }).fill('Great phone')
+  await page
+    .getByLabel('Review', { exact: true })
+    .fill('Fast and easy to set up.')
+  await page.getByRole('button', { name: 'Post review' }).click()
+  const review = page.getByRole('article').filter({ hasText: 'Great phone' })
+  await expect(review.getByText('Verified purchase')).toBeVisible()
+  await review.getByRole('button', { name: 'Delete review' }).click()
+  await expect(review).toHaveCount(0)
 })

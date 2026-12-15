@@ -1,6 +1,6 @@
 import { useDebouncedValue } from '@tanstack/react-pacer'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { itemsQuery } from '@/lib/catalog'
@@ -8,6 +8,8 @@ import { itemsQuery } from '@/lib/catalog'
 export function SearchPalette() {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const resultList = useRef<HTMLUListElement>(null)
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [debounced] = useDebouncedValue(query.trim(), { wait: 200 })
@@ -65,7 +67,17 @@ export function SearchPalette() {
             ×
           </button>
           <h2 id="search-dialog-title">Search products</h2>
-          <div className="stack-form">
+          <form
+            className="stack-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              dialog.current?.close()
+              void navigate({
+                to: '/search',
+                search: { q: query.trim() || undefined },
+              })
+            }}
+          >
             <label>
               Search catalog
               <input
@@ -73,15 +85,39 @@ export function SearchPalette() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'ArrowDown') return
+                  const first =
+                    resultList.current?.querySelector<HTMLAnchorElement>('a')
+                  if (!first) return
+                  event.preventDefault()
+                  first.focus()
+                }}
               />
             </label>
-          </div>
+          </form>
           {results.isFetching && <p role="status">Searching…</p>}
           {debounced.length >= 2 && results.data?.count === 0 && (
             <p>No matching products</p>
           )}
           {debounced.length >= 2 && (
-            <ul>
+            <ul
+              ref={resultList}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+                const links = Array.from(
+                  event.currentTarget.querySelectorAll('a'),
+                )
+                if (!(event.target instanceof HTMLAnchorElement)) return
+                const index = links.indexOf(event.target)
+                if (index < 0) return
+                event.preventDefault()
+                if (index === 0 && event.key === 'ArrowUp')
+                  input.current?.focus()
+                else
+                  links[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
+              }}
+            >
               {results.data?.results.slice(0, 6).map(
                 (item) =>
                   item.slug && (

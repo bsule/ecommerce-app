@@ -78,3 +78,23 @@ test('persists the selected theme in server-rendered HTML', async ({
   const response = await page.request.get('/')
   expect(await response.text()).toContain('data-theme="dark"')
 })
+
+test('opens search by shortcut and selects a product using the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(
+    page.getByRole('button', { name: 'Search products' }),
+  ).toBeVisible()
+  await page.keyboard.press('/')
+  const palette = page.getByRole('dialog', { name: 'Search products' })
+  const query = palette.getByRole('searchbox', { name: 'Search catalog' })
+  await expect(query).toBeFocused()
+  await query.fill('iPhone')
+  const result = palette.getByRole('link', { name: 'iPhone 15' })
+  await expect(result).toBeVisible()
+  await query.press('ArrowDown')
+  await expect(result).toBeFocused()
+  await result.press('Enter')
+  await expect(page).toHaveURL('/products/iphone-15')
+})

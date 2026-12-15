@@ -11,7 +11,7 @@ Status reflects the local migration branch. 🟡 denotes a working implementatio
 | B1 | Core app, settings/env, deps, error envelope, pagination, OpenAPI schema | P0-1 | ✅ Settings, health, error handler, pagination and generated OpenAPI |
 | B2 | Catalog models (Category tree, Brand, Item, ItemImage) + seed | B1 | 🟡 Catalog model extensions, hierarchy, demo data and admin. Preserved existing migrations and internal field names. Detailed specs remain open. |
 | B3 | Catalog API (list/filter/sort/facets/detail/related/categories/brands) | B2 | 🟡 Public catalog, filters, facets, categories, brand and related endpoints. Optional staff API and exhaustive query tests remain open. |
-| B4 | Reviews app | B2 | 🟡 Review list, create, delete, aggregates and order-backed purchase flags. Browser review flow and concurrent-write verification remain open. |
+| B4 | Reviews app | B2 | 🟡 Review list, create, delete, aggregates and order-backed purchase flags. Browser review flow passes on Chromium and WebKit. Concurrent-write verification remains open. |
 | B5 | Auth/users endpoints | B1 | ✅ JWT, registration, profile, password changes and blacklist tested |
 | B6 | Cart v2 (guest carts, merge, stock checks) | B2 | 🟡 Guest carts, merge, quantity, stock checks and idempotent removal. Concurrent mutation and database portability checks remain open. |
 | B7 | Orders app + checkout | B6, B5 | 🟡 SQLite mock checkout, quote, order snapshots, ownership and idempotent retry tested. Seeded order history and concurrent checkout tests remain open. |
@@ -22,7 +22,7 @@ Status reflects the local migration branch. 🟡 denotes a working implementatio
 | F5 | Catalog pages (URL filters, facets, pagination, collections, search) | F4, B3 | 🟡 Search, categories, collections, filters and URL pagination. Refined sidebar and per-category filtering remain open. |
 | F6 | Product detail page (streaming, view transitions, reviews) | F4, B3, B4 | 🟡 SSR product details, gallery, reviews and streamed related items. Review pagination uses URL state. Sticky add bar remains open. |
 | F7 | Cart (TanStack DB, drawer, cart page, guest merge) | F3, B6 | 🟡 Guest cart, drawer, merge and optimistic quantity changes through TanStack Query. TanStack DB cart collection and debounced quantity writes remain open. |
-| F8 | ⌘K command palette | F2, F4 | 🟡 Keyboard shortcut, modal search, Pacer debounce and intent loading. Recent searches and arrow-key result selection remain open. |
+| F8 | ⌘K command palette | F2, F4 | 🟡 Keyboard shortcut, modal search, Pacer debounce and intent loading. Arrow-key result selection passes on Chromium and WebKit. Recent searches remain open. |
 | F9 | Quick view (route masking) | F5, F6 | 🟡 Masked quick view, Escape and reload covered on Chromium and WebKit. Focus and scroll regressions need dedicated coverage. |
 | F10 | Checkout, order confirmation, account & orders | F3, F7, B7 | 🟡 Checkout, decline handling, profile/password forms and order history. Stepwise checkout and dedicated confirmation page remain open. |
 | F11 | Compare, wishlist, recently viewed | F5, F6 | 🟡 TanStack DB local collections and SSR compare links. Price-drop refresh and cross-tab browser tests remain open. |

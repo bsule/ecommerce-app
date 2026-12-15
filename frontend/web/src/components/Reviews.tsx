@@ -84,6 +84,7 @@ export function Reviews({
             <p>
               {review.author.display_name} · {review.rating} out of 5
             </p>
+            {review.verified_purchase && <p>Verified purchase</p>}
             <p>{review.body}</p>
           </div>
           {review.is_mine && (

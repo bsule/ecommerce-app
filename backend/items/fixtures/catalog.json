@@ -1,0 +1,286 @@
+[
+  {
+    "name": "Nintendo Switch",
+    "description": "Play at home or on the go with one system. The Nintendo Switch system is designed to go wherever you do, instantly transforming from a home console you play on TV to a portable system you can play anywhere. So you get more time to play the games you love, however you like. Enjoy three modes in one system. TV mode: Connect your system to the TV using the included dock to enjoy a traditional gaming experience in HD.",
+    "price": 199.99,
+    "amount_in_stock": 5,
+    "image": "nintendo-switch.webp",
+    "review_avg": 4.8,
+    "total_reviews": 97,
+    "category_id": 1,
+    "slug": "nintendo-switch",
+    "brand": "Nintendo",
+    "category": "gaming",
+    "flags": [
+      "best-seller"
+    ],
+    "compare_at_price": null
+  },
+  {
+    "name": "Xbox Series S",
+    "description": "Go all-digital with Xbox Series S and enjoy next-gen performance in the smallest Xbox ever, at a great price. Make the most of every gaming minute with Quick Resume, lightning-fast load times, and gameplay of up to 120 FPS—all powered by Xbox Velocity Architecture. Enjoy digital games from four generations of Xbox, with hundreds of optimized titles that look and play better than ever. Get the most out of your Xbox Series S with Xbox Game Pass Ultimate (membership sold separately) and be the first to play new games like Starfield and Forza Motorsport on day one. Plus, enjoy hundreds of games like Minecraft Legends, Halo Infinite, and Forza Horizon 5 with friends on console, PC, and cloud. With games added all the time, there’s always something new to play.",
+    "price": 249.99,
+    "amount_in_stock": 10,
+    "image": "xbox-series-s.png",
+    "review_avg": 4.5,
+    "total_reviews": 128,
+    "category_id": 1,
+    "slug": "xbox-series-s",
+    "brand": "Microsoft",
+    "category": "gaming",
+    "flags": [
+      "sale"
+    ],
+    "compare_at_price": "299.99"
+  },
+  {
+    "name": "iPhone 15",
+    "description": "iPhone 15. Forged in titanium and featuring the groundbreaking A17 Pro chip, a customizable Action button, and a more versatile Pro camera system.",
+    "price": 899.99,
+    "amount_in_stock": 9,
+    "image": "iphone-15.png",
+    "review_avg": 4.7,
+    "total_reviews": 50,
+    "category_id": 1,
+    "slug": "iphone-15",
+    "brand": "Apple",
+    "category": "phones",
+    "flags": [
+      "sale",
+      "new",
+      "featured",
+      "best-seller"
+    ],
+    "compare_at_price": "999.99"
+  },
+  {
+    "name": "iPad Air",
+    "description": "The redesigned 11-inch iPad Air is supercharged by the incredibly fast Apple M2 chip. It features a stunning Liquid Retina display, a new landscape camera perfect for FaceTime and video calls, and superfast Wi-Fi 6E. And it works with the new Apple Pencil Pro and Magic Keyboard, so you can multitask, study, work, play, and create from anywhere.",
+    "price": 399.99,
+    "amount_in_stock": 7,
+    "image": "ipad-air.jpg",
+    "review_avg": 4.5,
+    "total_reviews": 81,
+    "category_id": 1,
+    "slug": "ipad-air",
+    "brand": "Apple",
+    "category": "tablets",
+    "flags": [
+      "sale",
+      "new"
+    ],
+    "compare_at_price": "449.99"
+  },
+  {
+    "name": "Samsung Galaxy A15",
+    "description": "Awesome belongs to anyone with Galaxy A15 5G. Built with all the essential features, Galaxy A15 5G makes it easier to embrace cutting edge innovation while providing unmatched value. Immerse yourself in your favorite content, showcased in crisp clarity on a bright display. Capture and cherish precious moments spent with friends and family using a triple lens camera system, and never worry about running out of space with expandable storage. Power through your day with a reliable battery that charges at lightning speed with Super Fast Charging. Plus, with multilayered Knox Security, you can trust that your A15 5G keeps your personal data safe and secure. Experience the awesomeness in every day with Galaxy A15 5G where innovation meets accessibility.",
+    "price": 199.99,
+    "amount_in_stock": 10,
+    "image": "samsung-galaxy-a15.png",
+    "review_avg": 4.2,
+    "total_reviews": 94,
+    "category_id": 1,
+    "slug": "samsung-galaxy-a15",
+    "brand": "Samsung",
+    "category": "phones",
+    "flags": [
+      ""
+    ],
+    "compare_at_price": null
+  },
+  {
+    "name": "Samsung Galaxy S23 FE",
+    "description": "Galaxy AI is here. Search like never before,¹ get real-time interpretation on a call,² format your notes into a clear summary,³ and effortlessly edit your photos⁴ - all from your smartphone, all with AI. Get more out of your passions with the phone that’s designed to elevate your everyday. Whether you’re binge-watching shows or capturing shots for social, Galaxy S23 FE is jam-packed with features that help you get more out of whatever you’re into including a long-lasting battery, a premium processor, a smooth and strong display, a triple-lens camera and more.",
+    "price": 499.99,
+    "amount_in_stock": 10,
+    "image": "samsung-galaxy-s23-fe.jpg",
+    "review_avg": 4.4,
+    "total_reviews": 129,
+    "category_id": 1,
+    "slug": "samsung-galaxy-s23-fe",
+    "brand": "Samsung",
+    "category": "phones",
+    "flags": [
+      "sale"
+    ],
+    "compare_at_price": "599.99"
+  },
+  {
+    "name": "MacBook Air 13-inch",
+    "description": "The M3 chip brings even greater capabilities to the superportable 13-inch MacBook Air. With up to 18 hours of battery life, you can take it anywhere and blaze through work and play.",
+    "price": 999.99,
+    "amount_in_stock": 10,
+    "image": "macbook-air-13.jpeg",
+    "review_avg": 4.5,
+    "total_reviews": 171,
+    "category_id": 1,
+    "slug": "macbook-air-13",
+    "brand": "Apple",
+    "category": "laptops",
+    "flags": [
+      "new",
+      "featured",
+      "best-seller"
+    ],
+    "compare_at_price": null
+  },
+  {
+    "name": "Motorola One Ace",
+    "description": "With our most advanced low-light features on the 50MP camera, it’s easy to capture sharp and bright photos at night. Get power for the day by charging 50% of your battery in just 15 minutes. Enjoy a beautifully curved design featuring vegan leather. Access anything with one touch of the Quick Button—plus get 256GB of storage, Snapdragon performance, and a cinematic pOLED display. Day or night, Motorola edge is just right.",
+    "price": 89.99,
+    "amount_in_stock": 10,
+    "image": "motorola-one-ace.jpg",
+    "review_avg": 3.7,
+    "total_reviews": 89,
+    "category_id": 1,
+    "slug": "motorola-one-ace",
+    "brand": "Motorola",
+    "category": "phones",
+    "flags": [
+      ""
+    ],
+    "compare_at_price": null
+  },
+  {
+    "name": "HP Envy 14\"",
+    "description": "Power your every passion. The HP ENVY Laptop is designed to help you power your passions with built-in AI technology that delivers hard-hitting processing power to help you do more faster. This innovative tech comes in a thin and light, versatile 2-in-1 design so you can use it as a tablet or a laptop letting you work however you want, wherever you want.",
+    "price": 489.99,
+    "amount_in_stock": 10,
+    "image": "hp-envy-14.jpg",
+    "review_avg": 4.7,
+    "total_reviews": 190,
+    "category_id": 1,
+    "slug": "hp-envy-14",
+    "brand": "HP",
+    "category": "laptops",
+    "flags": [
+      "new"
+    ],
+    "compare_at_price": null
+  },
+  {
+    "name": "AirPods Max - Space Gray",
+    "description": "AirPods Max reimagine over-ear headphones. An Apple-designed dynamic driver provides immersive high-fidelity audio. Every detail, from canopy to cushions, has been designed for an exceptional fit. Active Noise Cancellation blocks outside noise, while Transparency mode lets it in. And spatial audio with dynamic head tracking provides theater-like sound that surrounds you.",
+    "price": 449.99,
+    "amount_in_stock": 10,
+    "image": "airpods-max-space-gray.webp",
+    "review_avg": 4.8,
+    "total_reviews": 481,
+    "category_id": 1,
+    "slug": "airpods-max-space-gray",
+    "brand": "Apple",
+    "category": "audio",
+    "flags": [
+      "featured"
+    ],
+    "compare_at_price": null
+  },
+  {
+    "name": "LG C3 Series OLED",
+    "description": "The OLED evo C-Series is powered by the α9 AI Processor Gen6—made exclusively for LG OLED—for beautiful picture and performance. The Brightness Booster improves brightness so you get luminous picture and high contrast, even in well-lit rooms.¹ AI-assisted deep learning analyzes what you're watching to choose the best picture and sound setting for your content.",
+    "price": 1449.99,
+    "amount_in_stock": 10,
+    "image": "lg-c3-oled.jpg",
+    "review_avg": 4.8,
+    "total_reviews": 480,
+    "category_id": 1,
+    "slug": "lg-c3-oled",
+    "brand": "LG",
+    "category": "tv",
+    "flags": [
+      "featured"
+    ],
+    "compare_at_price": null
+  },
+  {
+    "name": "Microsoft Surface Pro",
+    "description": "The most flexible laptop, reimagined — Surface Pro helps you get the most out of your day with accelerated performance that unlocks a new AI era to enable Copilot experiences, and battery life₅ to keep you going all-day long.",
+    "price": 979.99,
+    "amount_in_stock": 10,
+    "image": "microsoft-surface-pro.webp",
+    "review_avg": 4.6,
+    "total_reviews": 140,
+    "category_id": 1,
+    "slug": "microsoft-surface-pro",
+    "brand": "Microsoft",
+    "category": "laptops",
+    "flags": [
+      "sale",
+      "best-seller"
+    ],
+    "compare_at_price": "1099.99"
+  },
+  {
+    "name": "Apple Watch Series 10",
+    "description": "Meet Apple Watch Series 10. A bigger display with more screen area and a thinner, lighter design. Get advanced fitness and health features with Sleep Apnea Notifications, plus faster charging.",
+    "price": 399.99,
+    "amount_in_stock": 10,
+    "image": "apple-watch-series-10.png",
+    "review_avg": 4.8,
+    "total_reviews": 121,
+    "category_id": 1,
+    "slug": "apple-watch-series-10",
+    "brand": "Apple",
+    "category": "wearables",
+    "flags": [
+      "sale",
+      "new",
+      "best-seller"
+    ],
+    "compare_at_price": "429.99"
+  },
+  {
+    "name": "Apple Airpods 4",
+    "description": "AirPods 4 with Active Noise Cancellation-featuring a totally transformed audio experience with Adaptive Audio and Transparency mode, and an updated fit for all-day comfort.",
+    "price": 179.99,
+    "amount_in_stock": 10,
+    "image": "apple-airpods-4.jpg",
+    "review_avg": 4.8,
+    "total_reviews": 30,
+    "category_id": 1,
+    "slug": "apple-airpods-4",
+    "brand": "Apple",
+    "category": "audio",
+    "flags": [
+      "new",
+      "best-seller"
+    ],
+    "compare_at_price": null
+  },
+  {
+    "name": "Razer Huntsman TKL",
+    "description": "Embrace a new standard of speed with the Razer Huntsman V3 Pro Tenkeyless. Supercharged by Razer™ Snap Tap and Rapid Trigger Mode, execute more responsive inputs at unfair speeds. Customize further with adjustable actuation to optimize your competitive advantage.",
+    "price": 189.99,
+    "amount_in_stock": 10,
+    "image": "razer-huntsman-tkl.jpg",
+    "review_avg": 4.5,
+    "total_reviews": 210,
+    "category_id": 1,
+    "slug": "razer-huntsman-tkl",
+    "brand": "Razer",
+    "category": "keyboards-mice",
+    "flags": [
+      "sale",
+      "new"
+    ],
+    "compare_at_price": "219.99"
+  },
+  {
+    "name": "Basilisk V3 Gaming Mouse",
+    "description": "The king returns to raise the game. Enter the Razer Basilisk V3 Pro—the most advanced gaming mouse. Armed to the teeth with industry-leading technology, unlock your maximum potential.",
+    "price": 129.99,
+    "amount_in_stock": 10,
+    "image": "razer-basilisk-v3.jpg",
+    "review_avg": 4.2,
+    "total_reviews": 100,
+    "category_id": 1,
+    "slug": "razer-basilisk-v3",
+    "brand": "Razer",
+    "category": "keyboards-mice",
+    "flags": [
+      "new",
+      "best-seller"
+    ],
+    "compare_at_price": null
+  }
+]

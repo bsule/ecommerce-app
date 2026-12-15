@@ -1,25 +1,42 @@
-# Ecommerce App with Django Rest Framework and React
+# Ecom
 
-## Description
-![<Django>](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=Django&logoColor=white)
-![<React>](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=React&logoColor=white)
-![<Vite>](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=Vite&logoColor=white)
-![<Redux>](https://img.shields.io/badge/redux-764ABC?style=for-the-badge&logo=redux&logoColor=white)
-![<TailwindCSS>](https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![<sqlite>](https://img.shields.io/badge/sqlite-003B57?style=for-the-badge&logo=SQLite&logoColor=white)
-![<bootstrap>](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=Bootstrap&logoColor=white)
+Ecom is a TanStack Start storefront backed by Django REST Framework. Local development uses SQLite and seeded demo products.
 
-Full-stack Django Rest Framework and React Ecommerce application. Used REST APIs for the backend along with JWT Token Authentication to securely handle user data. Made a search feature to allow users to easily find items. Utilized React Router to do client-side routing, enhancing the applications smoothness and responsiveness. User data is stored in a SQLite database for quick and easy access. Styling was implemented using Tailwind CSS, and Redux was utilized for efficient state management.
+## Run locally
 
-## Demo
-### Login
-<img src="https://github.com/user-attachments/assets/71b5baf1-c460-414b-a4c5-ecb9b4bfd8b7" alt="login" height="300"/>
+Install Node.js 24 with npm and [uv](https://docs.astral.sh/uv/), then run:
 
-### Searching
-<img src="https://github.com/user-attachments/assets/639e72f8-f272-41ca-af7e-20cd5de8ea87" alt="searching" height="300"/>
+```sh
+make setup
+make dev
+```
 
-### Adding to Cart
-<img src="https://github.com/user-attachments/assets/037ad844-b064-4e95-9868-bac1f021e99e" alt="adding_to_cart" height="300"/>
+The storefront runs on [localhost:3000](http://localhost:3000). Django serves [admin](http://127.0.0.1:8000/admin/) and [API docs](http://127.0.0.1:8000/api/docs/) on port 8000.
 
-### Logout
-<img src="https://github.com/user-attachments/assets/1e80ed97-ee03-4926-8d0e-fe94131c57dd" alt="logout" height="300"/>
+The example environment files in `backend` and `frontend/web` document optional local settings. To create a Django admin account, run `cd backend && uv run python manage.py createsuperuser`.
+
+Checkout uses test card `4242 4242 4242 4242` for approval and `4000 0000 0000 0002` for decline. Use any future expiration date and any three-digit security code.
+
+## Checks
+
+- `make check` runs Django checks, migration checks, pytest, frontend lint, TypeScript, Vitest, and the Node production build.
+- `make schema` validates and regenerates the OpenAPI document and TypeScript API types.
+- `cd frontend/web && npx playwright install chromium webkit` installs Chromium and WebKit. Run `make e2e` from the root to test against isolated local services on ports 3001 and 8001.
+
+See the [migration task board](docs/plan-archive/STATUS.md) for implementation status.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser --> Web["TanStack Start"]
+    Web --> |"Server functions and OpenAPI client"| Django["Django REST Framework"]
+    Django --> SQLite
+    Browser --> |"Product images"| Media["Django media in development"]
+```
+
+- [Architecture](docs/architecture/01-architecture.md)
+- [API contract](docs/architecture/02-api-contract.md)
+- [Design system](docs/architecture/06-design-system.md)
+- [Catalog routes and query integration](frontend/web/src/lib/catalog.ts)
+- [Browser-local wishlist, compare and recent collections](frontend/web/src/lib/saved.ts)

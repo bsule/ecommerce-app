@@ -1,0 +1,1993 @@
+openapi: 3.0.3
+info:
+  title: Ecom API
+  version: 2.0.0
+paths:
+  /api/brands/:
+    get:
+      operationId: brands_list
+      tags:
+      - brands
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BrandCount'
+          description: ''
+  /api/cart/:
+    get:
+      operationId: cart_retrieve
+      tags:
+      - cart
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+    delete:
+      operationId: cart_destroy
+      tags:
+      - cart
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/cart/lines/:
+    post:
+      operationId: cart_lines_create
+      tags:
+      - cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddLineRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddLineRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddLineRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+  /api/cart/lines/{item_id}/:
+    patch:
+      operationId: cart_lines_partial_update
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSetQuantityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSetQuantityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSetQuantityRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+    delete:
+      operationId: cart_lines_destroy
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - cart
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/cart/merge/:
+    post:
+      operationId: cart_merge_create
+      tags:
+      - cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+          description: ''
+  /api/categories/:
+    get:
+      operationId: categories_list
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryNode'
+          description: ''
+  /api/categories/{slug}/:
+    get:
+      operationId: categories_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryDetail'
+          description: ''
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/items/:
+    get:
+      operationId: items_list
+      parameters:
+      - in: query
+        name: brand
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[\w-]+(,[\w-]+)*$
+      - in: query
+        name: category
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+      - in: query
+        name: exclude
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^\d+(,\d+){0,47}$
+      - in: query
+        name: featured
+        schema:
+          type: boolean
+      - in: query
+        name: ids
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^\d+(,\d+){0,7}$
+      - in: query
+        name: in_stock
+        schema:
+          type: boolean
+      - in: query
+        name: max_price
+        schema:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      - in: query
+        name: min_price
+        schema:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      - in: query
+        name: min_rating
+        schema:
+          type: integer
+          maximum: 4
+          minimum: 1
+      - in: query
+        name: new
+        schema:
+          type: boolean
+      - in: query
+        name: on_sale
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - in: query
+        name: sort
+        schema:
+          enum:
+          - featured
+          - relevance
+          - price_asc
+          - price_desc
+          - rating
+          - newest
+          - best_selling
+          - discount
+          type: string
+          default: featured
+          minLength: 1
+        description: |-
+          * `featured` - featured
+          * `relevance` - relevance
+          * `price_asc` - price_asc
+          * `price_desc` - price_desc
+          * `rating` - rating
+          * `newest` - newest
+          * `best_selling` - best_selling
+          * `discount` - discount
+      tags:
+      - items
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItemSummaryList'
+          description: ''
+  /api/items/{slug}/:
+    get:
+      operationId: items_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - items
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemDetail'
+          description: ''
+  /api/items/{slug}/related/:
+    get:
+      operationId: items_related_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - items
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ItemSummary'
+          description: ''
+  /api/items/{slug}/reviews/:
+    get:
+      operationId: items_reviews_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: sort
+        schema:
+          enum:
+          - newest
+          - highest
+          - lowest
+          type: string
+          default: newest
+          minLength: 1
+        description: |-
+          * `newest` - newest
+          * `highest` - highest
+          * `lowest` - lowest
+      tags:
+      - items
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReviewList'
+          description: ''
+    post:
+      operationId: items_reviews_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - items
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/items/{slug}/reviews/summary/:
+    get:
+      operationId: items_reviews_summary_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - items
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSummary'
+          description: ''
+  /api/items/facets/:
+    get:
+      operationId: items_facets_retrieve
+      parameters:
+      - in: query
+        name: brand
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[\w-]+(,[\w-]+)*$
+      - in: query
+        name: category
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+      - in: query
+        name: exclude
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^\d+(,\d+){0,47}$
+      - in: query
+        name: featured
+        schema:
+          type: boolean
+      - in: query
+        name: ids
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^\d+(,\d+){0,7}$
+      - in: query
+        name: in_stock
+        schema:
+          type: boolean
+      - in: query
+        name: max_price
+        schema:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      - in: query
+        name: min_price
+        schema:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      - in: query
+        name: min_rating
+        schema:
+          type: integer
+          maximum: 4
+          minimum: 1
+      - in: query
+        name: new
+        schema:
+          type: boolean
+      - in: query
+        name: on_sale
+        schema:
+          type: boolean
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - in: query
+        name: sort
+        schema:
+          enum:
+          - featured
+          - relevance
+          - price_asc
+          - price_desc
+          - rating
+          - newest
+          - best_selling
+          - discount
+          type: string
+          default: featured
+          minLength: 1
+        description: |-
+          * `featured` - featured
+          * `relevance` - relevance
+          * `price_asc` - price_asc
+          * `price_desc` - price_desc
+          * `rating` - rating
+          * `newest` - newest
+          * `best_selling` - best_selling
+          * `discount` - discount
+      tags:
+      - items
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Facets'
+          description: ''
+  /api/orders/:
+    get:
+      operationId: orders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrderSummaryList'
+          description: ''
+    post:
+      operationId: orders_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceOrderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlaceOrderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlaceOrderRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/{number}/:
+    get:
+      operationId: orders_retrieve
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: string
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+  /api/orders/quote/:
+    get:
+      operationId: orders_quote_retrieve
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/reviews/{id}/:
+    delete:
+      operationId: reviews_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - reviews
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/users/login/:
+    post:
+      operationId: users_login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+  /api/users/logout/:
+    post:
+      operationId: users_logout_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/users/me/:
+    get:
+      operationId: users_me_retrieve
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_me_partial_update
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/users/me/password/:
+    post:
+      operationId: users_me_password_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/users/register/:
+    post:
+      operationId: users_register_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+          description: ''
+  /api/users/token/refresh/:
+    post:
+      operationId: users_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefreshInputRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessResponse'
+          description: ''
+components:
+  schemas:
+    AccessResponse:
+      type: object
+      properties:
+        access:
+          type: string
+      required:
+      - access
+    AddLineRequest:
+      type: object
+      properties:
+        item_id:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          default: 1
+      required:
+      - item_id
+    Address:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 200
+        line1:
+          type: string
+          maxLength: 200
+        line2:
+          type: string
+          default: ''
+          maxLength: 200
+        city:
+          type: string
+          maxLength: 100
+        region:
+          type: string
+          maxLength: 100
+        postal_code:
+          type: string
+          maxLength: 32
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+      required:
+      - city
+      - country
+      - full_name
+      - line1
+      - postal_code
+      - region
+    AddressRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 200
+        line2:
+          type: string
+          default: ''
+          maxLength: 200
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        region:
+          type: string
+          minLength: 1
+          maxLength: 100
+        postal_code:
+          type: string
+          minLength: 1
+          maxLength: 32
+        country:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z]{2}$
+      required:
+      - city
+      - country
+      - full_name
+      - line1
+      - postal_code
+      - region
+    BrandCount:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+        item_count:
+          type: integer
+      required:
+      - item_count
+      - name
+      - slug
+    Cart:
+      type: object
+      properties:
+        token:
+          type: string
+          format: uuid
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLine'
+        item_count:
+          type: integer
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - item_count
+      - lines
+      - subtotal
+      - token
+      - updated_at
+    CartLine:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/CartProduct'
+        quantity:
+          type: integer
+          readOnly: true
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+      required:
+      - item
+      - line_total
+      - quantity
+    CartProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          nullable: true
+          oneOf:
+          - type: string
+            maxLength: 220
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        name:
+          type: string
+          maxLength: 200
+        image:
+          type: string
+          nullable: true
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        compare_at_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        stock:
+          type: integer
+        in_stock:
+          type: boolean
+      required:
+      - id
+      - image
+      - in_stock
+      - name
+      - price
+      - stock
+    CatalogReference:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+      required:
+      - name
+      - slug
+    CategoryDetail:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+        item_count:
+          type: integer
+        description:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryNode'
+          readOnly: true
+        breadcrumbs:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogReference'
+      required:
+      - breadcrumbs
+      - children
+      - description
+      - image
+      - item_count
+      - name
+      - slug
+    CategoryNode:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+        item_count:
+          type: integer
+        description:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryNode'
+          readOnly: true
+      required:
+      - children
+      - description
+      - image
+      - item_count
+      - name
+      - slug
+    ChangePasswordRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - current_password
+      - new_password
+    FacetCount:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - name
+      - slug
+    Facets:
+      type: object
+      properties:
+        total:
+          type: integer
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetCount'
+        brands:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetCount'
+        price:
+          $ref: '#/components/schemas/PriceRange'
+        ratings:
+          type: array
+          items:
+            $ref: '#/components/schemas/RatingFacet'
+        in_stock:
+          type: integer
+        on_sale:
+          type: integer
+        new:
+          type: integer
+      required:
+      - brands
+      - categories
+      - in_stock
+      - new
+      - on_sale
+      - price
+      - ratings
+      - total
+    Health:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthStatus'
+      required:
+      - status
+    HealthStatus:
+      enum:
+      - ok
+      - unavailable
+      type: string
+      description: |-
+        * `ok` - ok
+        * `unavailable` - unavailable
+    ItemDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          nullable: true
+          oneOf:
+          - type: string
+            maxLength: 220
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        name:
+          type: string
+          maxLength: 200
+        brand:
+          allOf:
+          - $ref: '#/components/schemas/CatalogReference'
+          readOnly: true
+          nullable: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CatalogReference'
+          readOnly: true
+        short_description:
+          type: string
+          maxLength: 280
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        compare_at_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        on_sale:
+          type: boolean
+          readOnly: true
+        discount_percent:
+          type: integer
+          readOnly: true
+        is_new:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+          readOnly: true
+        review_count:
+          type: integer
+          readOnly: true
+        stock:
+          type: integer
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+        image:
+          type: string
+          nullable: true
+          readOnly: true
+        description:
+          type: string
+          nullable: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+          readOnly: true
+        specs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSpec'
+          readOnly: true
+        breadcrumbs:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogReference'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - brand
+      - breadcrumbs
+      - category
+      - discount_percent
+      - id
+      - image
+      - images
+      - in_stock
+      - is_new
+      - name
+      - on_sale
+      - price
+      - rating_avg
+      - review_count
+      - specs
+      - stock
+    ItemSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          nullable: true
+          oneOf:
+          - type: string
+            maxLength: 220
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        name:
+          type: string
+          maxLength: 200
+        brand:
+          allOf:
+          - $ref: '#/components/schemas/CatalogReference'
+          readOnly: true
+          nullable: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CatalogReference'
+          readOnly: true
+        short_description:
+          type: string
+          maxLength: 280
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        compare_at_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        on_sale:
+          type: boolean
+          readOnly: true
+        discount_percent:
+          type: integer
+          readOnly: true
+        is_new:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+          readOnly: true
+        review_count:
+          type: integer
+          readOnly: true
+        stock:
+          type: integer
+          readOnly: true
+        in_stock:
+          type: boolean
+          readOnly: true
+        image:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - brand
+      - category
+      - discount_percent
+      - id
+      - image
+      - in_stock
+      - is_new
+      - name
+      - on_sale
+      - price
+      - rating_avg
+      - review_count
+      - stock
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+      - user
+    MergeRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          format: uuid
+      required:
+      - token
+    Order:
+      type: object
+      properties:
+        number:
+          type: string
+          maxLength: 15
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        shipping_address:
+          $ref: '#/components/schemas/Address'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        shipping:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        payment:
+          $ref: '#/components/schemas/PaymentSummary'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - lines
+      - number
+      - payment
+      - shipping
+      - shipping_address
+      - subtotal
+      - tax
+      - total
+    OrderLine:
+      type: object
+      properties:
+        item_id:
+          type: integer
+          nullable: true
+        slug:
+          type: string
+          maxLength: 220
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 200
+        image:
+          nullable: true
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+      required:
+      - item_id
+      - line_total
+      - name
+      - quantity
+      - slug
+      - unit_price
+    OrderStatus:
+      enum:
+      - pending
+      - paid
+      - shipped
+      - delivered
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `paid` - Paid
+        * `shipped` - Shipped
+        * `delivered` - Delivered
+        * `cancelled` - Cancelled
+    OrderSummary:
+      type: object
+      properties:
+        number:
+          type: string
+          maxLength: 15
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        item_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        preview_images:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - created_at
+      - item_count
+      - number
+      - preview_images
+      - total
+    PaginatedItemSummaryList:
+      type: object
+      required:
+      - count
+      - results
+      - page
+      - page_size
+      - total_pages
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemSummary'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+    PaginatedOrderSummaryList:
+      type: object
+      required:
+      - count
+      - results
+      - page
+      - page_size
+      - total_pages
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+    PaginatedReviewList:
+      type: object
+      required:
+      - count
+      - results
+      - page
+      - page_size
+      - total_pages
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+    PatchedSetQuantityRequest:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+    PatchedUserRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+    PaymentInputRequest:
+      type: object
+      properties:
+        card_number:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{13,19}$
+        exp_month:
+          type: integer
+          maximum: 12
+          minimum: 1
+        exp_year:
+          type: integer
+          maximum: 9999
+          minimum: 2000
+        cvc:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{3,4}$
+        name_on_card:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - card_number
+      - cvc
+      - exp_month
+      - exp_year
+      - name_on_card
+    PaymentSummary:
+      type: object
+      properties:
+        brand:
+          type: string
+        last4:
+          type: string
+      required:
+      - brand
+      - last4
+    PlaceOrderRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        shipping_address:
+          $ref: '#/components/schemas/AddressRequest'
+        payment:
+          $ref: '#/components/schemas/PaymentInputRequest'
+      required:
+      - email
+      - payment
+      - shipping_address
+    PriceRange:
+      type: object
+      properties:
+        min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - max
+      - min
+    ProductImage:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        alt:
+          type: string
+      required:
+      - alt
+      - url
+    ProductSpec:
+      type: object
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+      required:
+      - label
+      - value
+    Quote:
+      type: object
+      properties:
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        shipping:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        free_shipping_threshold:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        item_count:
+          type: integer
+      required:
+      - free_shipping_threshold
+      - item_count
+      - shipping
+      - subtotal
+      - tax
+      - total
+    RatingFacet:
+      type: object
+      properties:
+        min_rating:
+          type: integer
+        count:
+          type: integer
+      required:
+      - count
+      - min_rating
+    RefreshInputRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password2:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+      - password2
+      - username
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 4000
+        author:
+          allOf:
+          - $ref: '#/components/schemas/ReviewAuthor'
+          readOnly: true
+        verified_purchase:
+          type: boolean
+          readOnly: true
+          default: false
+        is_mine:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - body
+      - created_at
+      - id
+      - is_mine
+      - rating
+      - title
+      - verified_purchase
+    ReviewAuthor:
+      type: object
+      properties:
+        display_name:
+          type: string
+      required:
+      - display_name
+    ReviewRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - body
+      - rating
+      - title
+    ReviewSummary:
+      type: object
+      properties:
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        review_count:
+          type: integer
+        histogram:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - histogram
+      - rating_avg
+      - review_count
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - id
+      - username
+    UserResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - user
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

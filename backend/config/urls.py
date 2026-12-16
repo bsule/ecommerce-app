@@ -27,6 +27,7 @@ from services.booking_views import (
 from services.calendar_export import CalendarExportView
 from services.calendar_import import CalendarImportView
 from services.payment_views import ServicePaymentView
+from services.provider_views import CoverageView, ListingPreviewView
 from services.quote_views import (
     AcceptOfferView,
     CloseJobView,
@@ -85,6 +86,11 @@ urlpatterns = [
     path("api/provider/<slug:slug>/bookings/", ProviderBookingsView.as_view()),
     path("api/provider/<slug:slug>/listings/", ProviderListingsView.as_view()),
     path("api/provider/<slug:slug>/listings/<slug:listing_slug>/", ProviderListingView.as_view()),
+    path(
+        "api/provider/<slug:slug>/listings/<slug:listing_slug>/preview/",
+        ListingPreviewView.as_view(),
+    ),
+    path("api/provider/<slug:slug>/coverage/", CoverageView.as_view()),
     path("api/services/", ServiceList.as_view()),
     path("api/services/<slug:slug>/", ServiceDetail.as_view()),
     path("api/brands/", BrandsView.as_view(), name="brands"),

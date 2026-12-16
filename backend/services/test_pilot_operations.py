@@ -25,8 +25,9 @@ def test_dated_discovery_and_worker(django_user_model, settings):
     ProviderMembership.objects.create(provider=provider, user=member)
     client = APIClient()
     day = (timezone.now() + timedelta(days=3)).date().isoformat()
-    assert len(client.get("/api/services/", {"zip": "94110", "date": day}).json()) == 3
-    assert client.get("/api/services/", {"zip": "00000", "date": day}).json() == []
+    assert len(client.get("/api/services/", {"zip": "94110", "date": day}).json()["results"]) == 3
+    empty = client.get("/api/services/", {"zip": "00000", "date": day}).json()
+    assert empty["status"] == "no_coverage"
     metric = DiscoveryMetrics.objects.get()
     assert (metric.searches, metric.available_searches) == (2, 1)
 

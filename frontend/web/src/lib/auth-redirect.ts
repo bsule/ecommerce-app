@@ -11,7 +11,7 @@ export const marketplaceAuthSearch = z.object({
   redirect: z
     .string()
     .regex(
-      /^\/services\/(?:appointments|apply|jobs|workspace(?:\/[A-Za-z0-9_-]+)?|[A-Za-z0-9_-]+\/book)$/,
+      /^\/services\/(?:appointments|apply|jobs|workspace(?:\/[A-Za-z0-9_-]+)?|[A-Za-z0-9_-]+\/book(?:\?date=\d{4}-\d{2}-\d{2}(?:&start=[A-Za-z0-9%.:_-]+)?)?)$/,
     )
     .optional()
     .catch(undefined),

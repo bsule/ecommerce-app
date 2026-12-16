@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -14,10 +15,16 @@ const details = z.object({
   neighborhood: z.string().trim().min(1).max(100),
   contact_email: z.email(),
   category: z.string().trim().min(1).max(60),
+  categories: z.array(z.string().trim().min(1).max(60)).max(10),
+  operating_mode: z.enum(['drop_off', 'in_home', 'both']),
   zip_codes: z
     .array(z.string().regex(/^\d{5}$/))
     .min(1)
     .max(30),
+})
+
+const draft = details.partial().extend({
+  zip_codes: z.array(z.string().regex(/^\d{5}$/)).max(30),
 })
 
 const loadApplication = createServerFn().handler(async () => {
@@ -34,12 +41,40 @@ const loadApplication = createServerFn().handler(async () => {
 })
 
 const submitApplication = createServerFn({ method: 'POST' })
-  .validator(details)
+  .validator(
+    z.discriminatedUnion('submit', [
+      details.extend({ submit: z.literal(true) }),
+      draft.extend({ submit: z.literal(false) }),
+    ]),
+  )
   .handler(async ({ data }) => {
     const api = await sessionClient()
-    const result = await api.PUT('/api/provider/application/', { body: data })
-    if (!result.data) throw new Error('Application could not be submitted.')
+    const result = await api.PUT('/api/provider/application/', {
+      body: data as typeof data & z.infer<typeof details>,
+    })
+    if (!result.data) throw new Error('Application could not be saved.')
+    return result.data.status
   })
+
+function readForm(form: HTMLFormElement) {
+  const data = new FormData(form)
+  const list = (name: string) =>
+    String(data.get(name) ?? '')
+      .split(/[\n,]+/)
+      .map((value) => value.trim())
+      .filter(Boolean)
+  const text = (name: string) => String(data.get(name) ?? '').trim()
+  return {
+    name: text('name'),
+    neighborhood: text('neighborhood'),
+    contact_email: text('contact_email'),
+    category: text('category'),
+    categories: list('categories'),
+    operating_mode: (text('operating_mode') || 'drop_off') as
+      'drop_off' | 'in_home' | 'both',
+    zip_codes: list('zip_codes'),
+  }
+}
 
 export const Route = createFileRoute('/services/apply')({
   loader: () => loadApplication(),
@@ -49,6 +84,7 @@ export const Route = createFileRoute('/services/apply')({
 function Apply() {
   const application = Route.useLoaderData()
   const router = useRouter()
+  const [draftProblem, setDraftProblem] = useState(false)
   const submit = useMutation({
     mutationFn: submitApplication,
     onSuccess: () => router.invalidate(),
@@ -76,19 +112,19 @@ function Apply() {
             Staff will review your application before you can publish services.
           </p>
         )}
-        {(!application || application.status === 'returned') && (
+        {application?.status === 'draft' && (
+          <p>Draft saved. Staff only see it once you submit.</p>
+        )}
+        {(!application ||
+          application.status === 'returned' ||
+          application.status === 'draft') && (
           <form
             className="market-book-panel"
             onSubmit={(event) => {
               event.preventDefault()
-              const data = new FormData(event.currentTarget)
-              const parsed = details.safeParse({
-                ...Object.fromEntries(data),
-                zip_codes: String(data.get('zip_codes'))
-                  .split(/[\s,]+/)
-                  .filter(Boolean),
-              })
-              if (parsed.success) submit.mutate({ data: parsed.data })
+              const parsed = details.safeParse(readForm(event.currentTarget))
+              if (parsed.success)
+                submit.mutate({ data: { ...parsed.data, submit: true } })
               else {
                 const zip =
                   event.currentTarget.querySelector<HTMLInputElement>(
@@ -138,6 +174,27 @@ function Apply() {
               />
             </label>
             <label>
+              Other categories (optional, comma separated)
+              <input
+                name="categories"
+                maxLength={600}
+                defaultValue={application?.categories
+                  ?.filter((value) => value !== application.category)
+                  .join(', ')}
+              />
+            </label>
+            <label>
+              How you work
+              <select
+                name="operating_mode"
+                defaultValue={application?.operating_mode ?? 'drop_off'}
+              >
+                <option value="drop_off">Customers drop items off</option>
+                <option value="in_home">I visit customers</option>
+                <option value="both">Both</option>
+              </select>
+            </label>
+            <label>
               Service ZIP codes
               <input
                 name="zip_codes"
@@ -153,9 +210,37 @@ function Apply() {
                 again.
               </p>
             )}
-            <button className="market-button" disabled={submit.isPending}>
-              Submit application
-            </button>
+            <div className="market-actions">
+              <button className="market-button" disabled={submit.isPending}>
+                Submit application
+              </button>
+              <button
+                type="button"
+                disabled={submit.isPending}
+                onClick={(event) => {
+                  const form = event.currentTarget.form
+                  if (!form) return
+                  const parsed = draft.safeParse(
+                    Object.fromEntries(
+                      Object.entries(readForm(form)).filter(
+                        ([, value]) => value !== '',
+                      ),
+                    ),
+                  )
+                  setDraftProblem(!parsed.success)
+                  if (parsed.success)
+                    submit.mutate({ data: { ...parsed.data, submit: false } })
+                }}
+              >
+                Save draft
+              </button>
+            </div>
+            {submit.data === 'draft' && <p role="status">Draft saved.</p>}
+            {draftProblem && (
+              <p role="alert">
+                Fix the email or ZIP codes before saving a draft.
+              </p>
+            )}
           </form>
         )}
       </section>

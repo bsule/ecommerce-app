@@ -1406,6 +1406,63 @@ paths:
               schema:
                 $ref: '#/components/schemas/CalendarImportResult'
           description: ''
+  /api/provider/{slug}/coverage/:
+    get:
+      operationId: provider_coverage_retrieve
+      description: ZIP codes a provider serves. Removing one never changes existing
+        appointments.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoverageWrite'
+          description: ''
+    put:
+      operationId: provider_coverage_update
+      description: ZIP codes a provider serves. Removing one never changes existing
+        appointments.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoverageWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CoverageWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoverageWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoverageWrite'
+          description: ''
   /api/provider/{slug}/listings/:
     get:
       operationId: provider_listings_list
@@ -1497,6 +1554,46 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProviderListingEditor'
+          description: ''
+  /api/provider/{slug}/listings/{listing_slug}/preview/:
+    get:
+      operationId: provider_listings_preview_retrieve
+      description: The customer view of a listing, including drafts, with the times
+        customers would see.
+      parameters:
+      - in: query
+        name: first
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: last
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: path
+        name: listing_slug
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingPreview'
           description: ''
   /api/provider/{slug}/stripe-connect/:
     get:
@@ -1960,10 +2057,40 @@ paths:
       operationId: services_list
       parameters:
       - in: query
+        name: category
+        schema:
+          type: string
+          maxLength: 60
+      - in: query
         name: date
         schema:
           type: string
           format: date
+      - in: query
+        name: max_price
+        schema:
+          type: integer
+          minimum: 0
+        description: Highest price in cents.
+      - in: query
+        name: mode
+        schema:
+          enum:
+          - drop_off
+          - in_home
+          type: string
+          minLength: 1
+        description: |-
+          drop_off lists bookable workshops; in_home lists providers that quote for in-home work.
+
+          * `drop_off` - drop_off
+          * `in_home` - in_home
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
       - in: query
         name: q
         schema:
@@ -1986,9 +2113,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ServiceListing'
+                $ref: '#/components/schemas/DiscoveryPage'
           description: ''
   /api/services/{slug}/:
     get:
@@ -2382,7 +2507,16 @@ components:
           maxLength: 254
         category:
           type: string
+          description: Primary category.
           maxLength: 60
+        categories:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+          maxItems: 10
+        operating_mode:
+          $ref: '#/components/schemas/OperatingModeEnum'
         zip_codes:
           type: array
           items:
@@ -2396,12 +2530,16 @@ components:
         reason:
           type: string
           readOnly: true
+        revision:
+          type: integer
+          readOnly: true
       required:
       - category
       - contact_email
       - name
       - neighborhood
       - reason
+      - revision
       - status
       - zip_codes
     ApplicationDetailsRequest:
@@ -2423,7 +2561,17 @@ components:
         category:
           type: string
           minLength: 1
+          description: Primary category.
           maxLength: 60
+        categories:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 10
+        operating_mode:
+          $ref: '#/components/schemas/OperatingModeEnum'
         zip_codes:
           type: array
           items:
@@ -2432,6 +2580,11 @@ components:
             pattern: ^[0-9]{5}$
           maxItems: 30
           minItems: 1
+        submit:
+          type: boolean
+          writeOnly: true
+          default: true
+          description: False saves a draft without sending it to staff.
       required:
       - category
       - contact_email
@@ -2925,6 +3078,75 @@ components:
       - configured
       - connected
       - transfers_ready
+    CoverageWrite:
+      type: object
+      properties:
+        zip_codes:
+          type: array
+          items:
+            type: string
+            pattern: ^[0-9]{5}$
+          maxItems: 200
+      required:
+      - zip_codes
+    CoverageWriteRequest:
+      type: object
+      properties:
+        zip_codes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            pattern: ^[0-9]{5}$
+          maxItems: 200
+      required:
+      - zip_codes
+    DiscoveryPage:
+      type: object
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DiscoveryPageStatusEnum'
+          description: |-
+            Why the results are empty, so the UI can suggest the right next step.
+
+            * `ok` - ok
+            * `no_coverage` - no_coverage
+            * `no_match` - no_match
+            * `no_availability` - no_availability
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        categories:
+          type: array
+          items:
+            type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceListing'
+      required:
+      - categories
+      - count
+      - page
+      - pages
+      - results
+      - status
+    DiscoveryPageStatusEnum:
+      enum:
+      - ok
+      - no_coverage
+      - no_match
+      - no_availability
+      type: string
+      description: |-
+        * `ok` - ok
+        * `no_coverage` - no_coverage
+        * `no_match` - no_match
+        * `no_availability` - no_availability
     EventSummary:
       type: object
       properties:
@@ -3306,6 +3528,28 @@ components:
       - category
       - scope
       - zip_code
+    ListingPreview:
+      type: object
+      properties:
+        listing:
+          $ref: '#/components/schemas/ServiceListing'
+        timezone:
+          type: string
+        starts:
+          type: array
+          items:
+            type: string
+            format: date-time
+        problems:
+          type: array
+          items:
+            type: string
+          description: What must be fixed before publishing.
+      required:
+      - listing
+      - problems
+      - starts
+      - timezone
     LoginRequest:
       type: object
       properties:
@@ -3486,6 +3730,16 @@ components:
       required:
       - id
       - title
+    OperatingModeEnum:
+      enum:
+      - drop_off
+      - in_home
+      - both
+      type: string
+      description: |-
+        * `drop_off` - Drop Off
+        * `in_home` - In Home
+        * `both` - Both
     Order:
       type: object
       properties:
@@ -4554,6 +4808,8 @@ components:
       - review_count
     ServiceListing:
       type: object
+      description: Public listing fields. Instructions, contact details and schedules
+        stay private.
       properties:
         slug:
           type: string
@@ -4570,6 +4826,9 @@ components:
         scope:
           type: string
           description: One inclusion per line.
+        exclusions:
+          type: string
+          description: One exclusion per line.
         price_cents:
           type: integer
           maximum: 9223372036854775807
@@ -4580,19 +4839,44 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
+        cancellation_hours:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        offers_in_home:
+          type: boolean
         provider:
+          type: string
+        provider_slug:
           type: string
         neighborhood:
           type: string
         timezone:
           type: string
+        rating_average:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        rating_count:
+          type: integer
+          readOnly: true
+        earliest_start:
+          type: string
+          nullable: true
+          readOnly: true
       required:
       - category
       - description
       - duration_minutes
+      - earliest_start
       - neighborhood
       - price_cents
       - provider
+      - provider_slug
+      - rating_average
+      - rating_count
       - scope
       - slug
       - timezone

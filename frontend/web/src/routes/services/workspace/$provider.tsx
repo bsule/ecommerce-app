@@ -1,9 +1,15 @@
 import { ProviderProcessorAccount } from '@/components/ProviderProcessorAccount'
 import { ProviderCalendarImport } from '@/components/ProviderCalendarImport'
 import { ProviderTeam } from '@/components/ProviderTeam'
+import { ProviderCoverage } from '@/components/ProviderCoverage'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useRouter,
+} from '@tanstack/react-router'
 import { ServiceAppointments } from '@/components/ServiceAppointments'
 import {
   providerWorkspace,
@@ -228,6 +234,7 @@ function Workspace() {
           <p role="status">Calendar saved.</p>
         )}
       </section>
+      <ProviderCoverage slug={provider} editable={canEditListings} />
       {role === 'owner' && <ProviderTeam slug={provider} />}
       {role === 'owner' && <ProviderProcessorAccount slug={provider} />}
       <section className="market-listings">
@@ -349,7 +356,19 @@ function ListingEditor({
   })
   return (
     <details className="market-listing-editor">
-      <summary>{listing?.title ?? 'Create a service draft'}</summary>
+      <summary>
+        {listing
+          ? `${listing.title} · ${listing.published ? 'Published' : 'Draft or paused'}`
+          : 'Create a service draft'}
+      </summary>
+      {listing && (
+        <Link
+          to="/services/workspace/$provider/preview/$listing"
+          params={{ provider, listing: listing.slug }}
+        >
+          Preview the customer view
+        </Link>
+      )}
       <form
         className="market-book-panel"
         onSubmit={(event) => {

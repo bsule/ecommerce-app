@@ -453,3 +453,44 @@ a.market-card:focus-visible {
   align-items: center;
   margin-top: 1.2rem;
 }
+
+.market-search-price {
+  grid-row: 3;
+}
+@media (max-width: 540px) {
+  .market-search-price {
+    grid-row: auto;
+  }
+}
+.market-filters {
+  margin-block: 0 1.25rem;
+}
+.market-filters select {
+  min-width: 11rem;
+}
+.market-card-detail {
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+.market-next-step {
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--action);
+  background: color-mix(in srgb, var(--action) 7%, var(--panel));
+  border-radius: 0.4rem;
+}
+.market-disclosure {
+  margin-block: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+.market-disclosure h3 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+.market-disclosure ul {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.1rem;
+}

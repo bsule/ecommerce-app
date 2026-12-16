@@ -1,7 +1,8 @@
 import { publicServiceReviews } from '@/lib/service-reviews'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
-import { ArrowLeft, Check, Clock3, MapPin } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, MapPin, X } from 'lucide-react'
+import { appointmentTime } from '@/lib/appointments'
 import { servicePrice, serviceQuery } from '@/lib/services'
 
 export const Route = createFileRoute('/services/$slug')({
@@ -47,16 +48,58 @@ function ServiceDetail() {
                 </li>
               ))}
           </ul>
+          {data.exclusions && (
+            <>
+              <h2>Not included</h2>
+              <ul>
+                {data.exclusions
+                  .split('\n')
+                  .filter(Boolean)
+                  .map((line) => (
+                    <li key={line}>
+                      <X size={18} aria-hidden="true" />
+                      {line}
+                    </li>
+                  ))}
+              </ul>
+            </>
+          )}
+          <h2>Terms</h2>
+          <ul>
+            <li>
+              Free cancellation until {data.cancellation_hours} hours before the
+              start.
+            </li>
+            <li>
+              Requests are confirmed by the provider within 24 hours, or before
+              the start if sooner.
+            </li>
+            <li>All times are shown in {data.timezone}.</li>
+          </ul>
         </section>
         <aside className="market-card market-booking-summary">
           <p className="market-provider">{data.provider}</p>
+          {data.rating_count > 0 && (
+            <p>
+              ★ {data.rating_average?.toFixed(1)} · {data.rating_count} verified{' '}
+              {data.rating_count === 1 ? 'review' : 'reviews'}
+            </p>
+          )}
           <strong className="market-detail-price">
             {servicePrice.format(data.price_cents / 100)}
           </strong>
           <p className="market-duration">
             <Clock3 size={17} aria-hidden="true" />{' '}
-            <span>{data.duration_minutes} min · Drop-off</span>
+            <span>
+              {data.duration_minutes} min · Drop-off
+              {data.offers_in_home ? ' · In-home by quote' : ''}
+            </span>
           </p>
+          {data.earliest_start && (
+            <p>
+              Next opening {appointmentTime(data.earliest_start, data.timezone)}
+            </p>
+          )}
           <Link
             className="market-button"
             to="/services/$slug/book"

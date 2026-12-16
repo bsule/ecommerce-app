@@ -1,4 +1,5 @@
 import pytest
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.test import APIClient
 
 from .models import ApplicationEvent, ProviderApplication, ProviderMembership
@@ -20,14 +21,29 @@ def test_application_return_approval_and_publication(django_user_model):
     }
     client.force_authenticate(user=applicant)
     assert client.get(url).status_code == 404
-    assert client.put(url, payload, format="json").status_code == 200
+    draft = client.put(url, {"name": "Neighborhood Cycles", "submit": False}, format="json")
+    assert draft.status_code == 200
+    assert draft.json()["status"] == "draft"
+    assert client.get(url).json()["name"] == "Neighborhood Cycles"
+    payload["categories"] = ["Bike tune-ups"]
+    payload["operating_mode"] = "both"
+    submitted = client.put(url, payload, format="json")
+    assert submitted.status_code == 200
+    assert submitted.json()["categories"] == ["Bike cleaning", "Bike tune-ups"]
+    assert submitted.json()["revision"] == 1
     assert client.put(url, payload, format="json").status_code == 409
     application = ProviderApplication.objects.get(applicant=applicant)
     review_application(application.pk, reviewer, "returned", "Confirm the workshop name.")
     assert client.get(url).json()["reason"] == "Confirm the workshop name."
     assert client.put(url, payload, format="json").status_code == 200
     review_application(application.pk, reviewer, "approved", "")
+    with pytest.raises(DjangoValidationError):
+        review_application(application.pk, reviewer, "approved", "")
+    assert ProviderMembership.objects.filter(user=applicant).count() == 1
     assert ApplicationEvent.objects.count() == 4
+    revisions = ApplicationEvent.objects.filter(status="submitted").order_by("revision")
+    assert [event.revision for event in revisions] == [1, 2]
+    assert revisions[0].snapshot["operating_mode"] == "both"
     provider = ProviderMembership.objects.get(user=applicant).provider
 
     listings = f"/api/provider/{provider.slug}/listings/"
@@ -70,7 +86,7 @@ def test_application_return_approval_and_publication(django_user_model):
     assert (
         client.patch(listing, {"published": True, "version": 2}, format="json").status_code == 200
     )
-    assert client.get("/api/services/?zip=94110").json()[0]["title"] == "Bike wash"
+    assert client.get("/api/services/?zip=94110").json()["results"][0]["title"] == "Bike wash"
     client.force_authenticate(user=reviewer)
     assert client.get(url).status_code == 404
     assert (

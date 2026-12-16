@@ -196,6 +196,7 @@ class DiscoveryMetrics(models.Model):
 
 class ProviderApplication(models.Model):
     class Status(models.TextChoices):
+        DRAFT = "draft"
         SUBMITTED = "submitted"
         RETURNED = "returned"
         APPROVED = "approved"
@@ -206,9 +207,20 @@ class ProviderApplication(models.Model):
     name = models.CharField(max_length=100)
     neighborhood = models.CharField(max_length=100)
     contact_email = models.EmailField()
-    category = models.CharField(max_length=60)
+    category = models.CharField(max_length=60, help_text="Primary category.")
+    categories = models.JSONField(default=list, help_text="Every category the workshop offers.")
+
+    class OperatingMode(models.TextChoices):
+        DROP_OFF = "drop_off"
+        IN_HOME = "in_home"
+        BOTH = "both"
+
+    operating_mode = models.CharField(
+        max_length=10, choices=OperatingMode.choices, default=OperatingMode.DROP_OFF
+    )
     zip_codes = models.JSONField(default=list)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.SUBMITTED)
+    revision = models.PositiveIntegerField(default=0)
     reason = models.TextField(blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -218,6 +230,10 @@ class ApplicationEvent(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     status = models.CharField(max_length=10, choices=ProviderApplication.Status.choices)
     reason = models.TextField(blank=True)
+    revision = models.PositiveIntegerField(default=0)
+    snapshot = models.JSONField(
+        default=dict, blank=True, help_text="The application as submitted in this revision."
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
 

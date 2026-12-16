@@ -250,3 +250,49 @@ export const saveListing = createServerFn({ method: 'POST' })
       ? `Fix before saving: ${problems.join(' ')}`
       : errorMessage(result.error, 'The listing could not be saved.')
   })
+
+export const providerCoverage = createServerFn()
+  .validator(slug)
+  .handler(async ({ data }) => {
+    const api = await sessionClient()
+    const result = await api.GET('/api/provider/{slug}/coverage/', {
+      params: { path: { slug: data } },
+    })
+    if (!result.data) throw new Error('Coverage could not be loaded.')
+    return result.data.zip_codes
+  })
+
+export const saveCoverage = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      slug,
+      zip_codes: z.array(z.string().regex(/^\d{5}$/)).max(200),
+    }),
+  )
+  .handler(async ({ data: { slug, zip_codes } }) => {
+    const api = await sessionClient()
+    const result = await api.PUT('/api/provider/{slug}/coverage/', {
+      params: { path: { slug } },
+      body: { zip_codes },
+    })
+    if (!result.data) throw new Error('Coverage could not be saved.')
+    return result.data.zip_codes
+  })
+
+export const listingPreview = createServerFn()
+  .validator(z.object({ provider: slug, listing: slug, first: day, last: day }))
+  .handler(async ({ data }) => {
+    const api = await sessionClient()
+    const result = await api.GET(
+      '/api/provider/{slug}/listings/{listing_slug}/preview/',
+      {
+        params: {
+          path: { slug: data.provider, listing_slug: data.listing },
+          query: { first: data.first, last: data.last },
+        },
+      },
+    )
+    if (result.response.status === 404) return null
+    if (!result.data) throw new Error('The preview could not be loaded.')
+    return result.data
+  })

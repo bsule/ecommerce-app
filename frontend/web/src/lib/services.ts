@@ -17,6 +17,10 @@ export const discoverySearch = z.object({
     .optional()
     .catch(undefined),
   q: z.string().trim().max(100).optional().catch(undefined),
+  category: z.string().trim().max(60).optional().catch(undefined),
+  max_price: z.coerce.number().int().min(0).optional().catch(undefined),
+  mode: z.enum(['drop_off', 'in_home']).optional().catch(undefined),
+  page: z.coerce.number().int().min(1).optional().catch(undefined),
 })
 export type DiscoverySearch = z.infer<typeof discoverySearch>
 
@@ -24,7 +28,7 @@ const list = createServerFn()
   .validator(discoverySearch)
   .handler(async ({ data }) => {
     const result = await django().GET('/api/services/', {
-      params: { query: { q: data.q, zip: data.zip, date: data.date } },
+      params: { query: data },
     })
     if (!result.data) throw new Error('Services could not be loaded.')
     return result.data

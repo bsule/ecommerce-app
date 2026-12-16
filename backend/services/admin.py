@@ -49,7 +49,8 @@ class ApplicationReviewForm(forms.ModelForm):
 
 class ApplicationEventInline(admin.TabularInline):
     model = ApplicationEvent
-    readonly_fields = ("actor", "status", "reason", "created_at")
+    readonly_fields = ("revision", "actor", "status", "reason", "snapshot", "created_at")
+    fields = readonly_fields
     extra = 0
     can_delete = False
 
@@ -66,8 +67,11 @@ class ApplicationAdmin(admin.ModelAdmin):
         "neighborhood",
         "contact_email",
         "category",
+        "categories",
+        "operating_mode",
         "zip_codes",
         "status",
+        "revision",
         "reason",
         "provider",
         "decision",

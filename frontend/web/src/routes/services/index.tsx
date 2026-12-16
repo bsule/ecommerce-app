@@ -8,7 +8,28 @@ import {
   MapPin,
   Search,
 } from 'lucide-react'
-import { discoverySearch, servicePrice, servicesQuery } from '@/lib/services'
+import { appointmentTime } from '@/lib/appointments'
+import {
+  discoverySearch,
+  servicePrice,
+  servicesQuery,
+  type DiscoverySearch,
+} from '@/lib/services'
+
+const emptyStates = {
+  no_coverage: {
+    title: 'No providers serve this ZIP yet',
+    body: 'The pilot covers parts of San Francisco. Try a nearby ZIP code.',
+  },
+  no_match: {
+    title: 'No services match these filters',
+    body: 'Try a broader search, a higher price limit or another category.',
+  },
+  no_availability: {
+    title: 'No open times on this date',
+    body: 'These services are booked or closed that day. Try another date.',
+  },
+} as const
 
 export const Route = createFileRoute('/services/')({
   validateSearch: discoverySearch,
@@ -47,11 +68,15 @@ function Discovery() {
             onSubmit={(event) => {
               event.preventDefault()
               const fields = new FormData(event.currentTarget)
+              const price = String(fields.get('max_price') ?? '')
               void navigate({
                 search: {
                   q: String(fields.get('q')).trim() || undefined,
                   date: String(fields.get('date')) || undefined,
                   zip: String(fields.get('zip')) || undefined,
+                  category: search.category,
+                  mode: search.mode,
+                  max_price: price ? Number(price) * 100 : undefined,
                 },
                 hash: 'listings',
               })
@@ -82,6 +107,21 @@ function Discovery() {
               Date (optional)
               <input type="date" name="date" defaultValue={search.date} />
             </label>
+            <label className="market-search-date market-search-price">
+              Max price (USD)
+              <input
+                type="number"
+                name="max_price"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                defaultValue={
+                  search.max_price !== undefined
+                    ? search.max_price / 100
+                    : undefined
+                }
+              />
+            </label>
             <button type="submit" className="market-button">
               <Search size={18} /> Find services
             </button>
@@ -99,12 +139,13 @@ function Discovery() {
           <p role="status">
             {pending
               ? 'Updating results…'
-              : `${data.length} ${data.length === 1 ? 'service' : 'services'} · Demo listings`}
+              : `${data.count} ${data.count === 1 ? 'service' : 'services'} · Demo listings`}
           </p>
         </div>
-        {data.length ? (
+        <Filters search={search} categories={data.categories} />
+        {data.results.length ? (
           <div className="market-grid">
-            {data.map((item) => (
+            {data.results.map((item) => (
               <Link
                 className="market-card"
                 key={item.slug}
@@ -122,6 +163,18 @@ function Discovery() {
                 </p>
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
+                <p className="market-card-detail">
+                  {item.offers_in_home
+                    ? 'Drop-off or in-home quote'
+                    : 'Drop-off'}
+                  {item.rating_count > 0 &&
+                    ` · ★ ${item.rating_average?.toFixed(1)} (${item.rating_count})`}
+                </p>
+                <p className="market-card-detail">
+                  {item.earliest_start
+                    ? `Next opening ${appointmentTime(item.earliest_start, item.timezone)}`
+                    : 'No openings in the next two weeks'}
+                </p>
                 <div className="market-card-meta">
                   <strong>{servicePrice.format(item.price_cents / 100)}</strong>
                   <span>
@@ -133,14 +186,105 @@ function Discovery() {
           </div>
         ) : (
           <div className="market-empty">
-            <h3>No services match this search</h3>
-            <p>Try another search or browse the pilot listings.</p>
+            <h3>
+              {data.status === 'ok'
+                ? 'No services found'
+                : emptyStates[data.status].title}
+            </h3>
+            <p>
+              {data.status === 'ok'
+                ? 'Try another search.'
+                : emptyStates[data.status].body}
+            </p>
             <Link to="/services" hash="listings">
               Browse all services <ArrowRight size={16} />
             </Link>
           </div>
         )}
+        {data.pages > 1 && (
+          <nav className="market-actions" aria-label="Result pages">
+            {data.page > 1 && (
+              <Link
+                to="/services"
+                search={{ ...search, page: data.page - 1 }}
+                hash="listings"
+              >
+                Previous page
+              </Link>
+            )}
+            <span>
+              Page {data.page} of {data.pages}
+            </span>
+            {data.page < data.pages && (
+              <Link
+                to="/services"
+                search={{ ...search, page: data.page + 1 }}
+                hash="listings"
+              >
+                Next page
+              </Link>
+            )}
+          </nav>
+        )}
       </section>
     </main>
+  )
+}
+
+function Filters({
+  search,
+  categories,
+}: {
+  search: DiscoverySearch
+  categories: string[]
+}) {
+  const navigate = Route.useNavigate()
+  const update = (changes: Partial<DiscoverySearch>) =>
+    void navigate({
+      search: { ...search, ...changes, page: undefined },
+      hash: 'listings',
+    })
+  return (
+    <div
+      className="market-actions market-filters"
+      role="group"
+      aria-label="Filters"
+    >
+      <label>
+        Category
+        <select
+          value={search.category ?? ''}
+          onChange={(event) =>
+            update({ category: event.target.value || undefined })
+          }
+        >
+          <option value="">All categories</option>
+          {categories.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Service type
+        <select
+          value={search.mode ?? ''}
+          onChange={(event) =>
+            update({
+              mode:
+                event.target.value === 'drop_off' ||
+                event.target.value === 'in_home'
+                  ? event.target.value
+                  : undefined,
+            })
+          }
+        >
+          <option value="">Any</option>
+          <option value="drop_off">Drop-off</option>
+          <option value="in_home">In-home quotes</option>
+        </select>
+      </label>
+    </div>
   )
 }

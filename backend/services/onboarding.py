@@ -35,5 +35,9 @@ def review_application(application_id, actor, status, reason):
     application.reason = reason
     application.save()
     ApplicationEvent.objects.create(
-        application=application, actor=actor, status=status, reason=reason
+        application=application,
+        actor=actor,
+        status=status,
+        reason=reason,
+        revision=application.revision,
     )

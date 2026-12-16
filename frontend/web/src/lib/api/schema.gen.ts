@@ -629,6 +629,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/provider/{slug}/coverage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ZIP codes a provider serves. Removing one never changes existing appointments. */
+        get: operations["provider_coverage_retrieve"];
+        /** @description ZIP codes a provider serves. Removing one never changes existing appointments. */
+        put: operations["provider_coverage_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/provider/{slug}/listings/": {
         parameters: {
             query?: never;
@@ -659,6 +677,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["provider_listings_partial_update"];
+        trace?: never;
+    };
+    "/api/provider/{slug}/listings/{listing_slug}/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The customer view of a listing, including drafts, with the times customers would see. */
+        get: operations["provider_listings_preview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/provider/{slug}/stripe-connect/": {
@@ -1097,18 +1132,30 @@ export interface components {
             neighborhood: string;
             /** Format: email */
             contact_email: string;
+            /** @description Primary category. */
             category: string;
+            categories?: string[];
+            operating_mode?: components["schemas"]["OperatingModeEnum"];
             zip_codes: string[];
             readonly status: string;
             readonly reason: string;
+            readonly revision: number;
         };
         ApplicationDetailsRequest: {
             name: string;
             neighborhood: string;
             /** Format: email */
             contact_email: string;
+            /** @description Primary category. */
             category: string;
+            categories?: string[];
+            operating_mode?: components["schemas"]["OperatingModeEnum"];
             zip_codes: string[];
+            /**
+             * @description False saves a draft without sending it to staff.
+             * @default true
+             */
+            submit: boolean;
         };
         AppointmentReview: {
             id: number;
@@ -1282,6 +1329,36 @@ export interface components {
             connected: boolean;
             transfers_ready: boolean;
         };
+        CoverageWrite: {
+            zip_codes: string[];
+        };
+        CoverageWriteRequest: {
+            zip_codes: string[];
+        };
+        DiscoveryPage: {
+            /**
+             * @description Why the results are empty, so the UI can suggest the right next step.
+             *
+             *     * `ok` - ok
+             *     * `no_coverage` - no_coverage
+             *     * `no_match` - no_match
+             *     * `no_availability` - no_availability
+             */
+            status: components["schemas"]["DiscoveryPageStatusEnum"];
+            count: number;
+            page: number;
+            pages: number;
+            categories: string[];
+            results: components["schemas"]["ServiceListing"][];
+        };
+        /**
+         * @description * `ok` - ok
+         *     * `no_coverage` - no_coverage
+         *     * `no_match` - no_match
+         *     * `no_availability` - no_availability
+         * @enum {string}
+         */
+        DiscoveryPageStatusEnum: "ok" | "no_coverage" | "no_match" | "no_availability";
         EventSummary: {
             readonly id: number;
             action: string;
@@ -1395,6 +1472,13 @@ export interface components {
             scope: string;
             service_address?: string;
         };
+        ListingPreview: {
+            listing: components["schemas"]["ServiceListing"];
+            timezone: string;
+            starts: string[];
+            /** @description What must be fixed before publishing. */
+            problems: string[];
+        };
         LoginRequest: {
             username: string;
             password: string;
@@ -1457,6 +1541,13 @@ export interface components {
             id: number;
             title: string;
         };
+        /**
+         * @description * `drop_off` - Drop Off
+         *     * `in_home` - In Home
+         *     * `both` - Both
+         * @enum {string}
+         */
+        OperatingModeEnum: "drop_off" | "in_home" | "both";
         Order: {
             number: string;
             status?: components["schemas"]["OrderStatus"];
@@ -1885,6 +1976,7 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** @description Public listing fields. Instructions, contact details and schedules stay private. */
         ServiceListing: {
             slug: string;
             title: string;
@@ -1892,13 +1984,23 @@ export interface components {
             description: string;
             /** @description One inclusion per line. */
             scope: string;
+            /** @description One exclusion per line. */
+            exclusions?: string;
             /** Format: int64 */
             price_cents: number;
             /** Format: int64 */
             duration_minutes: number;
+            /** Format: int64 */
+            cancellation_hours?: number;
+            offers_in_home?: boolean;
             provider: string;
+            provider_slug: string;
             neighborhood: string;
             timezone: string;
+            /** Format: double */
+            readonly rating_average: number | null;
+            readonly rating_count: number;
+            readonly earliest_start: string | null;
         };
         /**
          * @description * `shipped` - shipped
@@ -3209,6 +3311,54 @@ export interface operations {
             };
         };
     };
+    provider_coverage_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageWrite"];
+                };
+            };
+        };
+    };
+    provider_coverage_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoverageWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CoverageWriteRequest"];
+                "multipart/form-data": components["schemas"]["CoverageWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageWrite"];
+                };
+            };
+        };
+    };
     provider_listings_list: {
         parameters: {
             query?: never;
@@ -3281,6 +3431,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProviderListingEditor"];
+                };
+            };
+        };
+    };
+    provider_listings_preview_retrieve: {
+        parameters: {
+            query: {
+                first: string;
+                last: string;
+            };
+            header?: never;
+            path: {
+                listing_slug: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingPreview"];
                 };
             };
         };
@@ -3712,7 +3887,18 @@ export interface operations {
     services_list: {
         parameters: {
             query?: {
+                category?: string;
                 date?: string;
+                /** @description Highest price in cents. */
+                max_price?: number;
+                /**
+                 * @description drop_off lists bookable workshops; in_home lists providers that quote for in-home work.
+                 *
+                 *     * `drop_off` - drop_off
+                 *     * `in_home` - in_home
+                 */
+                mode?: "drop_off" | "in_home";
+                page?: number;
                 q?: string;
                 zip?: string;
             };
@@ -3727,7 +3913,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ServiceListing"][];
+                    "application/json": components["schemas"]["DiscoveryPage"];
                 };
             };
         };

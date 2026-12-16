@@ -291,7 +291,9 @@ def test_paused_listing_blocks_new_requests_but_not_existing_ones(pilot, django_
         format="json",
     )
     assert paused.status_code == 200
-    assert LISTING not in [item["slug"] for item in APIClient().get("/api/services/").json()]
+    assert LISTING not in [
+        item["slug"] for item in APIClient().get("/api/services/").json()["results"]
+    ]
     blocked = alice.post(
         "/api/bookings/",
         {"slug": LISTING, "start": starts[8], "request_key": str(uuid4())},

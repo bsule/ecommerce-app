@@ -47,3 +47,42 @@ export function EmptyState({
     </div>
   )
 }
+
+/** Card with a heading row, used for each area of the provider workspace. */
+export function WorkspaceSection({
+  id,
+  title,
+  intro,
+  count,
+  actions,
+  children,
+}: {
+  id: string
+  title: string
+  intro?: ReactNode
+  count?: number
+  actions?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section
+      className="market-ws-section"
+      id={id}
+      aria-labelledby={`${id}-title`}
+    >
+      <header className="market-ws-head">
+        <div>
+          <h2 id={`${id}-title`}>
+            {title}
+            {count !== undefined && (
+              <span className="market-count">{count}</span>
+            )}
+          </h2>
+          {intro && <p>{intro}</p>}
+        </div>
+        {actions && <div className="market-ws-actions">{actions}</div>}
+      </header>
+      {children}
+    </section>
+  )
+}

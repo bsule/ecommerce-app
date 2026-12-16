@@ -168,6 +168,24 @@ export function ServiceAppointments({
               <p>Assigned to {booking.staff_name}</p>
             )}
             {booking.notes && <p>Customer notes · {booking.notes}</p>}
+            {buttons.length > 0 && (
+              <div className="market-actions market-appt-actions">
+                {buttons.map((action) => (
+                  <button
+                    key={action}
+                    className={
+                      action === 'decline' || action === 'reject'
+                        ? 'market-button-quiet'
+                        : 'market-button'
+                    }
+                    disabled={mutation.isPending}
+                    onClick={() => run(action)}
+                  >
+                    {buttonLabels[action]}
+                  </button>
+                ))}
+              </div>
+            )}
             <details className="market-listing-editor">
               <summary>Agreed terms</summary>
               <p>Included:</p>
@@ -225,20 +243,6 @@ export function ServiceAppointments({
                   ))}
                 </ul>
               </details>
-            )}
-            {buttons.length > 0 && (
-              <div className="market-actions">
-                {buttons.map((action) => (
-                  <button
-                    key={action}
-                    className="market-button"
-                    disabled={mutation.isPending}
-                    onClick={() => run(action)}
-                  >
-                    {buttonLabels[action]}
-                  </button>
-                ))}
-              </div>
             )}
             {allowed.has('cancel') && (
               <details className="market-listing-editor">

@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { sessionClient } from '@/server/session.server'
+import { WorkspaceSection } from '@/components/MarketplacePage'
 
 const connectStatus = createServerFn()
   .validator(z.string().min(1))
@@ -41,9 +42,8 @@ export function ProviderProcessorAccount({ slug }: { slug: string }) {
     return <p role="alert">Stripe account status is unavailable.</p>
   if (!status.data?.configured) return null
   return (
-    <section className="market-card">
-      <h2>Stripe test account</h2>
-      <p>
+    <WorkspaceSection id="payouts" title="Stripe test account">
+      <p className="market-ws-text">
         {status.data.transfers_ready
           ? 'Ready to receive test transfers.'
           : status.data.connected
@@ -60,8 +60,10 @@ export function ProviderProcessorAccount({ slug }: { slug: string }) {
         </button>
       )}
       {connect.isError && (
-        <p role="alert">Couldn’t open Stripe test onboarding. Try again.</p>
+        <p role="alert" className="market-banner">
+          Couldn’t open Stripe test onboarding. Try again.
+        </p>
       )}
-    </section>
+    </WorkspaceSection>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PageHeader } from '@/components/MarketplacePage'
 import { useMutation } from '@tanstack/react-query'
 import {
   createFileRoute,
@@ -67,29 +68,35 @@ function StaffPage() {
     payments: summary.payments,
   }
   return (
-    <main className="market-main market-detail">
-      <h1>Marketplace staff</h1>
-      <p>
-        {summary.can_manage
-          ? 'You can review and act on every queue. Each decision records your name and reason.'
-          : 'Read-only access. Ask an operations teammate to act on these items.'}
-      </p>
+    <main className="market-main market-page market-staff">
+      <PageHeader
+        eyebrow="Localstead staff"
+        title="Marketplace staff"
+        intro={
+          summary.can_manage
+            ? 'You can review and act on every queue. Each decision records your name and reason.'
+            : 'Read-only access. Ask an operations teammate to act on these items.'
+        }
+      />
       <WorkerHealth worker={summary.worker} />
-      <nav className="market-actions" aria-label="Staff queues">
+      <nav
+        className="market-ws-tabs market-staff-tabs"
+        aria-label="Staff queues"
+      >
         {staffQueues.map((queue) => (
           <Link
             key={queue}
             to="/services/staff"
             search={{ queue, show: 'open' }}
             aria-current={search.queue === queue ? 'page' : undefined}
-            className={search.queue === queue ? 'market-button' : undefined}
           >
-            {queueLabels[queue]} ({counts[queue]})
+            {queueLabels[queue]}{' '}
+            <span className="market-count">{counts[queue]}</span>
           </Link>
         ))}
       </nav>
       {search.queue !== 'applications' && (
-        <p>
+        <p className="market-staff-filter">
           <Link
             to="/services/staff"
             search={{
@@ -577,7 +584,12 @@ function WorkerHealth({
   }
 }) {
   return (
-    <p role={worker.state === 'ok' ? 'status' : 'alert'}>
+    <p
+      role={worker.state === 'ok' ? 'status' : 'alert'}
+      className="market-health"
+      data-state={worker.state}
+    >
+      <span className="market-health-dot" aria-hidden="true" />
       {workerLabels[worker.state]}{' '}
       {worker.last_run_at &&
         `Last run ${new Date(worker.last_run_at).toLocaleString()}. `}

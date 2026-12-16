@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { providerCoverage, saveCoverage } from '@/lib/appointments'
+import { WorkspaceSection } from '@/components/MarketplacePage'
 
 export function ProviderCoverage({
   slug,
@@ -17,21 +18,18 @@ export function ProviderCoverage({
     onSuccess: () => void coverage.refetch(),
   })
   return (
-    <section className="market-card">
-      <h2>Service area</h2>
-      <p>
-        Customers searching these ZIP codes see your published services.
-        Removing a ZIP code never cancels existing appointments.
-      </p>
+    <WorkspaceSection
+      id="area"
+      title="Service area"
+      intro="Customers searching these ZIP codes see your published services. Removing a ZIP code never cancels existing appointments."
+    >
       {coverage.isPending && <p role="status">Loading ZIP codes…</p>}
       {coverage.isError && <p role="alert">ZIP codes could not be loaded.</p>}
-      {coverage.data && !editable && (
-        <p>{coverage.data.join(', ') || 'No ZIP codes yet.'}</p>
-      )}
+      {coverage.data && !editable && <ZipChips zips={coverage.data} />}
       {coverage.data && editable && (
         <form
           key={coverage.data.join(',')}
-          className="market-book-panel"
+          className="market-form"
           onSubmit={(event) => {
             event.preventDefault()
             const input = event.currentTarget.elements.namedItem('zip_codes')
@@ -48,23 +46,46 @@ export function ProviderCoverage({
             save.mutate({ data: { slug, zip_codes } })
           }}
         >
+          <ZipChips zips={coverage.data} />
           <label>
             ZIP codes (comma or line separated)
             <textarea
               name="zip_codes"
+              rows={2}
               defaultValue={coverage.data.join(', ')}
               onInput={(event) => event.currentTarget.setCustomValidity('')}
             />
           </label>
-          <button className="market-button" disabled={save.isPending}>
-            Save service area
-          </button>
-          {save.isSuccess && <p role="status">Service area saved.</p>}
-          {save.isError && (
-            <p role="alert">The service area could not be saved.</p>
+          {save.isSuccess && (
+            <p role="status" className="market-banner market-banner-ok">
+              Service area saved.
+            </p>
           )}
+          {save.isError && (
+            <p role="alert" className="market-banner">
+              The service area could not be saved.
+            </p>
+          )}
+          <div className="market-button-row">
+            <button className="market-button" disabled={save.isPending}>
+              Save service area
+            </button>
+          </div>
         </form>
       )}
-    </section>
+    </WorkspaceSection>
+  )
+}
+
+function ZipChips({ zips }: { zips: string[] }) {
+  if (!zips.length) return <p className="market-hint">No ZIP codes yet.</p>
+  return (
+    <ul className="market-zips" aria-label="Current ZIP codes">
+      {zips.map((zip) => (
+        <li key={zip} className="market-chip">
+          {zip}
+        </li>
+      ))}
+    </ul>
   )
 }

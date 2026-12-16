@@ -4,6 +4,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { useState } from 'react'
 import { sessionClient } from '@/server/session.server'
+import { WorkspaceSection } from '@/components/MarketplacePage'
 import { errorMessage } from '@/lib/api/errors'
 
 const getTeam = createServerFn()
@@ -81,41 +82,27 @@ export function ProviderTeam({ slug }: { slug: string }) {
   if (team.isError) return <p role="alert">Team members could not be loaded.</p>
   if (!team.data) return null
   return (
-    <section className="market-card">
-      <h2>Team access</h2>
-      <p>
-        Managers edit listings and send quotes. Schedulers manage hours and
-        appointments.
-      </p>
-      {team.data.map((member) => (
-        <div className="market-actions" key={member.id}>
-          <span>
-            {member.username} · {member.role}
-          </span>
-          {member.role !== 'owner' && (
-            <button
-              type="button"
-              disabled={change.isPending}
-              onClick={() =>
-                change.mutate({
-                  data: {
-                    action: 'remove',
-                    slug,
-                    id: member.id,
-                    keep_appointments: false,
-                  },
-                })
-              }
-            >
-              Remove access
-            </button>
-          )}
-          {removing?.id === member.id && (
-            <div role="alert" className="market-next-step">
-              <p>{removing.message}</p>
+    <WorkspaceSection
+      id="team"
+      title="Team access"
+      count={team.data.length}
+      intro="Managers edit listings and send quotes. Schedulers manage hours and appointments."
+    >
+      <ul className="market-ws-team">
+        {team.data.map((member) => (
+          <li key={member.id}>
+            <span className="market-avatar" aria-hidden="true">
+              {member.username.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="market-ws-member">
+              <strong>{member.username}</strong>
+              <span className="sr-only"> · </span>
+              <span className="market-role">{member.role}</span>
+            </span>
+            {member.role !== 'owner' && (
               <button
                 type="button"
-                className="market-button"
+                className="market-button-quiet"
                 disabled={change.isPending}
                 onClick={() =>
                   change.mutate({
@@ -123,20 +110,49 @@ export function ProviderTeam({ slug }: { slug: string }) {
                       action: 'remove',
                       slug,
                       id: member.id,
-                      keep_appointments: true,
+                      keep_appointments: false,
                     },
                   })
                 }
               >
-                Remove and keep appointments
+                Remove access
               </button>
-              <button type="button" onClick={() => setRemoving(null)}>
-                Cancel
-              </button>
-            </div>
-          )}
-        </div>
-      ))}
+            )}
+            {removing?.id === member.id && (
+              <div role="alert" className="market-banner market-ws-remove">
+                <p>{removing.message}</p>
+                <div className="market-button-row">
+                  <button
+                    type="button"
+                    className="market-button"
+                    disabled={change.isPending}
+                    onClick={() =>
+                      change.mutate({
+                        data: {
+                          action: 'remove',
+                          slug,
+                          id: member.id,
+                          keep_appointments: true,
+                        },
+                      })
+                    }
+                  >
+                    Remove and keep appointments
+                  </button>
+                  <button
+                    type="button"
+                    className="market-button-quiet"
+                    onClick={() => setRemoving(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <h3 className="market-ws-subhead">Staff hours</h3>
       {team.data.map((member) => (
         <StaffHours
           key={member.id}
@@ -145,8 +161,9 @@ export function ProviderTeam({ slug }: { slug: string }) {
           refresh={() => team.refetch()}
         />
       ))}
+      <h3 className="market-ws-subhead">Add someone</h3>
       <form
-        className="market-actions"
+        className="market-form market-ws-invite"
         onSubmit={(event) => {
           event.preventDefault()
           const form = new FormData(event.currentTarget)
@@ -160,27 +177,29 @@ export function ProviderTeam({ slug }: { slug: string }) {
           })
         }}
       >
-        <label>
-          Existing username
-          <input required name="username" maxLength={150} />
-        </label>
-        <label>
-          Role
-          <select name="role">
-            <option value="scheduler">Scheduler</option>
-            <option value="manager">Manager</option>
-          </select>
-        </label>
-        <button className="market-button" disabled={change.isPending}>
-          Save access
-        </button>
+        <div className="market-ws-invite-row">
+          <label>
+            Existing username
+            <input required name="username" maxLength={150} />
+          </label>
+          <label>
+            Role
+            <select name="role">
+              <option value="scheduler">Scheduler</option>
+              <option value="manager">Manager</option>
+            </select>
+          </label>
+          <button className="market-button" disabled={change.isPending}>
+            Save access
+          </button>
+        </div>
       </form>
       {change.isError && (
-        <p role="alert">
+        <p role="alert" className="market-banner">
           Couldn’t save team access. Check the username and try again.
         </p>
       )}
-    </section>
+    </WorkspaceSection>
   )
 }
 
@@ -241,11 +260,11 @@ function StaffHours({
   return (
     <details className="market-listing-editor">
       <summary>{member.username}’s calendar</summary>
-      <ul>
+      <ul className="market-ws-staff-week">
         {Object.entries(member.calendar?.windows ?? {}).map(
           ([day, windows]) => (
             <li key={day}>
-              {weekdays[Number(day)] ?? day}:{' '}
+              <strong>{weekdays[Number(day)] ?? day}</strong>{' '}
               {windows.length
                 ? windows
                     .map(
@@ -259,7 +278,7 @@ function StaffHours({
         )}
       </ul>
       <form
-        className="market-book-panel"
+        className="market-form"
         onSubmit={(event) => {
           event.preventDefault()
           const form = new FormData(event.currentTarget)
@@ -283,60 +302,61 @@ function StaffHours({
           })
         }}
       >
-        <label>
-          Accept appointments
+        <label className="market-check">
           <input
             type="checkbox"
             name="enabled"
             defaultChecked={member.calendar?.enabled ?? true}
           />
+          Accept appointments
         </label>
-        <label>
-          Weekly day
-          <select name="day">
-            {weekdays.map((day, index) => (
-              <option key={day} value={index}>
-                {day}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Date override (optional)
-          <input type="date" name="date" />
-        </label>
-        <label>
-          Availability
-          <select name="mode" defaultValue="inherit">
-            <option value="inherit">Use workshop hours</option>
-            <option value="closed">Closed</option>
-            <option value="hours">Set hours</option>
-          </select>
-        </label>
-        <label>
-          Start
-          <input type="time" name="start" required defaultValue="09:00" />
-        </label>
-        <label>
-          End
-          <input type="time" name="end" required defaultValue="17:00" />
-        </label>
-        <button className="market-button" disabled={save.isPending}>
-          Save staff hours
-        </button>
+        <div className="market-form-row">
+          <label>
+            Weekly day
+            <select name="day">
+              {weekdays.map((day, index) => (
+                <option key={day} value={index}>
+                  {day}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Date override (optional)
+            <input type="date" name="date" />
+          </label>
+        </div>
+        <div className="market-form-row market-form-row-3">
+          <label>
+            Availability
+            <select name="mode" defaultValue="inherit">
+              <option value="inherit">Use workshop hours</option>
+              <option value="closed">Closed</option>
+              <option value="hours">Set hours</option>
+            </select>
+          </label>
+          <label>
+            Start
+            <input type="time" name="start" required defaultValue="09:00" />
+          </label>
+          <label>
+            End
+            <input type="time" name="end" required defaultValue="17:00" />
+          </label>
+        </div>
         {save.isError && (
-          <p role="alert">
+          <p role="alert" className="market-banner">
             Couldn’t save staff hours. Check the time range or reload for the
             latest calendar.
           </p>
         )}
         {save.data?.stale && (
-          <p role="alert">
+          <p role="alert" className="market-banner">
             The calendar changed since this page loaded. Reload and try again.
           </p>
         )}
         {pending && (
-          <div role="alert" className="market-next-step">
+          <div role="alert" className="market-banner">
             <p>{save.data?.affected}</p>
             <button
               type="button"
@@ -351,8 +371,15 @@ function StaffHours({
           </div>
         )}
         {save.isSuccess && !save.data.affected && !save.data.stale && (
-          <p role="status">Staff hours saved.</p>
+          <p role="status" className="market-banner market-banner-ok">
+            Staff hours saved.
+          </p>
         )}
+        <div className="market-button-row">
+          <button className="market-button" disabled={save.isPending}>
+            Save staff hours
+          </button>
+        </div>
       </form>
     </details>
   )

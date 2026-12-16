@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "jsx": "react-jsx",
+    "moduleResolution": "Bundler",
+    "module": "ESNext",
+    "target": "ES2022",
+    "skipLibCheck": true,
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src", "*.config.ts"]
+}

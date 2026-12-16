@@ -1,0 +1,283 @@
+[
+  {
+    "slug": "iphone-18-pro",
+    "name": "iPhone 18 Pro",
+    "brand": "Apple",
+    "category": "phones",
+    "price": "1199.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A Pro iPhone in a deep burgundy finish.",
+    "image": "iphone-18-pro.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-burgundy-202609?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=ODB3TEdtbk8ybkd3clM3dWVML3VCVmtqbnQyNWMvcld5Yy9DTnQyVUlQYWlwUGhxdXZuRTRGejlubW1oYWpjbXR3RGZscXNuaVp1OXZtRWs2bnhpYjVJd0FrWERXS0tNTVd4aXpta0lONjV5ekp5a1pBbktWRTNNdzlWcmNpclhDbTg3SG5iRlRNQkJSOCtkYkZndzBR&traceId=1",
+    "flags": [
+      "new",
+      "featured",
+      "best-seller"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Burgundy"
+      }
+    ]
+  },
+  {
+    "slug": "macbook-neo",
+    "name": "MacBook Neo",
+    "brand": "Apple",
+    "category": "laptops",
+    "price": "599.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A colorful Mac notebook for everyday work and study.",
+    "image": "macbook-neo.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-neo-citrus-cto-hero-202603?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=ZS94WjBVaXYyaDhYaDNHWk9mMHYyVDRHNC9ia01raHJHcTdxWFJxRjZ5R0ZXVUZKZzEyeW5NVUJMN3ByajhBRzBUbUdKTENxVDFxdkp2QVZMd0hDYmFvSHphdyszeHBObUNiNWtRSFBzM2I1WDE2NkgvNHVoc1NrL3ZuVTFMWmM&traceId=1",
+    "flags": [
+      "new",
+      "featured",
+      "best-seller"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Citrus"
+      }
+    ]
+  },
+  {
+    "slug": "airpods-pro-3",
+    "name": "AirPods Pro 3",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "229.00",
+    "compare_at_price": "249.00",
+    "amount_in_stock": 12,
+    "description": "In-ear wireless earbuds with Active Noise Cancellation and a charging case.",
+    "image": "airpods-pro-3.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-pro-3-hero-select-202509?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=cmp4MmZ6OWxOeHNNTXh4SzlBNUpEb1RucE9zZTI5eEREaWZpY29lSld3eVVtLzE2Q0EySC9CZElXWmlJUStQNGJXc28vclFrMG5TV3RZd2tDdDg3MUF5bnN5eWFQbzJrN0JIMUN0QVFTbUNEdVcrbTJTWmVpYVlxZmpTeDVSRGw&traceId=1",
+    "flags": [
+      "new",
+      "featured",
+      "best-seller"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "White"
+      }
+    ]
+  },
+  {
+    "slug": "apple-watch-series-12",
+    "name": "Apple Watch Series 12",
+    "brand": "Apple",
+    "category": "wearables",
+    "price": "699.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A titanium Apple Watch paired with a red Sport Band.",
+    "image": "apple-watch-series-12.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/42-cell-titanium-natural-red-sport-band-red-s12?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=aVBRZjFmTEFSNFJPclBVcndrNXNoRnFNSkN1VWNrMDAxVjRNQitQQ2pTSUpRbGxrMTdEUnpSaWlxOTViTm0xMHVzZkh6MTlESmlOK092YXIxeVA4dVlPcFF4RFQwVVRPUVRMNGtETmRDa3ZLeGJtWHFXTHBLQm4zdEZrU0c3T0o3ZlU1Qi9pWnEvdGlkRmpSMWJwZ1VR&traceId=1",
+    "flags": [
+      "new",
+      "featured",
+      "best-seller"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Natural Titanium with Red Sport Band"
+      }
+    ]
+  },
+  {
+    "slug": "iphone-17",
+    "name": "iPhone 17",
+    "brand": "Apple",
+    "category": "phones",
+    "price": "749.00",
+    "compare_at_price": "799.00",
+    "amount_in_stock": 12,
+    "description": "The iPhone 17 in a soft blue finish.",
+    "image": "iphone-17.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-mistblue-202509_GEO_US?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=WGdCRlQ0YVlqbTdXTEkxRnVQb0oxaFUrdlByZTJvbHVPZlZpd2VmTDUrYUI4cld1RkdIdHMyNWllZ2FiU0E0cllKS1BRQXFnT0RvKytkVkZwSU9VWGFoOXRrVXJrM1hWWEhlSU9wSDFFaHpmQ0o3a1JZV3A5MG8zZWlBckR2ZCtiRlZWb3kyWllrQ2NmNWZrcHFndHVB&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Mist Blue"
+      }
+    ]
+  },
+  {
+    "slug": "airpods-5",
+    "name": "AirPods 5",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "149.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "Wireless earbuds with a pocket-sized charging case.",
+    "image": "airpods-5.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-5-select-202609?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=eFJocjZCNlgzZlpSRHllMEpvT0N5elVldmQvdmUvalcxbEgyMHQ5WnA2ODU2M2VsYzZRZjlyWWVoOG5FOEh0UlMvTzFoYldZUjdReTJKL3ZTRmw2bmEvbjcrSTRtY0xMUjVJalhYYlYvK0orYWpGdS9XeFgvbS9ITnNYOEhYaG4&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "White"
+      }
+    ]
+  },
+  {
+    "slug": "airpods-max-red",
+    "name": "AirPods Max 2",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "499.00",
+    "compare_at_price": "549.00",
+    "amount_in_stock": 12,
+    "description": "Over-ear wireless headphones in red.",
+    "image": "airpods-max-red.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-finish-select-202611-red?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=WHdkUGUySFRRb2YyL096SVh6UFV1R1pwaGg2Nm8yT1NMckpNU3ZGcjRSc3J4VTNaenk2d2tjSHNjWW43Y2E1TmZKYnRUSmpEa0s3S1pLOGZiRjZkQnVEWkg5Rk82YUZTaTdCeVJLbHZicHc3NjBpaWlHeTJ5Uk1HeUQ3SmJwZUg&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Red"
+      }
+    ]
+  },
+  {
+    "slug": "beats-360",
+    "name": "Beats 360",
+    "brand": "Beats",
+    "category": "audio",
+    "price": "249.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "Wireless over-ear headphones in black.",
+    "image": "beats-360.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/beats-360-hero-select-202609-black?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=S1Nwd3BEQnhVdVpSaFZSWUlLeGNTRStkKzd3aGhtUGVGNDgrb09OT1h4SjU3UE1mK0FadnJ2dXU1amNyai9MUTBUbUdKTENxVDFxdkp2QVZMd0hDYmFvSHphdyszeHBObUNiNWtRSFBzM2JGZlVsbHNycXhqVlJJeko0ajZOYWg&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Black"
+      }
+    ]
+  },
+  {
+    "slug": "apple-tv-4k",
+    "name": "Apple TV 4K",
+    "brand": "Apple",
+    "category": "tv",
+    "price": "129.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A compact streaming player for a 4K television.",
+    "image": "apple-tv-4k.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/apple-tv-4k-hero-select-202610?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=a3VoZW85YUhreXN3ZFlSUDc3a0tqakRlVUVpUnluWERpbGJxbmdNakthTmdrbzlBQ3FBNE9qNzUxVVdrZzVSZHFIMjJSU3VUZGRWY2Q0ZzZrZlVTSEZhQStDV0VsSFdsQ0I2RlhjM0JmVXhqaEovU2dyTFJVL3h3N3VwQjlxS3g&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Black"
+      }
+    ]
+  },
+  {
+    "slug": "homepod-mini-red",
+    "name": "HomePod mini",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "89.00",
+    "compare_at_price": "99.00",
+    "amount_in_stock": 12,
+    "description": "A compact smart speaker in a red mesh finish.",
+    "image": "homepod-mini-red.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/homepod-mini-select-red-202611?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=K2c3bEwyaWVDeDZkdHpLbHkwcGVSbW5GL3U1S2JEWWl0ZVhiZkNib1pEcGdrbzlBQ3FBNE9qNzUxVVdrZzVSZHFIMjJSU3VUZGRWY2Q0ZzZrZlVTSEpZcE9PVlVLbnp4Vnpia203NElieHE1dGhVUlcwaENic0xOSzdrdzJYSHY&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Red"
+      }
+    ]
+  },
+  {
+    "slug": "homepod",
+    "name": "HomePod",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "299.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A mesh-covered smart speaker in white.",
+    "image": "homepod.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/homepod-select-white-202610?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=M2ZJQ1JEdTZVMVdoSy9OYURZL0UwS3ZBRmRMV29lU1Y4TlBINTBwcXdxdTNBTitXcXllSm03MitZU1RxZkdKdmtqQUNSY05Zb293eGJHTE9hUWczcmttKzlYbVppQXNXUHpXQUNmYnJ4WUJrM0prcHRyN0dJOGxQTEpKajBhT1Y&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "White"
+      }
+    ]
+  },
+  {
+    "slug": "airtag-4-pack",
+    "name": "AirTag 4-pack",
+    "brand": "Apple",
+    "category": "trackers",
+    "price": "89.00",
+    "compare_at_price": "99.00",
+    "amount_in_stock": 12,
+    "description": "Four Find My trackers for bags, keys, and other belongings.",
+    "image": "airtag-4-pack.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airtag-4pack-select-202601?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=QVI2eUgvdU1qT1VRdEZUOXVUVHgrUWxzZlpFZkFRM3dvVlJXaGRNL1UvSitxb2M5KzA2K253NFZDaHp3TVV2TS9QNXlFS1hSa1R2UkcrWjFiN21qeHFuSlo3Rm9ReFdXb3gwQkFTU20rSEMrWXNhTnE2Z3R3ZFYxQVNUR1VRYWc&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "White"
+      }
+    ]
+  },
+  {
+    "slug": "ipad",
+    "name": "iPad (A16)",
+    "brand": "Apple",
+    "category": "tablets",
+    "price": "349.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A pink iPad for everyday browsing, drawing, and video.",
+    "image": "ipad.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-2022-hero-pink-cell-select?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=K1VRcjAwcUw4UURuam5iaHdRaWlCMFFyUExIeGlpK0J5M1JBWC85MHozKzZ4OGZQWDBNbUkzNDY5cXZYSS95NWc2bERFTlBSUk01Qk12aVFNMTBLUy92UEM3MUpic2NKV0Y4TGw5MzVsNzRMMXNOalRmQUsyNEdsUnhKUW53TU0&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Pink"
+      }
+    ]
+  }
+]

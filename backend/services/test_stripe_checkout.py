@@ -100,3 +100,35 @@ def test_test_checkout_signed_settlement_is_idempotent(settings, monkeypatch, dj
         )
     assert ServicePayment.objects.get().captured_cents == 4500
     assert ServicePaymentEvent.objects.filter(action="charge").count() == 1
+
+    refunds = Mock()
+    refund = SimpleNamespace(
+        id="re_test_service",
+        livemode=False,
+        currency="usd",
+        amount=1200,
+        payment_intent="pi_test_example",
+        status="pending",
+        metadata={},
+    )
+    staff = django_user_model.objects.create_user(username="stripe-refund-staff", is_staff=True)
+    refund_key = str(uuid4())
+    refund.metadata["localstead_refund"] = refund_key
+    refunds.create.return_value = refund
+    refunds.retrieve.return_value = refund
+    monkeypatch.setattr(
+        "services.stripe_refunds.test_client", lambda: SimpleNamespace(refunds=refunds)
+    )
+    refund_path = f"/api/bookings/{booking.pk}/stripe-refund/"
+    body = {"key": refund_key, "amount_cents": 1200}
+    assert client.post(refund_path, body).status_code == 403
+    client.force_authenticate(user=staff)
+    assert client.post(refund_path, body).json()["status"] == "pending"
+    assert ServicePayment.objects.get().refunded_cents == 0
+    assert client.post(refund_path, {"key": str(uuid4()), "amount_cents": 100}).status_code == 409
+    refund.status = "succeeded"
+    assert client.post(refund_path, body).json()["status"] == "succeeded"
+    assert client.post(refund_path, body).json()["status"] == "succeeded"
+    refunds.create.assert_called_once()
+    assert ServicePayment.objects.get().refunded_cents == 1200
+    assert ServicePaymentEvent.objects.filter(action="refund").count() == 1

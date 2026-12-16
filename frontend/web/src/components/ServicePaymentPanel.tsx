@@ -12,11 +12,21 @@ const updatePayment = createServerFn({ method: 'POST' })
       id: z.number().int(),
       key: z.uuid(),
       action: z.enum(['charge', 'decline', 'refund', 'payout']),
+      processor: z.boolean(),
       amount_cents: z.number().int().positive().optional(),
     }),
   )
-  .handler(async ({ data: { id, ...body } }) => {
+  .handler(async ({ data: { id, processor, ...body } }) => {
     const api = await sessionClient()
+    if (processor && body.action === 'refund' && body.amount_cents) {
+      const refund = await api.POST('/api/bookings/{id}/stripe-refund/', {
+        params: { path: { id } },
+        body: { key: body.key, amount_cents: body.amount_cents },
+      })
+      return refund.data
+        ? null
+        : 'Stripe could not confirm the refund. Retry the same amount to resume it.'
+    }
     const result = await api.POST('/api/bookings/{id}/payment/', {
       params: { path: { id } },
       body,
@@ -64,7 +74,13 @@ export function ServicePaymentPanel({
     amount_cents?: number,
   ) =>
     mutation.mutate({
-      data: { id: booking.id, key: crypto.randomUUID(), action, amount_cents },
+      data: {
+        id: booking.id,
+        key: crypto.randomUUID(),
+        action,
+        amount_cents,
+        processor: Boolean(payment?.processor_checkout),
+      },
     })
   const canCharge =
     !provider &&
@@ -86,6 +102,9 @@ export function ServicePaymentPanel({
           </p>
         ) : (
           <p>No real money moves in sandbox mode.</p>
+        )}
+        {payment?.latest_refund_status && (
+          <p>Latest Stripe refund: {payment.latest_refund_status}</p>
         )}
         {canCharge && booking.stripe_checkout_enabled && (
           <div className="market-actions">
@@ -120,7 +139,6 @@ export function ServicePaymentPanel({
           </div>
         )}
         {staff &&
-          !payment?.processor_checkout &&
           payment &&
           payment.captured_cents > payment.refunded_cents &&
           !payment.paid_out_cents && (
@@ -152,15 +170,16 @@ export function ServicePaymentPanel({
                   Refund
                 </button>
               </form>
-              {booking.status === 'completed' && (
-                <button
-                  className="market-button"
-                  disabled={mutation.isPending}
-                  onClick={() => change('payout')}
-                >
-                  Record sandbox payout
-                </button>
-              )}
+              {booking.status === 'completed' &&
+                !payment.processor_checkout && (
+                  <button
+                    className="market-button"
+                    disabled={mutation.isPending}
+                    onClick={() => change('payout')}
+                  >
+                    Record sandbox payout
+                  </button>
+                )}
             </>
           )}
         {(mutation.data || mutation.isError) && (

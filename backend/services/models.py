@@ -297,3 +297,14 @@ class ExternalBusyTime(models.Model):
                 condition=models.Q(end__gt=models.F("start")), name="services_busy_time_positive"
             ),
         ]
+
+
+class ProcessorRefund(models.Model):
+    payment = models.ForeignKey(
+        ServicePayment, on_delete=models.PROTECT, related_name="processor_refunds"
+    )
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    amount_cents = models.PositiveIntegerField()
+    key = models.UUIDField(unique=True)
+    stripe_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
+    status = models.CharField(max_length=20, default="starting")

@@ -180,6 +180,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/{id}/stripe-refund/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_stripe_refund_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/brands/": {
         parameters: {
             query?: never;
@@ -1047,6 +1063,7 @@ export interface components {
         };
         BookingPayment: {
             readonly processor_checkout: boolean;
+            readonly latest_refund_status: string | null;
             captured_cents: number;
             refunded_cents: number;
             paid_out_cents: number;
@@ -1696,6 +1713,14 @@ export interface components {
         RefreshInputRequest: {
             refresh: string;
         };
+        RefundStatus: {
+            status: string;
+        };
+        RefundWriteRequest: {
+            amount_cents: number;
+            /** Format: uuid */
+            key: string;
+        };
         RegisterRequest: {
             username: string;
             /** Format: email */
@@ -2164,6 +2189,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckoutLink"];
+                };
+            };
+        };
+    };
+    bookings_stripe_refund_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RefundWriteRequest"];
+                "multipart/form-data": components["schemas"]["RefundWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundStatus"];
                 };
             };
         };

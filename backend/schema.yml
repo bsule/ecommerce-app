@@ -343,6 +343,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/CheckoutLink'
           description: ''
+  /api/bookings/{id}/stripe-refund/:
+    post:
+      operationId: bookings_stripe_refund_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundStatus'
+          description: ''
   /api/brands/:
     get:
       operationId: brands_list
@@ -2322,6 +2355,10 @@ components:
         processor_checkout:
           type: boolean
           readOnly: true
+        latest_refund_status:
+          type: string
+          nullable: true
+          readOnly: true
         captured_cents:
           type: integer
         refunded_cents:
@@ -2330,6 +2367,7 @@ components:
           type: integer
       required:
       - captured_cents
+      - latest_refund_status
       - paid_out_cents
       - processor_checkout
       - refunded_cents
@@ -4100,6 +4138,25 @@ components:
           minLength: 1
       required:
       - refresh
+    RefundStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    RefundWriteRequest:
+      type: object
+      properties:
+        amount_cents:
+          type: integer
+          minimum: 1
+        key:
+          type: string
+          format: uuid
+      required:
+      - amount_cents
+      - key
     RegisterRequest:
       type: object
       properties:

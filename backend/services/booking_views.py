@@ -176,6 +176,10 @@ class AppointmentReview(serializers.Serializer):
 
 class BookingPayment(serializers.Serializer):
     processor_checkout = serializers.SerializerMethodField()
+    latest_refund_status = serializers.SerializerMethodField()
+
+    def get_latest_refund_status(self, payment) -> str | None:
+        return payment.processor_refunds.order_by("-pk").values_list("status", flat=True).first()
 
     def get_processor_checkout(self, payment) -> bool:
         return bool(payment.stripe_session_id)

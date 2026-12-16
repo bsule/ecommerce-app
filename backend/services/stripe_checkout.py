@@ -145,4 +145,12 @@ class StripeAppointmentWebhook(APIView):
             "checkout.session.async_payment_succeeded",
         ):
             capture_session(event.data.object)
+        if not event.livemode and event.type in (
+            "refund.created",
+            "refund.updated",
+            "refund.failed",
+        ):
+            from .stripe_refunds import settle_refund
+
+            settle_refund(event.data.object)
         return Response(status=204)

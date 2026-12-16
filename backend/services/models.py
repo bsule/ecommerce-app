@@ -40,6 +40,16 @@ class Listing(models.Model):
     duration_minutes = models.PositiveSmallIntegerField()
     published = models.BooleanField(default=False)
     offers_in_home = models.BooleanField(default=False)
+    exclusions = models.TextField(blank=True, help_text="One exclusion per line.")
+    dropoff_instructions = models.TextField(
+        blank=True, help_text="Shared with the customer once a drop-off is confirmed."
+    )
+    arrival_instructions = models.TextField(
+        blank=True, help_text="Shared with the customer once an in-home visit is confirmed."
+    )
+    cancellation_hours = models.PositiveSmallIntegerField(default=12)
+    in_home_cancellation_hours = models.PositiveSmallIntegerField(default=24)
+    version = models.PositiveIntegerField(default=1)
     buffer_before = models.PositiveSmallIntegerField(default=0)
     buffer_after = models.PositiveSmallIntegerField(default=0)
     notice_minutes = models.PositiveSmallIntegerField(default=120)
@@ -54,6 +64,12 @@ class ProviderMembership(models.Model):
         OWNER = "owner"
         MANAGER = "manager"
         SCHEDULER = "scheduler"
+
+    # Owners manage the team and payouts. Managers edit listings and see payments.
+    # Schedulers keep calendars and handle appointments only.
+    LISTING_ROLES = (Role.OWNER, Role.MANAGER)
+    FINANCE_ROLES = (Role.OWNER, Role.MANAGER)
+    CALENDAR_ROLES = (Role.OWNER, Role.MANAGER, Role.SCHEDULER)
 
     role = models.CharField(max_length=12, choices=Role.choices, default=Role.MANAGER)
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="memberships")
@@ -111,6 +127,9 @@ class Booking(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.REQUESTED)
     title = models.CharField(max_length=120)
     scope = models.TextField()
+    exclusions = models.TextField(blank=True)
+    instructions = models.TextField(blank=True)
+    cancellation_hours = models.PositiveSmallIntegerField(default=12)
     price_cents = models.PositiveIntegerField()
     notes = models.TextField(blank=True)
     service_address = models.CharField(max_length=240, blank=True)
@@ -136,10 +155,22 @@ class BookingEvent(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
     action = models.CharField(max_length=30)
     reason = models.CharField(max_length=30, blank=True)
+    note = models.CharField(
+        max_length=400, blank=True, help_text="Staff audit reason. Never copy customer notes here."
+    )
+    version = models.PositiveIntegerField(null=True, blank=True)
+    key = models.UUIDField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["actor", "key"],
+                condition=models.Q(key__isnull=False),
+                name="services_unique_actor_action_key",
+            ),
+        ]
 
 
 class BookingNotification(models.Model):

@@ -56,6 +56,7 @@ class PublicListingView:
 @extend_schema(parameters=[DiscoveryQuery])
 class ServiceList(PublicListingView, generics.ListAPIView):
     pagination_class = None
+    throttle_scope = "service_search"
 
     def get_queryset(self):
         form = DiscoveryQuery(data=self.request.query_params)

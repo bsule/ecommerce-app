@@ -240,6 +240,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/BookingSummary'
           description: ''
+  /api/bookings/{id}/alternatives/:
+    get:
+      operationId: bookings_alternatives_retrieve
+      description: Starts a provider can propose for an appointment, on the same grid
+        customers see.
+      parameters:
+      - in: query
+        name: first
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: last
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotResponse'
+          description: ''
   /api/bookings/{id}/payment/:
     post:
       operationId: bookings_payment_create
@@ -2241,6 +2276,11 @@ components:
           format: date-time
         reason:
           $ref: '#/components/schemas/ReasonEnum'
+        key:
+          type: string
+          format: uuid
+          description: Idempotency key. Retrying the same action with the same key
+            returns the current appointment instead of failing.
       required:
       - action
       - version
@@ -2435,6 +2475,12 @@ components:
       - refunded_cents
     BookingSummary:
       type: object
+      description: |-
+        One appointment as seen by ``context["user"]``.
+
+        Pass ``context={"user": ..., "roles": {provider_id: role}}``. Payment amounts are only
+        shown to the customer and to finance roles. The service address and instructions are only
+        shown to the customer and, once the appointment is confirmed, to the provider team.
       properties:
         id:
           type: integer
@@ -2444,10 +2490,13 @@ components:
           maxLength: 120
         scope:
           type: string
+        exclusions:
+          type: string
         provider_name:
           type: string
-        rebook_slug:
-          type: string
+        rebook:
+          allOf:
+          - $ref: '#/components/schemas/RebookOption'
           nullable: true
           readOnly: true
         staff_name:
@@ -2472,6 +2521,15 @@ components:
         deadline:
           type: string
           format: date-time
+        cancellation_hours:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        cancel_by:
+          type: string
+          format: date-time
+          readOnly: true
         notes:
           type: string
         version:
@@ -2488,14 +2546,20 @@ components:
         payment:
           allOf:
           - $ref: '#/components/schemas/BookingPayment'
-          readOnly: true
           nullable: true
+          readOnly: true
         stripe_checkout_enabled:
           type: boolean
           readOnly: true
         service_address:
           type: string
-          maxLength: 240
+          readOnly: true
+        in_home:
+          type: boolean
+          readOnly: true
+        instructions:
+          type: string
+          readOnly: true
         events:
           type: array
           items:
@@ -2506,23 +2570,38 @@ components:
           - $ref: '#/components/schemas/AppointmentReview'
           nullable: true
           readOnly: true
+        allowed_actions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        viewer:
+          allOf:
+          - $ref: '#/components/schemas/ViewerEnum'
+          readOnly: true
       required:
+      - allowed_actions
+      - cancel_by
       - deadline
       - end
       - events
       - id
+      - in_home
+      - instructions
       - payment
       - price_cents
       - provider_name
-      - rebook_slug
+      - rebook
       - review
       - scope
+      - service_address
       - staff_name
       - start
       - stripe_checkout_enabled
       - timezone
       - title
       - version
+      - viewer
     BookingSummaryStatusEnum:
       enum:
       - requested
@@ -2631,6 +2710,11 @@ components:
         inherit:
           type: boolean
           default: false
+        keep_affected:
+          type: boolean
+          default: false
+          description: Save even though confirmed appointments fall outside the new
+            hours. Those appointments stay booked.
       required:
       - key
       - version
@@ -3775,11 +3859,27 @@ components:
           type: string
           minLength: 1
           description: One inclusion per line.
+        exclusions:
+          type: string
+          description: One exclusion per line.
+        dropoff_instructions:
+          type: string
+          description: Shared with the customer once a drop-off is confirmed.
+        arrival_instructions:
+          type: string
+          description: Shared with the customer once an in-home visit is confirmed.
+        cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        in_home_cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
         price_cents:
           type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
+          maximum: 10000000
+          minimum: 100
         duration_minutes:
           type: integer
           maximum: 720
@@ -3805,6 +3905,10 @@ components:
           type: boolean
         published:
           type: boolean
+        version:
+          type: integer
+          minimum: 1
+          description: Required when editing. Rejects stale edits.
     PatchedSetQuantityRequest:
       type: object
       properties:
@@ -4028,11 +4132,27 @@ components:
         scope:
           type: string
           description: One inclusion per line.
+        exclusions:
+          type: string
+          description: One exclusion per line.
+        dropoff_instructions:
+          type: string
+          description: Shared with the customer once a drop-off is confirmed.
+        arrival_instructions:
+          type: string
+          description: Shared with the customer once an in-home visit is confirmed.
+        cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        in_home_cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
         price_cents:
           type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
+          maximum: 10000000
+          minimum: 100
         duration_minutes:
           type: integer
           maximum: 720
@@ -4058,6 +4178,10 @@ components:
           type: boolean
         published:
           type: boolean
+        version:
+          type: integer
+          minimum: 1
+          description: Required when editing. Rejects stale edits.
       required:
       - category
       - description
@@ -4084,11 +4208,27 @@ components:
           type: string
           minLength: 1
           description: One inclusion per line.
+        exclusions:
+          type: string
+          description: One exclusion per line.
+        dropoff_instructions:
+          type: string
+          description: Shared with the customer once a drop-off is confirmed.
+        arrival_instructions:
+          type: string
+          description: Shared with the customer once an in-home visit is confirmed.
+        cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        in_home_cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
         price_cents:
           type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
+          maximum: 10000000
+          minimum: 100
         duration_minutes:
           type: integer
           maximum: 720
@@ -4114,6 +4254,10 @@ components:
           type: boolean
         published:
           type: boolean
+        version:
+          type: integer
+          minimum: 1
+          description: Required when editing. Rejects stale edits.
       required:
       - category
       - description
@@ -4131,8 +4275,12 @@ components:
         name:
           type: string
           maxLength: 100
+        role:
+          type: string
+          readOnly: true
       required:
       - name
+      - role
       - slug
     PublicReviews:
       type: object
@@ -4205,6 +4353,26 @@ components:
         * `no_longer_needed` - no_longer_needed
         * `provider_unavailable` - provider_unavailable
         * `other` - other
+    RebookOption:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+        available:
+          type: boolean
+        in_home:
+          type: boolean
+        price_cents:
+          type: integer
+        price_changed:
+          type: boolean
+      required:
+      - available
+      - in_home
+      - price_cents
+      - price_changed
+      - slug
     RefreshInputRequest:
       type: object
       properties:
@@ -4487,6 +4655,11 @@ components:
         inherit:
           type: boolean
           default: false
+        keep_affected:
+          type: boolean
+          default: false
+          description: Save even though confirmed appointments fall outside the new
+            hours. Those appointments stay booked.
         enabled:
           type: boolean
       required:
@@ -4659,6 +4832,16 @@ components:
           $ref: '#/components/schemas/User'
       required:
       - user
+    ViewerEnum:
+      enum:
+      - customer
+      - provider
+      - staff
+      type: string
+      description: |-
+        * `customer` - customer
+        * `provider` - provider
+        * `staff` - staff
   securitySchemes:
     cookieAuth:
       type: apiKey

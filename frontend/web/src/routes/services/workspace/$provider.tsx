@@ -47,31 +47,62 @@ function minutes(value: string) {
   return hours * 60 + mins
 }
 function Workspace() {
-  const { calendar, bookings, listings, today, now, staff } =
+  const { calendar, bookings, listings, today, now, staff, role, name } =
     Route.useLoaderData()
   const { provider } = Route.useParams()
   const [day, setDay] = useState('0')
   const [date, setDate] = useState('')
+  const [pendingSave, setPendingSave] = useState<{
+    windows: number[][]
+    inherit: boolean
+  } | null>(null)
   const key = date || day
   const router = useRouter()
   const save = useMutation({
     mutationFn: saveProviderDay,
-    onSuccess: () => router.invalidate(),
+    onSuccess: (result) => {
+      if (!result?.affected.length) setPendingSave(null)
+      router.invalidate()
+    },
   })
+  const submitDay = (
+    windows: number[][],
+    inherit: boolean,
+    keep_affected = false,
+  ) => {
+    setPendingSave({ windows, inherit })
+    save.mutate({
+      data: {
+        slug: provider,
+        key,
+        version: calendar.version,
+        windows,
+        inherit,
+        keep_affected,
+      },
+    })
+  }
+  const canEditListings = role === 'owner' || role === 'manager'
   return (
     <main className="market-main market-detail">
-      <h1>Provider workspace</h1>
-      <section className="market-card">
-        <h2>Listings</h2>
-        <ListingEditor provider={provider} />
-        {listings.map((listing) => (
-          <ListingEditor
-            key={listing.slug}
-            listing={listing}
-            provider={provider}
-          />
-        ))}
-      </section>
+      <h1>{name}</h1>
+      <p>
+        Provider workspace · You are signed in as{' '}
+        {role === 'owner' ? 'the owner' : `a ${role}`}.
+      </p>
+      {canEditListings && (
+        <section className="market-card">
+          <h2>Listings</h2>
+          <ListingEditor provider={provider} />
+          {listings.map((listing) => (
+            <ListingEditor
+              key={`${listing.slug}:${listing.version}`}
+              listing={listing}
+              provider={provider}
+            />
+          ))}
+        </section>
+      )}
       <section className="market-card">
         <h2>Calendar</h2>
         <a
@@ -148,27 +179,57 @@ function Workspace() {
           initial={calendar.days[key] ?? []}
           override={Boolean(date)}
           pending={save.isPending}
-          submit={(windows, inherit) =>
-            save.mutate({
-              data: {
-                slug: provider,
-                key,
-                version: calendar.version,
-                windows,
-                inherit,
-              },
-            })
-          }
+          submit={(windows, inherit) => submitDay(windows, inherit)}
         />
-        {(save.data || save.isError) && (
-          <p role="alert">{save.data ?? 'The calendar could not be saved.'}</p>
+        {save.isError && <p role="alert">The calendar could not be saved.</p>}
+        {save.data && (
+          <div role="alert" className="market-book-panel">
+            <p>{save.data.message}</p>
+            {save.data.affected.length > 0 && pendingSave && (
+              <>
+                <ul>
+                  {save.data.affected.map((id) => {
+                    const booking = bookings.find((item) => item.id === id)
+                    return (
+                      <li key={id}>
+                        {booking
+                          ? `${booking.title} · ${new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: calendar.timezone }).format(new Date(booking.start))}`
+                          : `Appointment ${id}`}
+                      </li>
+                    )
+                  })}
+                </ul>
+                <div className="market-actions">
+                  <button
+                    type="button"
+                    className="market-button"
+                    disabled={save.isPending}
+                    onClick={() =>
+                      submitDay(pendingSave.windows, pendingSave.inherit, true)
+                    }
+                  >
+                    Save and keep these appointments
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingSave(null)
+                      save.reset()
+                    }}
+                  >
+                    Don’t save
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         )}
         {save.isSuccess && save.data === null && (
           <p role="status">Calendar saved.</p>
         )}
       </section>
-      <ProviderTeam slug={provider} />
-      <ProviderProcessorAccount slug={provider} />
+      {role === 'owner' && <ProviderTeam slug={provider} />}
+      {role === 'owner' && <ProviderProcessorAccount slug={provider} />}
       <section className="market-listings">
         <h2>Appointment requests</h2>
         <ServiceAppointments
@@ -302,6 +363,18 @@ function ListingEditor({
               title: String(values.get('title')),
               description: String(values.get('description')),
               scope: String(values.get('scope')),
+              exclusions: String(values.get('exclusions') ?? ''),
+              dropoff_instructions: String(
+                values.get('dropoff_instructions') ?? '',
+              ),
+              arrival_instructions: String(
+                values.get('arrival_instructions') ?? '',
+              ),
+              cancellation_hours: Number(values.get('cancellation_hours')),
+              in_home_cancellation_hours: Number(
+                values.get('in_home_cancellation_hours'),
+              ),
+              version: listing?.version,
               price_cents: Math.round(Number(values.get('price')) * 100),
               duration_minutes: Number(values.get('duration')),
               published: values.has('published'),
@@ -343,12 +416,48 @@ function ListingEditor({
           <textarea required name="scope" defaultValue={listing?.scope} />
         </label>
         <label>
+          Not included (one item per line, required to publish)
+          <textarea name="exclusions" defaultValue={listing?.exclusions} />
+        </label>
+        <label>
+          Drop-off instructions (shared once confirmed)
+          <textarea
+            name="dropoff_instructions"
+            maxLength={2000}
+            defaultValue={listing?.dropoff_instructions}
+          />
+        </label>
+        <div className="market-actions">
+          <label>
+            Free cancellation until (hours before, drop-off)
+            <input
+              name="cancellation_hours"
+              type="number"
+              min="0"
+              max="168"
+              required
+              defaultValue={listing?.cancellation_hours ?? 12}
+            />
+          </label>
+          <label>
+            Free cancellation until (hours before, in-home)
+            <input
+              name="in_home_cancellation_hours"
+              type="number"
+              min="0"
+              max="168"
+              required
+              defaultValue={listing?.in_home_cancellation_hours ?? 24}
+            />
+          </label>
+        </div>
+        <label>
           Price (USD)
           <input
             required
             name="price"
             type="number"
-            min="0"
+            min="1"
             step="0.01"
             defaultValue={listing ? listing.price_cents / 100 : undefined}
           />
@@ -398,6 +507,14 @@ function ListingEditor({
             type="checkbox"
             name="offers_in_home"
             defaultChecked={listing?.offers_in_home}
+          />
+        </label>
+        <label>
+          Arrival instructions for in-home visits (shared once confirmed)
+          <textarea
+            name="arrival_instructions"
+            maxLength={2000}
+            defaultValue={listing?.arrival_instructions}
           />
         </label>
         {listing && (

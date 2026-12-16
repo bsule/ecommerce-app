@@ -14,6 +14,7 @@ from orders.stripe_checkout import PaymentConfig, ResumeStripePayment, StripePay
 from reviews.views import DeleteReviewView
 from services.application_views import ApplicationView
 from services.booking_views import (
+    AlternativesView,
     AvailabilityView,
     BookingActionView,
     BookingsView,
@@ -78,6 +79,7 @@ urlpatterns = [
     path("api/services/<slug:slug>/availability/", AvailabilityView.as_view()),
     path("api/bookings/", BookingsView.as_view()),
     path("api/bookings/<int:pk>/action/", BookingActionView.as_view()),
+    path("api/bookings/<int:pk>/alternatives/", AlternativesView.as_view()),
     path("api/provider/", ProvidersView.as_view()),
     path("api/provider/<slug:slug>/calendar/", CalendarView.as_view()),
     path("api/provider/<slug:slug>/bookings/", ProviderBookingsView.as_view()),

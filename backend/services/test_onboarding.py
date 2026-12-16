@@ -48,6 +48,12 @@ def test_application_return_approval_and_publication(django_user_model):
     assert created.json()["published"] is False
     listing = f"{listings}{created.json()['slug']}/"
     assert client.patch(listing, {"published": True}, format="json").status_code == 400
+    missing = client.patch(listing, {"published": True, "version": 1}, format="json")
+    assert missing.status_code == 400
+    assert missing.json()["fields"]["published"] == [
+        "Set weekly hours.",
+        "List what the service does not include.",
+    ]
     assert (
         client.put(
             f"/api/provider/{provider.slug}/calendar/",
@@ -56,11 +62,20 @@ def test_application_return_approval_and_publication(django_user_model):
         ).status_code
         == 200
     )
-    assert client.patch(listing, {"published": True}, format="json").status_code == 200
+    edit = {"exclusions": "Repairs", "version": 1}
+    assert client.patch(listing, edit, format="json").json()["version"] == 2
+    stale = client.patch(listing, {**edit, "title": "Old tab"}, format="json")
+    assert stale.status_code == 409
+    assert stale.json()["code"] == "stale_version"
+    assert (
+        client.patch(listing, {"published": True, "version": 2}, format="json").status_code == 200
+    )
     assert client.get("/api/services/?zip=94110").json()[0]["title"] == "Bike wash"
     client.force_authenticate(user=reviewer)
     assert client.get(url).status_code == 404
-    assert client.patch(listing, {"published": False}, format="json").status_code == 404
+    assert (
+        client.patch(listing, {"published": False, "version": 3}, format="json").status_code == 404
+    )
 
 
 @pytest.mark.django_db

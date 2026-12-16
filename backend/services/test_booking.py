@@ -57,14 +57,15 @@ def test_booking_permissions_calendar_and_conflicting_confirmation(django_user_m
     )
     assert Booking.objects.filter(status=Booking.Status.CONFIRMED).count() == 1
     calendar = "/api/provider/spoke-house/calendar/"
-    assert (
-        client.put(calendar, {"key": date, "version": 1, "windows": []}, format="json").status_code
-        == 200
-    )
-    assert (
-        client.put(calendar, {"key": date, "version": 1, "windows": []}, format="json").status_code
-        == 409
-    )
+    closing = client.put(calendar, {"key": date, "version": 1, "windows": []}, format="json")
+    assert closing.status_code == 409
+    assert closing.json()["code"] == "affects_appointments"
+    assert closing.json()["details"] == {"bookings": [one]}
+    closed_day = {"key": date, "version": 1, "windows": [], "keep_affected": True}
+    assert client.put(calendar, closed_day, format="json").status_code == 200
+    stale = client.put(calendar, closed_day, format="json")
+    assert stale.status_code == 409
+    assert stale.json()["code"] == "stale_version"
     assert (
         client.get(
             "/api/services/spoke-house-cleaning/availability/", {"first": date, "last": date}

@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .availability import occupied_interval
-from .booking_views import Conflict, validate_slot
+from .booking_views import Conflict, snapshot_terms, validate_slot
 from .models import Booking, Listing, Provider, ServiceJob, ServiceOffer
 from .notifications import record_event
 
@@ -219,7 +219,7 @@ class AcceptOfferView(APIView):
         if job.closed or offer.withdrawn or min(job.expires_at, offer.expires_at) <= timezone.now():
             raise Conflict("This offer is no longer open.")
         if offer.revision != form.validated_data["revision"]:
-            raise Conflict("This offer changed. Review the latest quote.")
+            raise Conflict("This offer changed. Review the latest quote.", "stale_version")
         listing = offer.listing
         listing.provider = Provider.objects.select_for_update().get(pk=listing.provider_id)
         listing.refresh_from_db()
@@ -246,15 +246,14 @@ class AcceptOfferView(APIView):
             occupied_end=right,
             deadline=offer.start,
             status=Booking.Status.CONFIRMED,
-            title=listing.title,
-            scope=offer.scope,
             staff_calendar_id=staff_calendar_id,
             service_address=job.service_address,
-            price_cents=offer.price_cents,
-            duration_minutes=listing.duration_minutes,
-            buffer_before=listing.buffer_before,
-            buffer_after=listing.buffer_after,
             request_key=uuid4(),
+            **{
+                **snapshot_terms(listing, in_home=bool(job.service_address)),
+                "scope": offer.scope,
+                "price_cents": offer.price_cents,
+            },
         )
         job.closed = True
         job.accepted_offer = offer

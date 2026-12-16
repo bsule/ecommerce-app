@@ -132,6 +132,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/{id}/alternatives/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Starts a provider can propose for an appointment, on the same grid customers see. */
+        get: operations["bookings_alternatives_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bookings/{id}/payment/": {
         parameters: {
             query?: never;
@@ -1044,6 +1061,11 @@ export interface components {
             /** Format: date-time */
             start?: string;
             reason?: components["schemas"]["ReasonEnum"];
+            /**
+             * Format: uuid
+             * @description Idempotency key. Retrying the same action with the same key returns the current appointment instead of failing.
+             */
+            key?: string;
         };
         AddLineRequest: {
             item_id: number;
@@ -1100,12 +1122,20 @@ export interface components {
             refunded_cents: number;
             paid_out_cents: number;
         };
+        /**
+         * @description One appointment as seen by ``context["user"]``.
+         *
+         *     Pass ``context={"user": ..., "roles": {provider_id: role}}``. Payment amounts are only
+         *     shown to the customer and to finance roles. The service address and instructions are only
+         *     shown to the customer and, once the appointment is confirmed, to the provider team.
+         */
         BookingSummary: {
             readonly id: number;
             title: string;
             scope: string;
+            exclusions?: string;
             provider_name: string;
-            readonly rebook_slug: string | null;
+            readonly rebook: components["schemas"]["RebookOption"] | null;
             readonly staff_name: string | null;
             timezone: string;
             /** Format: int64 */
@@ -1117,6 +1147,10 @@ export interface components {
             end: string;
             /** Format: date-time */
             deadline: string;
+            /** Format: int64 */
+            cancellation_hours?: number;
+            /** Format: date-time */
+            readonly cancel_by: string;
             notes?: string;
             readonly version: number;
             /** Format: date-time */
@@ -1125,9 +1159,13 @@ export interface components {
             proposed_deadline?: string | null;
             readonly payment: components["schemas"]["BookingPayment"] | null;
             readonly stripe_checkout_enabled: boolean;
-            service_address?: string;
+            readonly service_address: string;
+            readonly in_home: boolean;
+            readonly instructions: string;
             readonly events: components["schemas"]["EventSummary"][];
             readonly review: components["schemas"]["AppointmentReview"] | null;
+            readonly allowed_actions: string[];
+            readonly viewer: components["schemas"]["ViewerEnum"];
         };
         /**
          * @description * `requested` - Requested
@@ -1169,6 +1207,11 @@ export interface components {
             version: number;
             /** @default false */
             inherit: boolean;
+            /**
+             * @description Save even though confirmed appointments fall outside the new hours. Those appointments stay booked.
+             * @default false
+             */
+            keep_affected: boolean;
         };
         Cart: {
             /** Format: uuid */
@@ -1580,7 +1623,14 @@ export interface components {
             description?: string;
             /** @description One inclusion per line. */
             scope?: string;
-            /** Format: int64 */
+            /** @description One exclusion per line. */
+            exclusions?: string;
+            /** @description Shared with the customer once a drop-off is confirmed. */
+            dropoff_instructions?: string;
+            /** @description Shared with the customer once an in-home visit is confirmed. */
+            arrival_instructions?: string;
+            cancellation_hours?: number;
+            in_home_cancellation_hours?: number;
             price_cents?: number;
             duration_minutes?: number;
             buffer_before?: number;
@@ -1590,6 +1640,8 @@ export interface components {
             horizon_days?: number;
             offers_in_home?: boolean;
             published?: boolean;
+            /** @description Required when editing. Rejects stale edits. */
+            version?: number;
         };
         PatchedSetQuantityRequest: {
             quantity?: number;
@@ -1684,7 +1736,14 @@ export interface components {
             description: string;
             /** @description One inclusion per line. */
             scope: string;
-            /** Format: int64 */
+            /** @description One exclusion per line. */
+            exclusions?: string;
+            /** @description Shared with the customer once a drop-off is confirmed. */
+            dropoff_instructions?: string;
+            /** @description Shared with the customer once an in-home visit is confirmed. */
+            arrival_instructions?: string;
+            cancellation_hours?: number;
+            in_home_cancellation_hours?: number;
             price_cents: number;
             duration_minutes: number;
             buffer_before?: number;
@@ -1694,6 +1753,8 @@ export interface components {
             horizon_days?: number;
             offers_in_home?: boolean;
             published?: boolean;
+            /** @description Required when editing. Rejects stale edits. */
+            version?: number;
         };
         ProviderListingEditorRequest: {
             title: string;
@@ -1701,7 +1762,14 @@ export interface components {
             description: string;
             /** @description One inclusion per line. */
             scope: string;
-            /** Format: int64 */
+            /** @description One exclusion per line. */
+            exclusions?: string;
+            /** @description Shared with the customer once a drop-off is confirmed. */
+            dropoff_instructions?: string;
+            /** @description Shared with the customer once an in-home visit is confirmed. */
+            arrival_instructions?: string;
+            cancellation_hours?: number;
+            in_home_cancellation_hours?: number;
             price_cents: number;
             duration_minutes: number;
             buffer_before?: number;
@@ -1711,10 +1779,13 @@ export interface components {
             horizon_days?: number;
             offers_in_home?: boolean;
             published?: boolean;
+            /** @description Required when editing. Rejects stale edits. */
+            version?: number;
         };
         ProviderSummary: {
             slug: string;
             name: string;
+            readonly role: string;
         };
         PublicReviews: {
             count: number;
@@ -1747,6 +1818,13 @@ export interface components {
          * @enum {string}
          */
         ReasonEnum: "schedule" | "no_longer_needed" | "provider_unavailable" | "other";
+        RebookOption: {
+            slug: string | null;
+            available: boolean;
+            in_home: boolean;
+            price_cents: number;
+            price_changed: boolean;
+        };
         RefreshInputRequest: {
             refresh: string;
         };
@@ -1843,6 +1921,11 @@ export interface components {
             version: number;
             /** @default false */
             inherit: boolean;
+            /**
+             * @description Save even though confirmed appointments fall outside the new hours. Those appointments stay booked.
+             * @default false
+             */
+            keep_affected: boolean;
             enabled: boolean;
         };
         StaffProduct: {
@@ -1912,6 +1995,13 @@ export interface components {
         UserResponse: {
             user: components["schemas"]["User"];
         };
+        /**
+         * @description * `customer` - customer
+         *     * `provider` - provider
+         *     * `staff` - staff
+         * @enum {string}
+         */
+        ViewerEnum: "customer" | "provider" | "staff";
     };
     responses: never;
     parameters: never;
@@ -2134,6 +2224,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingSummary"];
+                };
+            };
+        };
+    };
+    bookings_alternatives_retrieve: {
+        parameters: {
+            query: {
+                first: string;
+                last: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotResponse"];
                 };
             };
         };

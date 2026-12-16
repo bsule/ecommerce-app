@@ -49,6 +49,8 @@ with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
             "DATABASE_URL": database_url,
             "DJANGO_DEBUG": "true",
             "DJANGO_AUTH_THROTTLE_RATE": "120/min",
+            "SERVICE_WRITE_THROTTLE_RATE": "1000/min",
+            "SERVICE_SEARCH_THROTTLE_RATE": "5000/min",
             "MEDIA_PUBLIC_URL": "http://127.0.0.1:8001/media/",
             "DJANGO_MEDIA_ROOT": str(directory / "media"),
         }

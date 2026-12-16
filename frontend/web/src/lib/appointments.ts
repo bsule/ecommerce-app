@@ -2,6 +2,13 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { django } from '@/server/django.server'
 import { forgetSession, sessionClient } from '@/server/session.server'
+import { errorMessage } from '@/lib/api/errors'
+
+function errorCode(body: unknown) {
+  return body && typeof body === 'object' && 'code' in body
+    ? String(body.code)
+    : undefined
+}
 
 const slug = z.string().min(1)
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -45,15 +52,32 @@ export const requestBooking = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const api = await sessionClient()
     const result = await api.POST('/api/bookings/', { body: data })
+    if (result.data) return { ok: true as const, id: result.data.id }
+    return {
+      ok: false as const,
+      code:
+        result.response.status === 401
+          ? 'not_authenticated'
+          : errorCode(result.error),
+      message:
+        result.response.status === 409
+          ? 'That time is no longer available. Choose another time — your notes are kept.'
+          : errorMessage(
+              result.error,
+              'The request could not be sent. Check your sign-in and try again.',
+            ),
+    }
+  })
+
+export const alternativeStarts = createServerFn()
+  .validator(z.object({ id: z.number(), first: day, last: day }))
+  .handler(async ({ data: { id, ...query } }) => {
+    const api = await sessionClient()
+    const result = await api.GET('/api/bookings/{id}/alternatives/', {
+      params: { path: { id }, query },
+    })
+    if (!result.data) throw new Error('Open times could not be loaded.')
     return result.data
-      ? { ok: true as const }
-      : {
-          ok: false as const,
-          message:
-            result.response.status === 409
-              ? 'That time is no longer available.'
-              : 'The request could not be sent. Check your sign-in and try again.',
-        }
   })
 
 export const providerList = createServerFn().handler(async () => {
@@ -68,17 +92,21 @@ export const providerWorkspace = createServerFn()
   .handler(async ({ data }) => {
     const api = await sessionClient()
     const params = { path: { slug: data } }
-    const [calendar, bookings, listings] = await Promise.all([
+    const [calendar, bookings, listings, providers] = await Promise.all([
       api.GET('/api/provider/{slug}/calendar/', { params }),
       api.GET('/api/provider/{slug}/bookings/', { params }),
       api.GET('/api/provider/{slug}/listings/', { params }),
+      api.GET('/api/provider/'),
     ])
     if (!calendar.data || !bookings.data || !listings.data)
       throw new Error('This workspace could not be loaded.')
+    const membership = providers.data?.find((item) => item.slug === data)
     return {
       calendar: calendar.data,
       bookings: bookings.data,
       listings: listings.data,
+      role: membership?.role ?? 'scheduler',
+      name: membership?.name ?? data,
       today: dayKey(0, calendar.data.timezone),
       now: Date.now(),
     }
@@ -92,6 +120,7 @@ export const saveProviderDay = createServerFn({ method: 'POST' })
       version: z.number(),
       windows: z.array(z.array(z.number())),
       inherit: z.boolean(),
+      keep_affected: z.boolean().default(false),
     }),
   )
   .handler(async ({ data: { slug, ...body } }) => {
@@ -100,11 +129,23 @@ export const saveProviderDay = createServerFn({ method: 'POST' })
       params: { path: { slug } },
       body,
     })
-    return result.data
-      ? null
-      : result.response.status === 409
-        ? 'The calendar was updated elsewhere. Check the latest hours before saving.'
-        : 'Check your hours and try again. Windows cannot overlap.'
+    if (result.data) return null
+    const code = errorCode(result.error)
+    if (code === 'affects_appointments') {
+      const details = (result.error as { details?: { bookings?: number[] } })
+        .details
+      return {
+        message: errorMessage(result.error, 'Appointments are affected.'),
+        affected: details?.bookings ?? [],
+      }
+    }
+    return {
+      message:
+        result.response.status === 409
+          ? 'The calendar was updated elsewhere. Check the latest hours before saving.'
+          : 'Check your hours and try again. Windows cannot overlap.',
+      affected: [] as number[],
+    }
   })
 
 export const bookingAction = createServerFn({ method: 'POST' })
@@ -125,17 +166,23 @@ export const bookingAction = createServerFn({ method: 'POST' })
         'reject',
         'complete',
       ]),
+      key: z.uuid().optional(),
     }),
   )
   .handler(async ({ data: { id, ...body } }) => {
     const api = await sessionClient()
     const result = await api.POST('/api/bookings/{id}/action/', {
       params: { path: { id } },
-      body,
+      body: { key: crypto.randomUUID(), ...body },
     })
-    return result.data
-      ? null
-      : 'That action is no longer available. Check the latest appointment details.'
+    if (result.data) return null
+    const code = errorCode(result.error)
+    if (code === 'stale_version' || code === 'invalid_state')
+      return 'This appointment changed. The latest details are shown — check them and try again.'
+    return errorMessage(
+      result.error,
+      'That action is no longer available. Check the latest appointment details.',
+    )
   })
 
 export function dayKey(offset = 0, timeZone = 'UTC') {
@@ -167,12 +214,18 @@ export const saveListing = createServerFn({ method: 'POST' })
       title: z.string().trim().min(1).max(120),
       description: z.string().trim().min(1),
       scope: z.string().trim().min(1),
-      price_cents: z.number().int().nonnegative(),
+      exclusions: z.string().trim().max(2000),
+      dropoff_instructions: z.string().trim().max(2000),
+      arrival_instructions: z.string().trim().max(2000),
+      cancellation_hours: z.number().int().min(0).max(168),
+      in_home_cancellation_hours: z.number().int().min(0).max(168),
+      price_cents: z.number().int().min(100),
       duration_minutes: z.number().int().min(15).max(720),
       published: z.boolean(),
       offers_in_home: z.boolean(),
       buffer_before: z.number().int().min(0).max(180),
       buffer_after: z.number().int().min(0).max(180),
+      version: z.number().int().optional(),
     }),
   )
   .handler(async ({ data: { provider, listing, ...body } }) => {
@@ -186,7 +239,14 @@ export const saveListing = createServerFn({ method: 'POST' })
           params: { path: { slug: provider } },
           body,
         })
-    return result.data
-      ? null
-      : 'The listing could not be saved. Set weekly hours before publishing.'
+    if (result.data) return null
+    if (errorCode(result.error) === 'stale_version')
+      return 'Someone else saved this listing first. Reload to see their changes, then edit again.'
+    const fields =
+      (result.error as { fields?: Record<string, string[]> } | undefined)
+        ?.fields ?? {}
+    const problems = Object.values(fields).flat()
+    return problems.length
+      ? `Fix before saving: ${problems.join(' ')}`
+      : errorMessage(result.error, 'The listing could not be saved.')
   })

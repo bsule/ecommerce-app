@@ -81,11 +81,14 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
+        "core.throttling.ScopedRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "600/min",
         "user": "1200/min",
         "auth": env("DJANGO_AUTH_THROTTLE_RATE", default="10/min"),
+        "service_write": env("SERVICE_WRITE_THROTTLE_RATE", default="60/min"),
+        "service_search": env("SERVICE_SEARCH_THROTTLE_RATE", default="300/min"),
     },
     "NUM_PROXIES": env.int("TRUSTED_PROXY_COUNT", default=1),
     "COERCE_DECIMAL_TO_STRING": True,

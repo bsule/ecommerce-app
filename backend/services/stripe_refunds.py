@@ -37,7 +37,7 @@ def reserve_refund(actor, booking_id, key, amount_cents):
             actor.pk,
             amount_cents,
         ):
-            raise Conflict("This refund key was already used.")
+            raise Conflict("This refund key was already used.", "idempotency_conflict")
         return prior
     pending = payment.processor_refunds.exclude(status__in=TERMINAL)
     # Resume an existing operation after an interrupted request.

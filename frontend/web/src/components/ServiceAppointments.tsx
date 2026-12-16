@@ -1,13 +1,66 @@
+import { useState } from 'react'
 import { reportServiceReview } from '@/lib/service-reviews'
 import { ServicePaymentPanel } from '@/components/ServicePaymentPanel'
 import { ServiceReviewForm } from '@/components/ServiceReviewForm'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
-import { appointmentTime, bookingAction } from '@/lib/appointments'
+import {
+  alternativeStarts,
+  appointmentTime,
+  bookingAction,
+} from '@/lib/appointments'
+import { servicePrice } from '@/lib/services'
 import type { components } from '@/lib/api/schema.gen'
 
 type Booking = components['schemas']['BookingSummary']
 type Action = components['schemas']['ActionWriteRequest']['action']
+type Reason = NonNullable<components['schemas']['ActionWriteRequest']['reason']>
+
+const buttonLabels: Partial<Record<Action, string>> = {
+  confirm: 'Confirm',
+  decline: 'Decline',
+  complete: 'Mark complete',
+  accept: 'Accept new time',
+  reject: 'Keep original time',
+}
+
+const reasons: Record<Reason, string> = {
+  schedule: 'Schedule changed',
+  no_longer_needed: 'Service no longer needed',
+  provider_unavailable: 'Provider unavailable',
+  other: 'Other reason',
+}
+
+function statusLabel(booking: Booking, now: number) {
+  if (booking.status === 'requested' && Date.parse(booking.deadline) <= now)
+    return 'expired'
+  return booking.status
+}
+
+function nextStep(booking: Booking, now: number, provider: boolean) {
+  const { timezone: zone } = booking
+  const proposal =
+    booking.proposed_start &&
+    booking.proposed_deadline &&
+    Date.parse(booking.proposed_deadline) > now
+  if (proposal)
+    return provider
+      ? `Waiting for the customer to answer your new time by ${appointmentTime(booking.proposed_deadline!, zone)}.`
+      : `The provider suggested a new time. Answer by ${appointmentTime(booking.proposed_deadline!, zone)} or it lapses.`
+  if (booking.status === 'requested' && Date.parse(booking.deadline) > now)
+    return provider
+      ? `Respond by ${appointmentTime(booking.deadline, zone)} or the request expires.`
+      : `Requested, not confirmed yet. The provider has until ${appointmentTime(booking.deadline, zone)} to respond.`
+  if (booking.status === 'confirmed' && Date.parse(booking.start) > now)
+    return provider
+      ? 'Confirmed. Nothing else is needed until the appointment.'
+      : `Confirmed. Free cancellation until ${appointmentTime(booking.cancel_by, zone)}.`
+  if (booking.status === 'confirmed')
+    return provider
+      ? 'Mark the appointment complete once the work is done.'
+      : 'Waiting for the provider to mark the work complete.'
+  return null
+}
 
 export function ServiceAppointments({
   bookings,
@@ -23,7 +76,7 @@ export function ServiceAppointments({
   const router = useRouter()
   const mutation = useMutation({
     mutationFn: bookingAction,
-    onSuccess: () => router.invalidate(),
+    onSettled: () => router.invalidate(),
   })
   if (!bookings.length) return <p>No appointments yet.</p>
   return (
@@ -34,52 +87,97 @@ export function ServiceAppointments({
         </p>
       )}
       {bookings.map((booking) => {
-        const requested =
-          booking.status === 'requested' && Date.parse(booking.deadline) > now
-        const confirmed = booking.status === 'confirmed'
-        const future = Date.parse(booking.start) > now
-        const actions: [Action, string][] = []
-        if (provider && requested)
-          actions.push(['confirm', 'Confirm'], ['decline', 'Decline'])
-        if (provider && confirmed && Date.parse(booking.end) <= now)
-          actions.push(['complete', 'Mark complete'])
-        if (
-          !provider &&
-          booking.proposed_start &&
-          booking.proposed_deadline &&
-          Date.parse(booking.proposed_deadline) > now
+        const allowed = new Set(booking.allowed_actions)
+        const buttons = booking.allowed_actions.filter(
+          (action): action is Action =>
+            action in buttonLabels && action !== 'cancel',
         )
-          actions.push(
-            ['accept', 'Accept new time'],
-            ['reject', 'Decline new time'],
-          )
+        const step = nextStep(booking, now, provider)
+        const run = (
+          action: Action,
+          extra: { start?: string; reason?: Reason } = {},
+        ) =>
+          mutation.mutate({
+            data: {
+              id: booking.id,
+              version: booking.version,
+              action,
+              ...extra,
+            },
+          })
         return (
           <article className="market-card" key={booking.id}>
             <p className="market-provider">
-              {booking.status === 'requested' && !requested
-                ? 'expired'
-                : booking.status}{' '}
-              · {booking.provider_name}
+              {statusLabel(booking, now)} · {booking.provider_name}
             </p>
             <h3>{booking.title}</h3>
             <p>
               {appointmentTime(booking.start, booking.timezone)} ·{' '}
               {booking.timezone}
+              {booking.in_home ? ' · In-home' : ' · Drop-off'}
             </p>
+            <p>{servicePrice.format(booking.price_cents / 100)}</p>
+            {step && <p className="market-next-step">{step}</p>}
+            {booking.proposed_start && (
+              <p>
+                Suggested new time:{' '}
+                {appointmentTime(booking.proposed_start, booking.timezone)}
+              </p>
+            )}
+            {booking.instructions && (
+              <p>
+                <strong>
+                  {booking.in_home
+                    ? 'Arrival instructions'
+                    : 'Drop-off instructions'}
+                </strong>{' '}
+                · {booking.instructions}
+              </p>
+            )}
+            {booking.service_address && (
+              <p>Service address · {booking.service_address}</p>
+            )}
+            {provider && booking.staff_name && (
+              <p>Assigned to {booking.staff_name}</p>
+            )}
+            {booking.notes && <p>Customer notes · {booking.notes}</p>}
+            <details className="market-listing-editor">
+              <summary>Agreed terms</summary>
+              <p>Included:</p>
+              <ul>
+                {booking.scope
+                  .split('\n')
+                  .filter(Boolean)
+                  .map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+              </ul>
+              {booking.exclusions && (
+                <>
+                  <p>Not included:</p>
+                  <ul>
+                    {booking.exclusions
+                      .split('\n')
+                      .filter(Boolean)
+                      .map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                  </ul>
+                </>
+              )}
+              <p>
+                Customers can cancel up to {booking.cancellation_hours} hours
+                before the start.
+              </p>
+            </details>
             {!provider && booking.status === 'completed' && (
               <ServiceReviewForm
                 key={booking.review ? 'existing' : 'new'}
                 booking={booking}
               />
             )}
-            {!provider && booking.rebook_slug && (
-              <Link
-                className="market-back"
-                to="/services/$slug"
-                params={{ slug: booking.rebook_slug }}
-              >
-                Book again
-              </Link>
+            {!provider && booking.rebook && (
+              <Rebook rebook={booking.rebook} paid={booking.price_cents} />
             )}
             {provider && booking.review && (
               <ProviderReview review={booking.review} />
@@ -89,19 +187,6 @@ export function ServiceAppointments({
               provider={provider}
               staff={staff}
             />
-            {booking.service_address && (
-              <p>Service address · {booking.service_address}</p>
-            )}
-            {provider && booking.staff_name && (
-              <p>Assigned to {booking.staff_name}</p>
-            )}
-            {booking.notes && <p>{booking.notes}</p>}
-            {booking.proposed_start && (
-              <p>
-                Alternate time:{' '}
-                {appointmentTime(booking.proposed_start, booking.timezone)}
-              </p>
-            )}
             {booking.events.length > 0 && (
               <details className="market-listing-editor">
                 <summary>Appointment history</summary>
@@ -115,27 +200,21 @@ export function ServiceAppointments({
                 </ul>
               </details>
             )}
-            <div className="market-actions">
-              {actions.map(([action, label]) => (
-                <button
-                  key={action}
-                  className="market-button"
-                  disabled={mutation.isPending}
-                  onClick={() =>
-                    mutation.mutate({
-                      data: {
-                        id: booking.id,
-                        version: booking.version,
-                        action,
-                      },
-                    })
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {(requested || confirmed) && future && (
+            {buttons.length > 0 && (
+              <div className="market-actions">
+                {buttons.map((action) => (
+                  <button
+                    key={action}
+                    className="market-button"
+                    disabled={mutation.isPending}
+                    onClick={() => run(action)}
+                  >
+                    {buttonLabels[action]}
+                  </button>
+                ))}
+              </div>
+            )}
+            {allowed.has('cancel') && (
               <details className="market-listing-editor">
                 <summary>Cancel appointment</summary>
                 <form
@@ -145,21 +224,8 @@ export function ServiceAppointments({
                     const reason = new FormData(event.currentTarget).get(
                       'reason',
                     )
-                    if (
-                      reason !== 'schedule' &&
-                      reason !== 'no_longer_needed' &&
-                      reason !== 'provider_unavailable' &&
-                      reason !== 'other'
-                    )
-                      return
-                    mutation.mutate({
-                      data: {
-                        id: booking.id,
-                        version: booking.version,
-                        action: 'cancel',
-                        reason,
-                      },
-                    })
+                    if (typeof reason === 'string' && reason in reasons)
+                      run('cancel', { reason: reason as Reason })
                   }}
                 >
                   <label>
@@ -168,14 +234,17 @@ export function ServiceAppointments({
                       <option value="" disabled>
                         Choose a reason
                       </option>
-                      <option value="schedule">Schedule changed</option>
-                      <option value="no_longer_needed">
-                        Service no longer needed
-                      </option>
-                      <option value="provider_unavailable">
-                        Provider unavailable
-                      </option>
-                      <option value="other">Other reason</option>
+                      {Object.entries(reasons)
+                        .filter(([value]) =>
+                          provider
+                            ? value !== 'no_longer_needed'
+                            : value !== 'provider_unavailable',
+                        )
+                        .map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
                     </select>
                   </label>
                   <button
@@ -187,37 +256,149 @@ export function ServiceAppointments({
                 </form>
               </details>
             )}
-            {provider && (requested || confirmed) && future && (
-              <form
-                className="market-actions"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  const start = String(
-                    new FormData(event.currentTarget).get('start'),
-                  )
-                  mutation.mutate({
-                    data: {
-                      id: booking.id,
-                      version: booking.version,
-                      action: 'propose',
-                      start: new Date(start).toISOString(),
-                    },
-                  })
-                }}
-              >
-                <label>
-                  Alternate time (your device time)
-                  <input required type="datetime-local" name="start" />
-                </label>
-                <button className="market-button" disabled={mutation.isPending}>
-                  Propose
-                </button>
-              </form>
+            {!provider &&
+              booking.status === 'confirmed' &&
+              !allowed.has('cancel') &&
+              Date.parse(booking.start) > now && (
+                <p>
+                  The free cancellation window has closed. Contact the provider
+                  to change this appointment.
+                </p>
+              )}
+            {allowed.has('propose') && (
+              <ProposeTime
+                booking={booking}
+                pending={mutation.isPending}
+                propose={(start) => run('propose', { start })}
+              />
             )}
           </article>
         )
       })}
     </div>
+  )
+}
+
+function localDay(value: string, timeZone: string) {
+  return new Intl.DateTimeFormat('sv-SE', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone,
+  }).format(new Date(value))
+}
+
+function ProposeTime({
+  booking,
+  pending,
+  propose,
+}: {
+  booking: Booking
+  pending: boolean
+  propose: (start: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [day, setDay] = useState(() =>
+    localDay(booking.start, booking.timezone),
+  )
+  const options = useQuery({
+    queryKey: ['alternatives', booking.id, booking.version, day],
+    queryFn: () =>
+      alternativeStarts({ data: { id: booking.id, first: day, last: day } }),
+    enabled: open && /^\d{4}-\d{2}-\d{2}$/.test(day),
+  })
+  return (
+    <details
+      className="market-listing-editor"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>Suggest another time</summary>
+      <form
+        className="market-book-panel"
+        onSubmit={(event) => {
+          event.preventDefault()
+          const start = new FormData(event.currentTarget).get('start')
+          if (typeof start === 'string' && start) propose(start)
+        }}
+      >
+        <label>
+          Date ({booking.timezone})
+          <input
+            type="date"
+            value={day}
+            onChange={(event) => setDay(event.target.value)}
+          />
+        </label>
+        {options.isPending && open && <p role="status">Loading open times…</p>}
+        {options.isError && (
+          <p role="alert">Open times could not be loaded. Try another date.</p>
+        )}
+        {options.data && options.data.starts.length === 0 && (
+          <p>No open times on this date.</p>
+        )}
+        {options.data && options.data.starts.length > 0 && (
+          <label>
+            New start
+            <select name="start" required defaultValue="">
+              <option value="" disabled>
+                Choose a time
+              </option>
+              {options.data.starts.map((start) => (
+                <option key={start} value={start}>
+                  {appointmentTime(start, booking.timezone)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <button
+          className="market-button"
+          disabled={pending || !options.data?.starts.length}
+        >
+          Send new time
+        </button>
+      </form>
+    </details>
+  )
+}
+
+function Rebook({
+  rebook,
+  paid,
+}: {
+  rebook: NonNullable<Booking['rebook']>
+  paid: number
+}) {
+  if (!rebook.available)
+    return (
+      <p>This service is no longer offered, so it can’t be booked again.</p>
+    )
+  if (rebook.in_home)
+    return (
+      <Link className="market-back" to="/services/jobs">
+        Request another in-home quote
+      </Link>
+    )
+  if (!rebook.slug) return null
+  return (
+    <p>
+      <Link
+        className="market-back"
+        to="/services/$slug"
+        params={{ slug: rebook.slug }}
+      >
+        Book again
+      </Link>
+      {rebook.price_changed && (
+        <>
+          {' '}
+          · The price is now {servicePrice.format(
+            rebook.price_cents / 100,
+          )}{' '}
+          (you paid {servicePrice.format(paid / 100)}).
+        </>
+      )}
+    </p>
   )
 }
 

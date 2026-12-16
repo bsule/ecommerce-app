@@ -148,7 +148,7 @@ const saveStaffHours = createServerFn({ method: 'POST' })
       await sessionClient()
     ).PUT('/api/provider/{slug}/team/{id}/calendar/', {
       params: { path: { slug, id } },
-      body,
+      body: { ...body, keep_affected: false },
     })
     if (!result.data) throw new Error('Staff hours could not be saved.')
   })

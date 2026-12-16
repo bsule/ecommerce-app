@@ -4,7 +4,6 @@ import { CartLauncher } from '@/components/CartLauncher'
 import { getPreferences } from '@/lib/theme'
 import { SearchPalette } from '@/components/SearchPalette'
 import {
-  ClientOnly,
   createRootRouteWithContext,
   HeadContent,
   Link,
@@ -14,6 +13,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { Heart } from 'lucide-react'
 import type { ReactNode } from 'react'
 import '@fontsource-variable/geist'
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import style from '@/styles/app.css?url'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
@@ -26,6 +26,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { title: 'Ecom' },
       ],
       links: [
+        {
+          rel: 'preload',
+          href: geistLatin,
+          as: 'font',
+          type: 'font/woff2',
+          crossOrigin: 'anonymous',
+        },
         { rel: 'stylesheet', href: style },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       ],
@@ -51,26 +58,18 @@ function RootDocument({ children }: { children: ReactNode }) {
               Ecom<span>.</span>
             </Link>
             <div className="header-search-slot">
-              <ClientOnly>
-                <SearchPalette />
-              </ClientOnly>
+              <SearchPalette />
             </div>
             <div className="header-tools">
               <Link aria-label="Wishlist" to="/wishlist" title="Wishlist">
                 <Heart size={20} />
               </Link>
-              <ClientOnly>
-                <CartLauncher />
-              </ClientOnly>
-              <ClientOnly>
-                <ProfileMenu theme={theme} />
-              </ClientOnly>
+              <CartLauncher />
+              <ProfileMenu theme={theme} />
             </div>
           </div>
           <nav className="content shop-nav" aria-label="Shop">
-            <ClientOnly>
-              <DepartmentMenu />
-            </ClientOnly>
+            <DepartmentMenu />
             <Link
               to="/search"
               search={{}}

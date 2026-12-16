@@ -25,5 +25,17 @@ export default defineConfig({
       url: 'http://localhost:3001/api/health',
       reuseExistingServer: false,
     },
+    {
+      // The same build with the services homepage switched on.
+      command: 'npm start',
+      env: {
+        DJANGO_API_URL: 'http://127.0.0.1:8001',
+        COOKIE_SECURE: 'false',
+        PORT: '3002',
+        SERVICES_HOME: 'true',
+      },
+      url: 'http://localhost:3002/api/health',
+      reuseExistingServer: false,
+    },
   ],
 })

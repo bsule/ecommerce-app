@@ -463,6 +463,9 @@ function PaymentRow({
           {money(row.suggested_refund_cents)}.
         </p>
       )}
+      {row.problems.length === 0 && (
+        <p>Journal reconciled with the booking and processor records.</p>
+      )}
       {row.problems.length > 0 && (
         <ul aria-label="Reconciliation problems">
           {row.problems.map((problem) => (

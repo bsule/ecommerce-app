@@ -14,6 +14,8 @@ import psycopg
 from psycopg import sql
 
 BACKEND = Path(__file__).resolve().parents[3] / "backend"
+# Browser tests read this to run management commands against the same database.
+STATE = Path(__file__).resolve().parents[1] / ".e2e-database"
 
 
 @contextmanager
@@ -44,6 +46,7 @@ signal.signal(signal.SIGTERM, finish)
 with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
     directory = Path(temporary)
     with isolated_database(directory) as database_url:
+        STATE.write_text(database_url)
         env = {
             **os.environ,
             "DATABASE_URL": database_url,
@@ -64,7 +67,7 @@ with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
                 "username='e2e-staff', password='E2E-Staff-451!', is_staff=True"
                 ").groups.add(Group.objects.get(name='Marketplace operations'))"
             )],
-            ["seed_services", "--provider-user", "e2e-staff"],
+            ["seed_services", "--provider-user", "e2e-staff", "--demo-accounts"],
             ["shell", "-c", (
                 "from services.models import Listing; "
                 "Listing.objects.filter(slug='spoke-house-cleaning').update(offers_in_home=True)"
@@ -74,3 +77,4 @@ with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
             subprocess.run(
                 [sys.executable, "manage.py", *command], cwd=BACKEND, env=env, check=True
             )
+        STATE.unlink(missing_ok=True)

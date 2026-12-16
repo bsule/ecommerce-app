@@ -20,7 +20,7 @@ uv run --project backend python backend/manage.py migrate
 uv run --project backend python backend/manage.py seed_services
 ```
 
-Try ZIP `94110` or `94103` to browse the demo listings. The [marketplace plan](docs/service-marketplace-plan.md) covers availability and booking work.
+Try ZIP `94110` or `94103` to browse the demo listings. `make marketplace-demo` also creates one demo account per role (customer, owner, manager, scheduler, support and operations staff). The [marketplace runbook](docs/marketplace-runbook.md) covers setup, demo roles, staff review, the worker, payments, reports, the homepage switch and troubleshooting. The [marketplace plan](docs/service-marketplace-plan.md) records what was built and how each acceptance gate is verified.
 
 The example environment files in `backend` and `frontend/web` document optional local settings. To create a Django admin account, run `cd backend && uv run python manage.py createsuperuser`.
 

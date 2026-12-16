@@ -174,8 +174,24 @@ def test_test_checkout_signed_settlement_is_idempotent(settings, monkeypatch, dj
     assert client.post(transfer_path).status_code == 409
     booking.status = Booking.Status.COMPLETED
     booking.save(update_fields=["status"])
+    # A processor failure leaves the money held, marks the payout failed and can be retried.
+    import stripe
+
+    success = connect.transfers.create.return_value
+    connect.transfers.create.side_effect = stripe.APIConnectionError("network down")
+    assert client.post(transfer_path).status_code == 503
+    failed = ServicePayment.objects.get()
+    assert failed.payout_status == ServicePayment.PayoutStatus.FAILED
+    assert failed.payout_failure
+    assert failed.paid_out_cents == 0
+    assert failed.stripe_transfer_pending_cents == 2970
+    assert not ServicePaymentEvent.objects.filter(action="payout").exists()
+    connect.transfers.create.side_effect = None
+    connect.transfers.create.return_value = success
+    connect.transfers.create.reset_mock()
     # 4500 - 1200 refunded = 3300 held; the provider receives it minus the 330 fee.
     assert client.post(transfer_path).json()["paid_out_cents"] == 2970
+    assert ServicePayment.objects.get().payout_status == ServicePayment.PayoutStatus.PAID
     assert client.post(transfer_path).json()["paid_out_cents"] == 2970
     connect.transfers.create.assert_called_once()
     assert ServicePaymentEvent.objects.filter(action="payout").count() == 1

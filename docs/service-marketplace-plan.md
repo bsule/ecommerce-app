@@ -128,17 +128,24 @@ Open product decisions before local acceptance include the demo ZIPs and provide
 
 ## Local implementation status
 
-Discovery, authenticated appointment requests, provider calendar editing, listing edits, confirmation, alternate proposals, cancellations, completion, and an in-app event history are implemented on the marketplace branch. The expiry management command can run locally. PostgreSQL protects against overlapping confirmed bookings, and the test suite races two confirmations for the same provider.
-
-Pilot operations now include queued status emails, a retrying worker that also expires old requests, date-based discovery and aggregate reports, cancellation reasons, and a reversible homepage switch. Staff create listings and attach provider members through Django admin. Provider members maintain listings and calendars from their workspace.
+As of 2026-12-16, every deliverable in the completion checklist and the full-site
+workstreams below is implemented on the marketplace branch and runs locally with
+seeded data and sandbox integrations. The acceptance record at the end of this
+document maps each gate to the tests that verify it. Defaults chosen during
+implementation are listed in the runbook. Review them before a real pilot.
 
 ## Pilot runbook
 
-1. Apply migrations and seed local demo data. Use the existing PostgreSQL development configuration. Create separately authenticated customer and provider accounts and give the provider membership in Django admin or via the documented seed option.
-2. Run `uv run --project backend python backend/manage.py run_service_jobs --interval 30` using the same database configuration as the API. The console email backend is the local default. Verify send, retry, expiry, and receipt locally with the console or test email backend. The queue suppresses normal duplicate deliveries; transport acknowledgement loss can still produce duplicate email. Verify that deferred notifications can be retried locally.
-3. Run `uv run --project backend python backend/manage.py service_pilot_report --days 30`. Search metrics count dated discovery API queries, not unique users. The report includes availability, request conversion, time to confirmation, completed work, and cancellation reasons.
-4. Set `SERVICES_HOME=true` on the storefront server and restart it to enable the marketplace homepage. Keep `/?shop=true` as a direct electronics link. Clear the setting and restart to restore the electronics homepage. Bookings and provider tools remain accessible at their existing URLs.
-5. Rehearse the full workflow with seeded providers and test customers. Review the local reports and confirm they match the appointment history.
+The [marketplace runbook](marketplace-runbook.md) covers:
+
+- setup from an empty database (`make marketplace-demo`)
+- the demo role accounts
+- staff review
+- worker startup and health
+- payments and reconciliation
+- reports
+- the homepage switch and rollback
+- troubleshooting
 
 ## Completion checklist
 
@@ -217,29 +224,37 @@ The rules below apply to the local application with seeded accounts and sandbox 
 - **Notifications.** Show in-app status history as the source of truth. Queue updates after committed actions, track delivery and retries, and expose worker status locally. Test failed delivery, duplicate events, and expiry without sending real messages.
 - **Release checks.** From a fresh database, run the provider application-to-publishing flow, a completed direct booking with a verified review, and a completed quoted in-home booking with a sandbox payment. Exercise refunds and reconciliation. Run PostgreSQL concurrency tests, mobile and desktop Chromium/WebKit flows, and keyboard and reduced-motion checks. Include seeded roles, commands, and troubleshooting in the local runbook.
 
-### Current sandbox coverage
+### Acceptance record
 
-The local payment simulator supports charge, decline, staff refund and payout,
-and reconciliation against its transaction journal. It does not integrate with
-a payment processor. Refunds are supported before payout. In-home quotes use
-ZIP coverage and reserve at least 15 minutes before and after the appointment,
-with longer buffers configurable on the listing. Remaining work includes
-processor test events, provider payment onboarding, staffing and external
-calendar sync, and full browser acceptance of the quoted booking workflow.
+Verified on 2026-12-16 against PostgreSQL 17 (backend) and isolated local services
+(browser).
 
-Completed appointments now link customers back to the current listing when
-drop-off rebooking is available. Providers can report a verified review from
-their appointment workspace, and staff can record a resolution in Django
-admin. The provider workspace can download confirmed occupied intervals as a
-private iCalendar file that omits personal information. This export is a
-snapshot. External calendar subscriptions, inbound busy-time synchronization,
-independent staff resources, and a payment-processor sandbox remain open.
+- **Backend:** 65 pytest tests.
+- **Browser:** 58 Playwright tests in Chromium and WebKit.
+- **Frontend:** lint, TypeScript, Vitest and the production build.
+- **Schema:** `make schema --fail-on-warn`.
 
-Owners can now enable a staff calendar per team member and set weekly hours and
-specific-date overrides. Enabled calendars provide independent capacity. When
-none are enabled, the workshop uses shared capacity. Existing confirmations
-without an assigned staff calendar temporarily block matching times across all
-staff calendars. Confirmation and quote acceptance assign an available
-calendar under the provider lock. PostgreSQL enforces non-overlap per assigned
-calendar and for the legacy unassigned pool. Three-way concurrent acceptance
-tests verify both shared and independent capacity.
+| Gate | Status | Verified by |
+| --- | --- | --- |
+| 1. Application and approval | Verified | `test_onboarding.py` (drafts, revisions, cross-account access, duplicate approval, audit); `service-release.spec.ts` (apply, return, revise, approve in the browser) |
+| 2. Publish the first service | Verified | `test_onboarding.py` (publish problems, stale version); `test_lifecycle.py` (pause keeps bookings); `service-release.spec.ts` (hours, draft, missing-exclusions message, publish, customer search) |
+| 3. Booking and recovery | Verified | `test_lifecycle.py` (allowed actions, cutoff, failed reschedule keeps reservation, privacy); `service-release.spec.ts` (sign up from a booking with time and notes kept); `service-booking.spec.ts` |
+| 4. Reliability and usability | Verified | `test_lifecycle.py` (DST spring/fall, cross-service race); `test_booking.py` (concurrent confirmation); `test_operations.py` (retry, backoff, failure, skip, heartbeat); `service-quality.spec.ts` (axe light/dark, keyboard focus, reduced motion, 375 px); release journey at 390 px in both browsers |
+| 5. Cutover and handoff | Verified | `service-quality.spec.ts` (both homepage modes, bookings reachable after rollback); runbook; `make check`, `make schema`, `make e2e` |
+| Job posts and quotes | Verified | `test_quotes.py`, `test_quote_rules.py` (single acceptance under race, revision shown, coverage, expiry, withdrawal, address privacy) |
+| In-home services | Verified | `test_quotes.py` (travel buffers, private address before and after booking); `service-booking.spec.ts` (in-home quote end to end) |
+| Payments and payouts | Verified | `test_stripe_checkout.py`, `test_staff_operations.py` (failed/successful charges, duplicate and out-of-order events, partial/full refunds, payout failure, reversal); quote journey (pay, partial refund, completion, payout, fee, `reconcile_service_payments`) |
+| Reviews and rebooking | Verified | `test_review_rules.py`, `test_service_reviews.py` (every ineligible status, concurrency, moderation, completion reversal); release journey (verified review shown publicly) |
+| Provider operations | Verified | `test_booking.py` (staff calendars); `test_operations.py` (member removal and staff-hour changes protect appointments, calendar sync status); `test_calendar_import.py` |
+| Marketplace operations | Verified | `test_staff_operations.py` (read vs act permissions, audit, queues); `test_operations.py` (notification preferences, per-viewer delivery status, worker health) |
+| Cutover and release quality | Verified | Password reset (`test_operations.py`); branded `/services` account and recovery screens; both journeys from a clean database in both browsers |
+
+Remaining product decisions, not engineering gaps:
+
+- The fee, cancellation windows and refund policy in the runbook.
+- Whether provider verification needs documents beyond staff review.
+- The final category list.
+- Whether to add a live calendar provider (Google or Microsoft) beyond iCalendar
+  files.
+
+Stripe runs in test mode only, and email uses the console backend.

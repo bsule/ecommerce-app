@@ -59,9 +59,17 @@ export const serviceQuery = (slug: string) =>
     staleTime: 30_000,
   })
 
-export const servicePrice = new Intl.NumberFormat('en-US', {
+const wholeDollars = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 })
+const withCents = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+})
+/** $45 for whole dollars, $4.80 (never $4.8) otherwise. */
+export const servicePrice = {
+  format: (dollars: number) =>
+    (Number.isInteger(dollars) ? wholeDollars : withCents).format(dollars),
+}

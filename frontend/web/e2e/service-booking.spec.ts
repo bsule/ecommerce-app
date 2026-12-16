@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { finishAppointment, manage } from './backend'
 
 test('customer requests a service and the provider confirms it', async ({
   page,
@@ -172,6 +173,36 @@ test('customer accepts a private in-home quote and pays in the local sandbox', a
     await page.reload()
     await page.getByText('Sandbox payment · $60', { exact: true }).click()
     await expect(page.getByText(/Paid \$60 · Refunded \$12/)).toBeVisible()
+
+    // The visit happens, the provider completes it and the customer reviews it.
+    finishAppointment(username, browserName === 'webkit' ? 7 : 4)
+    await dashboard.goto(
+      new URL('/services/workspace/spoke-house', page.url()).href,
+    )
+    const visit = dashboard.locator('article').filter({ hasText: scope })
+    await visit.getByRole('button', { name: 'Mark complete' }).click()
+    await expect(visit.getByText(/completed ·/)).toBeVisible()
+    await page.reload()
+    await page.getByText('Review provider').click()
+    await page.getByLabel('Rating').selectOption('4')
+    await page.getByRole('button', { name: 'Save review' }).click()
+    await expect(page.getByText('Edit your review')).toBeVisible()
+
+    // Staff pay out the remainder and the journal reconciles.
+    await dashboard.goto(
+      new URL('/services/staff?queue=payments&show=all', page.url()).href,
+    )
+    await appointment
+      .getByRole('button', { name: 'Record sandbox payout' })
+      .click()
+    await expect(
+      appointment.getByText(/Paid out \$43.20 \(paid\)/),
+    ).toBeVisible()
+    await expect(appointment.getByText(/Fee \$4\.80/)).toBeVisible()
+    await expect(
+      appointment.getByText('Journal reconciled', { exact: false }),
+    ).toBeVisible()
+    expect(manage('reconcile_service_payments')).toMatch(/Reconciled \d+/)
   } finally {
     await provider.close()
   }

@@ -1,11 +1,17 @@
-from django.core.management.base import BaseCommand
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from services.models import Coverage, Listing, Provider
+from services.models import CalendarDay, Coverage, Listing, Provider, ProviderMembership
 
 
 class Command(BaseCommand):
     help = "Create the fictional local services pilot catalog."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--provider-user", help="Grant an existing local account access to Spoke House."
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -44,6 +50,10 @@ class Command(BaseCommand):
             provider, _ = Provider.objects.get_or_create(
                 slug=slug, defaults={"name": name, "neighborhood": neighborhood, "approved": True}
             )
+            for weekday in range(7):
+                CalendarDay.objects.get_or_create(
+                    provider=provider, key=str(weekday), defaults={"windows": [[540, 1020]]}
+                )
             for zip_code in ("94103", "94110"):
                 Coverage.objects.get_or_create(provider=provider, zip_code=zip_code)
             Listing.objects.get_or_create(
@@ -58,5 +68,12 @@ class Command(BaseCommand):
                     "category": "Bike cleaning",
                     "published": True,
                 },
+            )
+        if username := options.get("provider_user"):
+            user = get_user_model().objects.filter(username=username).first()
+            if not user:
+                raise CommandError("No user with that username exists.")
+            ProviderMembership.objects.get_or_create(
+                provider=Provider.objects.get(slug="spoke-house"), user=user
             )
         self.stdout.write(self.style.SUCCESS("Service pilot catalog loaded."))

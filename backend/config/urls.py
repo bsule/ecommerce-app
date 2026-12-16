@@ -12,6 +12,16 @@ from core.views import health
 from items.views import BrandsView, CategoriesView, CategoryDetailView
 from orders.stripe_checkout import PaymentConfig, ResumeStripePayment, StripePayment, StripeWebhook
 from reviews.views import DeleteReviewView
+from services.booking_views import (
+    AvailabilityView,
+    BookingActionView,
+    BookingsView,
+    CalendarView,
+    ProviderBookingsView,
+    ProviderListingsView,
+    ProviderListingView,
+    ProvidersView,
+)
 from services.views import ServiceDetail, ServiceList
 
 urlpatterns = [
@@ -27,6 +37,14 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/users/", include("users.urls")),
     path("api/items/", include("items.urls")),
+    path("api/services/<slug:slug>/availability/", AvailabilityView.as_view()),
+    path("api/bookings/", BookingsView.as_view()),
+    path("api/bookings/<int:pk>/action/", BookingActionView.as_view()),
+    path("api/provider/", ProvidersView.as_view()),
+    path("api/provider/<slug:slug>/calendar/", CalendarView.as_view()),
+    path("api/provider/<slug:slug>/bookings/", ProviderBookingsView.as_view()),
+    path("api/provider/<slug:slug>/listings/", ProviderListingsView.as_view()),
+    path("api/provider/<slug:slug>/listings/<slug:listing_slug>/", ProviderListingView.as_view()),
     path("api/services/", ServiceList.as_view()),
     path("api/services/<slug:slug>/", ServiceDetail.as_view()),
     path("api/brands/", BrandsView.as_view(), name="brands"),

@@ -35,6 +35,10 @@ import { Route as PaymentNumberRouteImport } from './routes/payment/$number'
 import { Route as ProductsSlugRouteImport } from './routes/products/$slug'
 import { Route as ServicesIndexRouteImport } from './routes/services/index'
 import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
+import { Route as ServicesAppointmentsRouteImport } from './routes/services/appointments'
+import { Route as ServicesSlugBookRouteImport } from './routes/services/$slug.book'
+import { Route as ServicesWorkspaceIndexRouteImport } from './routes/services/workspace/index'
+import { Route as ServicesWorkspaceProviderRouteImport } from './routes/services/workspace/$provider'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -166,6 +170,27 @@ const ServicesSlugRoute = ServicesSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => ServicesRoute,
 } as any)
+const ServicesAppointmentsRoute = ServicesAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesSlugBookRoute = ServicesSlugBookRouteImport.update({
+  id: '/book',
+  path: '/book',
+  getParentRoute: () => ServicesSlugRoute,
+} as any)
+const ServicesWorkspaceIndexRoute = ServicesWorkspaceIndexRouteImport.update({
+  id: '/workspace/',
+  path: '/workspace/',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesWorkspaceProviderRoute =
+  ServicesWorkspaceProviderRouteImport.update({
+    id: '/workspace/$provider',
+    path: '/workspace/$provider',
+    getParentRoute: () => ServicesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -191,9 +216,13 @@ export interface FileRoutesByFullPath {
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/services/$slug': typeof ServicesSlugRoute
+  '/services/$slug': typeof ServicesSlugRouteWithChildren
+  '/services/appointments': typeof ServicesAppointmentsRoute
   '/admin/': typeof AdminIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/services/$slug/book': typeof ServicesSlugBookRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRoute
+  '/services/workspace/': typeof ServicesWorkspaceIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -217,9 +246,13 @@ export interface FileRoutesByTo {
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/services/$slug': typeof ServicesSlugRoute
+  '/services/$slug': typeof ServicesSlugRouteWithChildren
+  '/services/appointments': typeof ServicesAppointmentsRoute
   '/admin': typeof AdminIndexRoute
   '/services': typeof ServicesIndexRoute
+  '/services/$slug/book': typeof ServicesSlugBookRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRoute
+  '/services/workspace': typeof ServicesWorkspaceIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -246,9 +279,13 @@ export interface FileRoutesById {
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/services/$slug': typeof ServicesSlugRoute
+  '/services/$slug': typeof ServicesSlugRouteWithChildren
+  '/services/appointments': typeof ServicesAppointmentsRoute
   '/admin/': typeof AdminIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/services/$slug/book': typeof ServicesSlugBookRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRoute
+  '/services/workspace/': typeof ServicesWorkspaceIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -277,8 +314,12 @@ export interface FileRouteTypes {
     | '/payment/$number'
     | '/products/$slug'
     | '/services/$slug'
+    | '/services/appointments'
     | '/admin/'
     | '/services/'
+    | '/services/$slug/book'
+    | '/services/workspace/$provider'
+    | '/services/workspace/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -303,8 +344,12 @@ export interface FileRouteTypes {
     | '/payment/$number'
     | '/products/$slug'
     | '/services/$slug'
+    | '/services/appointments'
     | '/admin'
     | '/services'
+    | '/services/$slug/book'
+    | '/services/workspace/$provider'
+    | '/services/workspace'
   id:
     | '__root__'
     | '/'
@@ -331,8 +376,12 @@ export interface FileRouteTypes {
     | '/payment/$number'
     | '/products/$slug'
     | '/services/$slug'
+    | '/services/appointments'
     | '/admin/'
     | '/services/'
+    | '/services/$slug/book'
+    | '/services/workspace/$provider'
+    | '/services/workspace/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -543,6 +592,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/services/appointments': {
+      id: '/services/appointments'
+      path: '/appointments'
+      fullPath: '/services/appointments'
+      preLoaderRoute: typeof ServicesAppointmentsRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/$slug/book': {
+      id: '/services/$slug/book'
+      path: '/book'
+      fullPath: '/services/$slug/book'
+      preLoaderRoute: typeof ServicesSlugBookRouteImport
+      parentRoute: typeof ServicesSlugRoute
+    }
+    '/services/workspace/': {
+      id: '/services/workspace/'
+      path: '/workspace'
+      fullPath: '/services/workspace/'
+      preLoaderRoute: typeof ServicesWorkspaceIndexRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/workspace/$provider': {
+      id: '/services/workspace/$provider'
+      path: '/workspace/$provider'
+      fullPath: '/services/workspace/$provider'
+      preLoaderRoute: typeof ServicesWorkspaceProviderRouteImport
+      parentRoute: typeof ServicesRoute
+    }
   }
 }
 
@@ -560,14 +637,32 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ServicesSlugRouteChildren {
+  ServicesSlugBookRoute: typeof ServicesSlugBookRoute
+}
+
+const ServicesSlugRouteChildren: ServicesSlugRouteChildren = {
+  ServicesSlugBookRoute: ServicesSlugBookRoute,
+}
+
+const ServicesSlugRouteWithChildren = ServicesSlugRoute._addFileChildren(
+  ServicesSlugRouteChildren,
+)
+
 interface ServicesRouteChildren {
-  ServicesSlugRoute: typeof ServicesSlugRoute
+  ServicesSlugRoute: typeof ServicesSlugRouteWithChildren
+  ServicesAppointmentsRoute: typeof ServicesAppointmentsRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
+  ServicesWorkspaceProviderRoute: typeof ServicesWorkspaceProviderRoute
+  ServicesWorkspaceIndexRoute: typeof ServicesWorkspaceIndexRoute
 }
 
 const ServicesRouteChildren: ServicesRouteChildren = {
-  ServicesSlugRoute: ServicesSlugRoute,
+  ServicesSlugRoute: ServicesSlugRouteWithChildren,
+  ServicesAppointmentsRoute: ServicesAppointmentsRoute,
   ServicesIndexRoute: ServicesIndexRoute,
+  ServicesWorkspaceProviderRoute: ServicesWorkspaceProviderRoute,
+  ServicesWorkspaceIndexRoute: ServicesWorkspaceIndexRoute,
 }
 
 const ServicesRouteWithChildren = ServicesRoute._addFileChildren(

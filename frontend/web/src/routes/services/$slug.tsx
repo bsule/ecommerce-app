@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import { ArrowLeft, Check, Clock3, MapPin } from 'lucide-react'
 import { servicePrice, serviceQuery } from '@/lib/services'
 
@@ -49,9 +49,16 @@ function ServiceDetail() {
           <p className="market-duration">
             <Clock3 size={17} /> {data.duration_minutes} min · Drop-off
           </p>
-          <p>Demo listing. Appointment requests aren’t open yet.</p>
+          <Link
+            className="market-button"
+            to="/services/$slug/book"
+            params={{ slug }}
+          >
+            Choose a time
+          </Link>
         </aside>
       </div>
+      <Outlet />
     </main>
   )
 }

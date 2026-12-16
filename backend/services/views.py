@@ -9,6 +9,7 @@ from .models import Listing
 class ServiceListingSerializer(serializers.ModelSerializer):
     provider = serializers.CharField(source="provider.name")
     neighborhood = serializers.CharField(source="provider.neighborhood")
+    timezone = serializers.CharField(source="provider.timezone")
 
     class Meta:
         model = Listing
@@ -22,6 +23,7 @@ class ServiceListingSerializer(serializers.ModelSerializer):
             "duration_minutes",
             "provider",
             "neighborhood",
+            "timezone",
         )
 
 

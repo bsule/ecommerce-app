@@ -125,3 +125,9 @@ A owns edits to generated files and integration wiring. B and C coordinate migra
 - **Pilot metrics.** Measure searches with available providers, request-to-confirmation conversion, provider response time, completed jobs and cancellation reasons. Use aggregate measures without storing unnecessary personal notes.
 
 Open product decisions before a real pilot include the initial ZIPs and providers, response and cancellation policies, scope and pricing rules, customer notification channels, and whether staff or providers own listing approval after launch. Keep these visible at the contract review so no agent has to infer them.
+
+## Local implementation status
+
+Discovery, authenticated appointment requests, provider calendar editing, listing edits, confirmation, alternate proposals, cancellations, completion, and an in-app event history are implemented on the marketplace branch. The expiry management command can run locally. PostgreSQL protects against overlapping confirmed bookings, and the test suite races two confirmations for the same provider.
+
+Current pilot gaps include real provider onboarding, automated notification delivery, a hosted expiry runner, pilot metrics, and cutover. Staff create listings and attach provider members through Django admin. Provider members maintain the listing and calendar from the marketplace. Offers, online payments, and in-home appointments are follow-up work tied to pilot feedback.

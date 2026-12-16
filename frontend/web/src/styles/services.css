@@ -295,3 +295,90 @@ a.market-card:focus-visible {
     grid-column: 1 / -1;
   }
 }
+
+.market-book-panel,
+.market-appointments {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+.market-book-panel {
+  max-width: 44rem;
+}
+.market-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: end;
+  margin-top: 0.75rem;
+}
+.market-book-panel label,
+.market-actions label {
+  display: grid;
+  gap: 0.3rem;
+}
+.market-book-panel :is(input:not([type='radio']), textarea),
+.market-actions :is(input, select) {
+  border: 1px solid var(--edge);
+  border-radius: 0.65rem;
+  padding: 0.65rem;
+  background: var(--paper);
+}
+.market-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+}
+.market-slots legend {
+  margin-bottom: 0.5rem;
+  color: var(--quiet);
+}
+.market-slots label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.6rem;
+}
+.market-slots label:has(:checked) {
+  border-color: var(--action);
+}
+.market-actions button:not(.market-button) {
+  border: 1px solid var(--edge);
+  padding: 0.6rem;
+  border-radius: 0.65rem;
+  cursor: pointer;
+}
+
+.market-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+.market-week button {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.65rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.65rem;
+  background: var(--paper);
+  text-align: start;
+  cursor: pointer;
+}
+.market-week button[aria-pressed='true'] {
+  border-color: var(--action);
+}
+.market-week span {
+  color: var(--quiet);
+  font-size: 0.8rem;
+}
+.market-listing-editor {
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--edge);
+}
+.market-listing-editor summary {
+  cursor: pointer;
+}

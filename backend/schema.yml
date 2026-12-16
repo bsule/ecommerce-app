@@ -164,6 +164,82 @@ paths:
               schema:
                 $ref: '#/components/schemas/StaffStats'
           description: ''
+  /api/bookings/:
+    get:
+      operationId: bookings_list
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingSummary'
+          description: ''
+    post:
+      operationId: bookings_create
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewBookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewBookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewBookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingSummary'
+          description: ''
+  /api/bookings/{id}/action/:
+    post:
+      operationId: bookings_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ActionWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActionWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingSummary'
+          description: ''
   /api/brands/:
     get:
       operationId: brands_list
@@ -991,6 +1067,159 @@ paths:
               schema:
                 $ref: '#/components/schemas/StripePayment'
           description: ''
+  /api/provider/:
+    get:
+      operationId: provider_list
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderSummary'
+          description: ''
+  /api/provider/{slug}/bookings/:
+    get:
+      operationId: provider_bookings_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingSummary'
+          description: ''
+  /api/provider/{slug}/calendar/:
+    get:
+      operationId: provider_calendar_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarSnapshot'
+          description: ''
+    put:
+      operationId: provider_calendar_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalendarWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalendarWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarSnapshot'
+          description: ''
+  /api/provider/{slug}/listings/:
+    get:
+      operationId: provider_listings_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderListingEditor'
+          description: ''
+  /api/provider/{slug}/listings/{listing_slug}/:
+    patch:
+      operationId: provider_listings_partial_update
+      parameters:
+      - in: path
+        name: listing_slug
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProviderListingEditorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProviderListingEditorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProviderListingEditorRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderListingEditor'
+          description: ''
   /api/reviews/{id}/:
     delete:
       operationId: reviews_destroy
@@ -1059,6 +1288,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServiceListing'
+          description: ''
+  /api/services/{slug}/availability/:
+    get:
+      operationId: services_availability_retrieve
+      parameters:
+      - in: query
+        name: first
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: last
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - services
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotResponse'
           description: ''
   /api/users/login/:
     post:
@@ -1237,6 +1500,38 @@ components:
           type: string
       required:
       - access
+    ActionEnum:
+      enum:
+      - confirm
+      - decline
+      - cancel
+      - propose
+      - accept
+      - reject
+      - complete
+      type: string
+      description: |-
+        * `confirm` - confirm
+        * `decline` - decline
+        * `cancel` - cancel
+        * `propose` - propose
+        * `accept` - accept
+        * `reject` - reject
+        * `complete` - complete
+    ActionWriteRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        version:
+          type: integer
+          minimum: 1
+        start:
+          type: string
+          format: date-time
+      required:
+      - action
+      - version
     AddLineRequest:
       type: object
       properties:
@@ -1320,6 +1615,83 @@ components:
       - line1
       - postal_code
       - region
+    BookingSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 120
+        scope:
+          type: string
+        provider_name:
+          type: string
+        timezone:
+          type: string
+        price_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/BookingSummaryStatusEnum'
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        deadline:
+          type: string
+          format: date-time
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+        proposed_start:
+          type: string
+          format: date-time
+          nullable: true
+        proposed_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventSummary'
+          readOnly: true
+      required:
+      - deadline
+      - end
+      - events
+      - id
+      - price_cents
+      - provider_name
+      - scope
+      - start
+      - timezone
+      - title
+      - version
+    BookingSummaryStatusEnum:
+      enum:
+      - requested
+      - confirmed
+      - declined
+      - cancelled
+      - completed
+      - expired
+      type: string
+      description: |-
+        * `requested` - Requested
+        * `confirmed` - Confirmed
+        * `declined` - Declined
+        * `cancelled` - Cancelled
+        * `completed` - Completed
+        * `expired` - Expired
     BrandCount:
       type: object
       properties:
@@ -1342,6 +1714,53 @@ components:
           type: integer
       required:
       - updated
+    CalendarSnapshot:
+      type: object
+      properties:
+        timezone:
+          type: string
+        version:
+          type: integer
+        days:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: array
+              items:
+                type: integer
+                maximum: 1440
+                minimum: 0
+      required:
+      - days
+      - timezone
+      - version
+    CalendarWriteRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 10
+        windows:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+              maximum: 1440
+              minimum: 0
+          maxItems: 12
+        version:
+          type: integer
+          minimum: 1
+        inherit:
+          type: boolean
+          default: false
+      required:
+      - key
+      - version
+      - windows
     Cart:
       type: object
       properties:
@@ -1527,6 +1946,23 @@ components:
       required:
       - email
       - shipping_address
+    EventSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        action:
+          type: string
+          maxLength: 30
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - created_at
+      - id
     FacetCount:
       type: object
       properties:
@@ -1865,6 +2301,27 @@ components:
           format: uuid
       required:
       - token
+    NewBookingRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        start:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          default: ''
+          maxLength: 1000
+        request_key:
+          type: string
+          format: uuid
+      required:
+      - request_key
+      - slug
+      - start
     Order:
       type: object
       properties:
@@ -2220,6 +2677,48 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductSpecRequest'
+    PatchedProviderListingEditorRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          minLength: 1
+        scope:
+          type: string
+          minLength: 1
+          description: One inclusion per line.
+        price_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        duration_minutes:
+          type: integer
+          maximum: 720
+          minimum: 15
+        buffer_before:
+          type: integer
+          maximum: 180
+          minimum: 0
+        buffer_after:
+          type: integer
+          maximum: 180
+          minimum: 0
+        notice_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        horizon_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        published:
+          type: boolean
     PatchedSetQuantityRequest:
       type: object
       properties:
@@ -2379,6 +2878,69 @@ components:
       description: |-
         * `mock` - mock
         * `stripe` - stripe
+    ProviderListingEditor:
+      type: object
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+        scope:
+          type: string
+          description: One inclusion per line.
+        price_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        duration_minutes:
+          type: integer
+          maximum: 720
+          minimum: 15
+        buffer_before:
+          type: integer
+          maximum: 180
+          minimum: 0
+        buffer_after:
+          type: integer
+          maximum: 180
+          minimum: 0
+        notice_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        horizon_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        published:
+          type: boolean
+      required:
+      - description
+      - duration_minutes
+      - price_cents
+      - scope
+      - slug
+      - title
+    ProviderSummary:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+      required:
+      - name
+      - slug
     Quote:
       type: object
       properties:
@@ -2576,6 +3138,8 @@ components:
           type: string
         neighborhood:
           type: string
+        timezone:
+          type: string
       required:
       - category
       - description
@@ -2585,12 +3149,26 @@ components:
       - provider
       - scope
       - slug
+      - timezone
       - title
     ShipOrderStatusEnum:
       enum:
       - shipped
       type: string
       description: '* `shipped` - shipped'
+    SlotResponse:
+      type: object
+      properties:
+        timezone:
+          type: string
+        starts:
+          type: array
+          items:
+            type: string
+            format: date-time
+      required:
+      - starts
+      - timezone
     StaffProduct:
       type: object
       properties:

@@ -95,3 +95,9 @@ The demo catalog uses transparent product renders from the [Apple Store](https:/
 For sample order and review history, run `cd backend && uv run python manage.py
 seed_history` after catalog setup. Set a local password for the optional
 `demo-buyer` account with `uv run python manage.py changepassword demo-buyer`.
+
+To test the provider calendar, create a local account, then run the seed command
+again with `--provider-user YOUR_USERNAME` using the dev database configuration.
+This links the account to Spoke House. Choose a time from a separate customer
+account and confirm it in the [provider workspace](http://localhost:3000/services/workspace).
+For local expiry processing, run `uv run --project backend python backend/manage.py expire_service_bookings`.

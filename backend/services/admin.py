@@ -3,16 +3,22 @@ from django.contrib import admin
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from .models import (
     ApplicationEvent,
+    Booking,
+    BookingEvent,
     CalendarDay,
     Coverage,
     Listing,
     Provider,
     ProviderApplication,
     ProviderMembership,
+    ServicePayment,
+    ServicePaymentEvent,
     ServiceReview,
+    ServiceReviewReport,
 )
 from .onboarding import review_application
 
@@ -126,3 +132,43 @@ class ServiceReviewAdmin(admin.ModelAdmin):
                 action_flag=CHANGE,
                 change_message=f"Review {'hidden' if obj.hidden else 'restored'}: {obj.moderation_reason}",
             )
+
+
+class ReviewReportResolutionForm(forms.ModelForm):
+    def clean_resolution(self):
+        resolution = self.cleaned_data["resolution"]
+        if self.instance.resolved_at and "resolution" in self.changed_data:
+            raise ValidationError("The resolution is already recorded.")
+        return resolution
+
+
+@admin.register(ServiceReviewReport)
+class ServiceReviewReportAdmin(admin.ModelAdmin):
+    list_display = ("review", "reporter", "created_at", "resolved_at")
+    list_filter = ("resolved_at",)
+    readonly_fields = ("review", "reporter", "reason", "created_at", "resolved_at", "resolved_by")
+    form = ReviewReportResolutionForm
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        if obj.resolution and not obj.resolved_at:
+            obj.resolved_at = timezone.now()
+            obj.resolved_by = request.user
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(Booking, BookingEvent, ServicePayment, ServicePaymentEvent)
+class AppointmentAuditAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

@@ -61,6 +61,14 @@ def test_customer_accepts_only_the_current_offer(django_user_model):
     booking = Booking.objects.get(customer=customer)
     assert (booking.buffer_before, booking.buffer_after) == (15, 15)
     assert booking.service_address == "123 Private Street"
+    export = f"/api/provider/{listing.provider.slug}/calendar/export/"
+    assert client.get(export).status_code == 404
+    client.force_authenticate(user=member)
+    calendar = client.get(export)
+    assert b"BEGIN:VEVENT" in calendar.content
+    assert b"123 Private Street" not in calendar.content
+    assert calendar["Cache-Control"] == "private, no-store"
+    client.force_authenticate(user=customer)
     assert (booking.status, booking.price_cents, booking.scope) == (
         Booking.Status.CONFIRMED,
         6000,

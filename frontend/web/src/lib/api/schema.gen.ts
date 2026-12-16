@@ -532,6 +532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/provider/{slug}/calendar/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_calendar_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/provider/{slug}/listings/": {
         parameters: {
             query?: never;
@@ -686,6 +702,22 @@ export interface paths {
         get: operations["service_jobs_matching_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-reviews/{id}/report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["service_reviews_report_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -929,6 +961,7 @@ export interface components {
             zip_codes: string[];
         };
         AppointmentReview: {
+            id: number;
             rating: number;
             comment: string;
         };
@@ -942,6 +975,7 @@ export interface components {
             title: string;
             scope: string;
             provider_name: string;
+            readonly rebook_slug: string | null;
             timezone: string;
             /** Format: int64 */
             price_cents: number;
@@ -1591,12 +1625,16 @@ export interface components {
             display_name: string;
         };
         ReviewDetails: {
+            readonly id: number;
             rating: number;
             comment?: string;
         };
         ReviewDetailsRequest: {
             rating: number;
             comment?: string;
+        };
+        ReviewReportWriteRequest: {
+            reason: string;
         };
         ReviewRequest: {
             rating: number;
@@ -2741,6 +2779,27 @@ export interface operations {
             };
         };
     };
+    provider_calendar_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+        };
+    };
     provider_listings_list: {
         parameters: {
             query?: never;
@@ -3073,6 +3132,32 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MatchingJob"][];
                 };
+            };
+        };
+    };
+    service_reviews_report_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewReportWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewReportWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReviewReportWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

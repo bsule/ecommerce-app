@@ -1242,6 +1242,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/CalendarSnapshot'
           description: ''
+  /api/provider/{slug}/calendar/export/:
+    get:
+      operationId: provider_calendar_export_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+          description: ''
   /api/provider/{slug}/listings/:
     get:
       operationId: provider_listings_list
@@ -1606,6 +1627,35 @@ paths:
                 items:
                   $ref: '#/components/schemas/MatchingJob'
           description: ''
+  /api/service-reviews/{id}/report/:
+    post:
+      operationId: service_reviews_report_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewReportWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewReportWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewReportWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/services/:
     get:
       operationId: services_list
@@ -2087,12 +2137,15 @@ components:
     AppointmentReview:
       type: object
       properties:
+        id:
+          type: integer
         rating:
           type: integer
         comment:
           type: string
       required:
       - comment
+      - id
       - rating
     BookingPayment:
       type: object
@@ -2120,6 +2173,10 @@ components:
           type: string
         provider_name:
           type: string
+        rebook_slug:
+          type: string
+          nullable: true
+          readOnly: true
         timezone:
           type: string
         price_cents:
@@ -2177,6 +2234,7 @@ components:
       - payment
       - price_cents
       - provider_name
+      - rebook_slug
       - review
       - scope
       - start
@@ -3907,6 +3965,9 @@ components:
     ReviewDetails:
       type: object
       properties:
+        id:
+          type: integer
+          readOnly: true
         rating:
           type: integer
           maximum: 5
@@ -3915,6 +3976,7 @@ components:
           type: string
           maxLength: 1500
       required:
+      - id
       - rating
     ReviewDetailsRequest:
       type: object
@@ -3928,6 +3990,15 @@ components:
           maxLength: 1500
       required:
       - rating
+    ReviewReportWriteRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 400
+      required:
+      - reason
     ReviewRequest:
       type: object
       properties:

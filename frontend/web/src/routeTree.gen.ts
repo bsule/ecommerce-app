@@ -43,6 +43,7 @@ import { Route as ServicesSignupRouteImport } from './routes/services/signup'
 import { Route as ServicesSlugBookRouteImport } from './routes/services/$slug.book'
 import { Route as ServicesWorkspaceIndexRouteImport } from './routes/services/workspace/index'
 import { Route as ServicesWorkspaceProviderRouteImport } from './routes/services/workspace/$provider'
+import { Route as ServicesWorkspaceProviderCalendarRouteImport } from './routes/services/workspace/$provider.calendar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -215,6 +216,12 @@ const ServicesWorkspaceProviderRoute =
     path: '/workspace/$provider',
     getParentRoute: () => ServicesRoute,
   } as any)
+const ServicesWorkspaceProviderCalendarRoute =
+  ServicesWorkspaceProviderCalendarRouteImport.update({
+    id: '/calendar',
+    path: '/calendar',
+    getParentRoute: () => ServicesWorkspaceProviderRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -249,8 +256,9 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
-  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRouteWithChildren
   '/services/workspace/': typeof ServicesWorkspaceIndexRoute
+  '/services/workspace/$provider/calendar': typeof ServicesWorkspaceProviderCalendarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -283,8 +291,9 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/services': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
-  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRouteWithChildren
   '/services/workspace': typeof ServicesWorkspaceIndexRoute
+  '/services/workspace/$provider/calendar': typeof ServicesWorkspaceProviderCalendarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -320,8 +329,9 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
-  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRouteWithChildren
   '/services/workspace/': typeof ServicesWorkspaceIndexRoute
+  '/services/workspace/$provider/calendar': typeof ServicesWorkspaceProviderCalendarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -360,6 +370,7 @@ export interface FileRouteTypes {
     | '/services/$slug/book'
     | '/services/workspace/$provider'
     | '/services/workspace/'
+    | '/services/workspace/$provider/calendar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -394,6 +405,7 @@ export interface FileRouteTypes {
     | '/services/$slug/book'
     | '/services/workspace/$provider'
     | '/services/workspace'
+    | '/services/workspace/$provider/calendar'
   id:
     | '__root__'
     | '/'
@@ -430,6 +442,7 @@ export interface FileRouteTypes {
     | '/services/$slug/book'
     | '/services/workspace/$provider'
     | '/services/workspace/'
+    | '/services/workspace/$provider/calendar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -696,6 +709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesWorkspaceProviderRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/services/workspace/$provider/calendar': {
+      id: '/services/workspace/$provider/calendar'
+      path: '/calendar'
+      fullPath: '/services/workspace/$provider/calendar'
+      preLoaderRoute: typeof ServicesWorkspaceProviderCalendarRouteImport
+      parentRoute: typeof ServicesWorkspaceProviderRoute
+    }
   }
 }
 
@@ -725,6 +745,21 @@ const ServicesSlugRouteWithChildren = ServicesSlugRoute._addFileChildren(
   ServicesSlugRouteChildren,
 )
 
+interface ServicesWorkspaceProviderRouteChildren {
+  ServicesWorkspaceProviderCalendarRoute: typeof ServicesWorkspaceProviderCalendarRoute
+}
+
+const ServicesWorkspaceProviderRouteChildren: ServicesWorkspaceProviderRouteChildren =
+  {
+    ServicesWorkspaceProviderCalendarRoute:
+      ServicesWorkspaceProviderCalendarRoute,
+  }
+
+const ServicesWorkspaceProviderRouteWithChildren =
+  ServicesWorkspaceProviderRoute._addFileChildren(
+    ServicesWorkspaceProviderRouteChildren,
+  )
+
 interface ServicesRouteChildren {
   ServicesSlugRoute: typeof ServicesSlugRouteWithChildren
   ServicesApplyRoute: typeof ServicesApplyRoute
@@ -733,7 +768,7 @@ interface ServicesRouteChildren {
   ServicesLoginRoute: typeof ServicesLoginRoute
   ServicesSignupRoute: typeof ServicesSignupRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
-  ServicesWorkspaceProviderRoute: typeof ServicesWorkspaceProviderRoute
+  ServicesWorkspaceProviderRoute: typeof ServicesWorkspaceProviderRouteWithChildren
   ServicesWorkspaceIndexRoute: typeof ServicesWorkspaceIndexRoute
 }
 
@@ -745,7 +780,7 @@ const ServicesRouteChildren: ServicesRouteChildren = {
   ServicesLoginRoute: ServicesLoginRoute,
   ServicesSignupRoute: ServicesSignupRoute,
   ServicesIndexRoute: ServicesIndexRoute,
-  ServicesWorkspaceProviderRoute: ServicesWorkspaceProviderRoute,
+  ServicesWorkspaceProviderRoute: ServicesWorkspaceProviderRouteWithChildren,
   ServicesWorkspaceIndexRoute: ServicesWorkspaceIndexRoute,
 }
 

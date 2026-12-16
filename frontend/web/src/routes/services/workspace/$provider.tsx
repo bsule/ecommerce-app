@@ -71,6 +71,11 @@ function Workspace() {
       </section>
       <section className="market-card">
         <h2>Calendar</h2>
+        <a
+          href={`/services/workspace/${encodeURIComponent(provider)}/calendar`}
+        >
+          Download confirmed appointments (.ics)
+        </a>
         <p>
           Set weekly hours or replace the hours for a specific date. All times
           are in {calendar.timezone}.

@@ -7,16 +7,17 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .booking_views import Conflict
-from .models import Booking, ServiceReview
+from .models import Booking, ServiceReview, ServiceReviewReport
 from .views import PublicListingView
 
 
 class ReviewDetails(serializers.ModelSerializer):
+    id = serializers.IntegerField(read_only=True)
     rating = serializers.IntegerField(min_value=1, max_value=5)
 
     class Meta:
         model = ServiceReview
-        fields = ("rating", "comment")
+        fields = ("id", "rating", "comment")
 
 
 class VerifyReviewView(APIView):
@@ -71,3 +72,31 @@ class PublicReviewsView(APIView):
         return Response(
             PublicReviews({**stats, "reviews": reviews.order_by("-updated_at", "-pk")[:12]}).data
         )
+
+
+class ReviewReportWrite(serializers.Serializer):
+    reason = serializers.CharField(max_length=400)
+
+
+class ReportReviewView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=ReviewReportWrite, responses={204: None})
+    def post(self, request, pk):
+        review = get_object_or_404(
+            ServiceReview.objects.filter(
+                booking__status=Booking.Status.COMPLETED,
+                removed=False,
+                hidden=False,
+                booking__provider__memberships__user=request.user,
+            ),
+            pk=pk,
+        )
+        form = ReviewReportWrite(data=request.data)
+        form.is_valid(raise_exception=True)
+        ServiceReviewReport.objects.get_or_create(
+            review=review,
+            reporter=request.user,
+            defaults={"reason": form.validated_data["reason"]},
+        )
+        return Response(status=204)

@@ -226,3 +226,11 @@ ZIP coverage and reserve at least 15 minutes before and after the appointment,
 with longer buffers configurable on the listing. Remaining work includes
 processor test events, provider payment onboarding, staffing and external
 calendar sync, and full browser acceptance of the quoted booking workflow.
+
+Completed appointments now link customers back to the current listing when
+drop-off rebooking is available. Providers can report a verified review from
+their appointment workspace, and staff can record a resolution in Django
+admin. The provider workspace can download confirmed occupied intervals as a
+private iCalendar file that omits personal information. This export is a
+snapshot. External calendar subscriptions, inbound busy-time synchronization,
+independent staff resources, and a payment-processor sandbox remain open.

@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from .models import Booking, Listing, ServiceReview
+from .models import Booking, Listing, ProviderMembership, ServiceReview, ServiceReviewReport
 
 
 @pytest.mark.django_db
@@ -55,7 +55,15 @@ def test_verified_review_requires_customer_and_completed_booking(django_user_mod
     assert client.get(public).json() == {
         "count": 1,
         "average": 4.0,
-        "reviews": [{"rating": 4, "comment": "Great wash"}],
+        "reviews": [{"id": ServiceReview.objects.get().pk, "rating": 4, "comment": "Great wash"}],
     }
+    report = f"/api/service-reviews/{ServiceReview.objects.get().pk}/report/"
+    assert client.post(report, {"reason": "Please review."}).status_code == 404
+    ProviderMembership.objects.create(provider=listing.provider, user=other)
+    client.force_authenticate(user=other)
+    for _ in range(2):
+        assert client.post(report, {"reason": "Please review."}).status_code == 204
+    assert ServiceReviewReport.objects.count() == 1
+    client.force_authenticate(user=customer)
     assert client.delete(path).status_code == 204
     assert client.get(public).json()["count"] == 0

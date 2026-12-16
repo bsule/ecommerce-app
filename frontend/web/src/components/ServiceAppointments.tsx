@@ -1,7 +1,8 @@
+import { reportServiceReview } from '@/lib/service-reviews'
 import { ServicePaymentPanel } from '@/components/ServicePaymentPanel'
 import { ServiceReviewForm } from '@/components/ServiceReviewForm'
 import { useMutation } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import { appointmentTime, bookingAction } from '@/lib/appointments'
 import type { components } from '@/lib/api/schema.gen'
 
@@ -70,6 +71,18 @@ export function ServiceAppointments({
                 key={booking.review ? 'existing' : 'new'}
                 booking={booking}
               />
+            )}
+            {!provider && booking.rebook_slug && (
+              <Link
+                className="market-back"
+                to="/services/$slug"
+                params={{ slug: booking.rebook_slug }}
+              >
+                Book again
+              </Link>
+            )}
+            {provider && booking.review && (
+              <ProviderReview review={booking.review} />
             )}
             <ServicePaymentPanel
               booking={booking}
@@ -202,5 +215,42 @@ export function ServiceAppointments({
         )
       })}
     </div>
+  )
+}
+
+function ProviderReview({
+  review,
+}: {
+  review: NonNullable<Booking['review']>
+}) {
+  const report = useMutation({ mutationFn: reportServiceReview })
+  return (
+    <details className="market-listing-editor">
+      <summary>Customer review · {review.rating} / 5</summary>
+      {review.comment && <p>{review.comment}</p>}
+      {report.isSuccess ? (
+        <p role="status">Report sent to staff.</p>
+      ) : (
+        <form
+          className="market-book-panel"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const form = new FormData(event.currentTarget)
+            report.mutate({
+              data: { id: review.id, reason: String(form.get('reason')) },
+            })
+          }}
+        >
+          <label>
+            Reason for reporting
+            <textarea required maxLength={400} name="reason" />
+          </label>
+          <button className="market-button" disabled={report.isPending}>
+            Report review
+          </button>
+          {report.isError && <p role="alert">The report could not be sent.</p>}
+        </form>
+      )}
+    </details>
   )
 }

@@ -165,6 +165,7 @@ class EventSummary(serializers.ModelSerializer):
 
 
 class AppointmentReview(serializers.Serializer):
+    id = serializers.IntegerField()
     rating = serializers.IntegerField()
     comment = serializers.CharField(allow_blank=True)
 
@@ -190,6 +191,18 @@ class BookingSummary(serializers.ModelSerializer):
     id = serializers.IntegerField(read_only=True)
     version = serializers.IntegerField(read_only=True)
     provider_name = serializers.CharField(source="provider.name")
+    rebook_slug = serializers.SerializerMethodField()
+
+    def get_rebook_slug(self, booking) -> str | None:
+        if (
+            booking.status == Booking.Status.COMPLETED
+            and not booking.service_address
+            and booking.listing.published
+            and booking.provider.approved
+        ):
+            return booking.listing.slug
+        return None
+
     timezone = serializers.CharField(source="provider.timezone")
 
     class Meta:
@@ -199,6 +212,7 @@ class BookingSummary(serializers.ModelSerializer):
             "title",
             "scope",
             "provider_name",
+            "rebook_slug",
             "timezone",
             "price_cents",
             "status",
@@ -241,7 +255,7 @@ class BookingsView(APIView):
         return Response(
             BookingSummary(
                 Booking.objects.filter(customer=request.user)
-                .select_related("provider", "review", "payment")
+                .select_related("provider", "listing", "review", "payment")
                 .prefetch_related("events")
                 .order_by("-start"),
                 many=True,
@@ -324,7 +338,7 @@ class ProviderBookingsView(APIView):
         return Response(
             BookingSummary(
                 Booking.objects.filter(provider=provider)
-                .select_related("provider", "review", "payment")
+                .select_related("provider", "listing", "review", "payment")
                 .prefetch_related("events")
                 .order_by("deadline"),
                 many=True,

@@ -38,3 +38,19 @@ export const removeServiceReview = createServerFn({ method: 'POST' })
     })
     if (!result.response.ok) throw new Error('Could not remove the review.')
   })
+
+export const reportServiceReview = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: z.number().int(),
+      reason: z.string().trim().min(1).max(400),
+    }),
+  )
+  .handler(async ({ data: { id, reason } }) => {
+    const api = await sessionClient()
+    const result = await api.POST('/api/service-reviews/{id}/report/', {
+      params: { path: { id } },
+      body: { reason },
+    })
+    if (!result.response.ok) throw new Error('Could not report the review.')
+  })

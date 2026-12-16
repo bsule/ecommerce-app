@@ -14,6 +14,9 @@ class Command(BaseCommand):
     help = "Expire overdue requests and deliver queued appointment emails."
 
     def add_arguments(self, parser):
+        parser.add_argument(
+            "--calendar-directory", help="Refresh local provider calendar files each cycle."
+        )
         parser.add_argument("--interval", type=int, default=0, help="Repeat every N seconds.")
 
     def handle(self, *args, **options):
@@ -23,6 +26,13 @@ class Command(BaseCommand):
         while True:
             call_command("expire_service_bookings", stdout=self.stdout)
             self.deliver()
+            if options["calendar_directory"]:
+                call_command(
+                    "sync_service_calendars",
+                    options["calendar_directory"],
+                    stdout=self.stdout,
+                    stderr=self.stderr,
+                )
             if not interval:
                 return
             sleep(interval)

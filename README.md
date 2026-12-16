@@ -114,3 +114,9 @@ linked to the provider workspace can record a refund or a payout after service
 completion. The sandbox stores a local journal and moves no money. Check the
 journal with `uv run --project backend python backend/manage.py reconcile_service_payments`
 using the dev database configuration.
+
+To refresh external busy times in the local worker, add
+`--calendar-directory /path/to/calendar-exports` to `run_service_jobs --interval 30`.
+Name each file `<provider-slug>.ics`. Replace files to refresh the next 61 days.
+Use a valid empty calendar to clear a feed. Missing or unreadable files preserve
+the last successful import. Browser uploads and worker feeds are stored separately.

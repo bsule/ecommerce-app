@@ -271,6 +271,7 @@ class ExternalBusyTime(models.Model):
     provider = models.ForeignKey(
         Provider, on_delete=models.CASCADE, related_name="external_busy_times"
     )
+    source = models.CharField(max_length=16, default="upload")
     start = models.DateTimeField()
     end = models.DateTimeField()
 

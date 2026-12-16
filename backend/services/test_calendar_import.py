@@ -9,7 +9,9 @@ from .models import ExternalBusyTime, Provider, ProviderMembership
 
 
 @pytest.mark.django_db
-def test_calendar_import_blocks_recurring_slots_and_preserves_data_on_error(django_user_model):
+def test_calendar_import_blocks_recurring_slots_and_preserves_data_on_error(
+    django_user_model, tmp_path
+):
     call_command("seed_services")
     provider = Provider.objects.get(slug="spoke-house")
     user = django_user_model.objects.create_user(username="calendar-importer")
@@ -49,3 +51,20 @@ def test_calendar_import_blocks_recurring_slots_and_preserves_data_on_error(djan
     assert ExternalBusyTime.objects.count() == 2
     assert client.put(endpoint, {"calendar": "", "version": 2}, format="json").status_code == 200
     assert start in client.get(availability, {"first": date, "last": date}).json()["starts"]
+
+    feed = tmp_path / "spoke-house.ics"
+    feed.write_text(calendar)
+    call_command("run_service_jobs", calendar_directory=str(tmp_path))
+    assert ExternalBusyTime.objects.filter(source="feed").count() == 2
+    assert start not in client.get(availability, {"first": date, "last": date}).json()["starts"]
+    provider.refresh_from_db()
+    version = provider.calendar_version
+    call_command("run_service_jobs", calendar_directory=str(tmp_path))
+    provider.refresh_from_db()
+    assert provider.calendar_version == version
+    feed.write_text("invalid")
+    call_command("run_service_jobs", calendar_directory=str(tmp_path))
+    assert ExternalBusyTime.objects.filter(source="feed").count() == 2
+    feed.write_text("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fixture//EN\r\nEND:VCALENDAR\r\n")
+    call_command("run_service_jobs", calendar_directory=str(tmp_path))
+    assert not ExternalBusyTime.objects.exists()

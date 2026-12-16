@@ -68,6 +68,33 @@ def busy_intervals(content, zone, now):
         ) from error
 
 
+def replace_busy_times(provider, ranges, now, *, source):
+    existing = set(provider.external_busy_times.filter(source=source).values_list("start", "end"))
+    appointments = Booking.objects.filter(
+        provider=provider,
+        status=Booking.Status.CONFIRMED,
+        occupied_end__gt=now,
+        occupied_start__lt=now + timedelta(days=61),
+    ).values_list("pk", "occupied_start", "occupied_end")
+    conflicts = [
+        pk
+        for pk, start, end in appointments
+        if any(start < busy_end and end > busy_start for busy_start, busy_end in ranges)
+    ]
+    if existing == set(ranges):
+        return conflicts
+    provider.external_busy_times.filter(source=source).delete()
+    ExternalBusyTime.objects.bulk_create(
+        [
+            ExternalBusyTime(provider=provider, source=source, start=start, end=end)
+            for start, end in ranges
+        ]
+    )
+    provider.calendar_version += 1
+    provider.save(update_fields=["calendar_version"])
+    return conflicts
+
+
 class CalendarImportView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -81,23 +108,7 @@ class CalendarImportView(APIView):
             raise Conflict()
         now = timezone.now()
         ranges = busy_intervals(form.validated_data["calendar"], ZoneInfo(provider.timezone), now)
-        appointments = Booking.objects.filter(
-            provider=provider,
-            status=Booking.Status.CONFIRMED,
-            occupied_end__gt=now,
-            occupied_start__lt=now + timedelta(days=61),
-        ).values_list("pk", "occupied_start", "occupied_end")
-        conflicts = [
-            pk
-            for pk, start, end in appointments
-            if any(start < busy_end and end > busy_start for busy_start, busy_end in ranges)
-        ]
-        provider.external_busy_times.all().delete()
-        ExternalBusyTime.objects.bulk_create(
-            [ExternalBusyTime(provider=provider, start=start, end=end) for start, end in ranges]
-        )
-        provider.calendar_version += 1
-        provider.save(update_fields=["calendar_version"])
+        conflicts = replace_busy_times(provider, ranges, now, source="upload")
         return Response(
             CalendarImportResult(
                 {

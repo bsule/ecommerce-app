@@ -1349,16 +1349,32 @@ a.market-card:focus-visible {
 .market-appt .market-listing-editor > summary::-webkit-details-marker {
   display: none;
 }
+.market-appt .market-listing-editor > summary {
+  position: relative;
+  padding-right: 1.75rem;
+}
+/* Plus icon drawn as two bars; the vertical bar rotates flat to make a minus. */
+.market-appt .market-listing-editor > summary::before,
 .market-appt .market-listing-editor > summary::after {
-  content: '+';
-  font-size: 1.1rem;
-  font-weight: 500;
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0.1rem;
+  width: 0.75rem;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 220ms ease;
+}
+.market-appt .market-listing-editor > summary::after {
+  transform: rotate(90deg);
 }
 .market-appt .market-listing-editor[open] > summary {
   color: var(--ink);
 }
 .market-appt .market-listing-editor[open] > summary::after {
-  content: '−';
+  transform: rotate(0deg);
 }
 .market-appt .market-listing-editor > :not(summary) {
   margin-bottom: 0.9rem;
@@ -1742,4 +1758,89 @@ a.market-card:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ───────────── Fields shared by marketplace forms ───────────── */
+.market-palette :is(.market-book-panel, .market-actions) :is(select, textarea),
+.market-palette
+  :is(.market-book-panel, .market-actions)
+  input:not([type='radio'], [type='checkbox']) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.7rem;
+  background-color: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.market-palette :is(.market-book-panel, .market-actions) textarea {
+  min-height: 6rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+.market-palette select {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-color: var(--paper);
+  /* Chevron built from two gradients so it follows the theme colours. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--quiet) 50%),
+    linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.2rem) 52%,
+    calc(100% - 0.85rem) 52%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  color: var(--ink);
+  cursor: pointer;
+}
+.market-palette select:has(option[value='']:checked) {
+  color: var(--quiet);
+}
+.market-palette select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+.market-palette
+  :is(.market-book-panel, .market-actions)
+  :is(select, textarea, input):focus-visible {
+  border-color: var(--action);
+  outline: 2px solid color-mix(in srgb, var(--action) 40%, transparent);
+  outline-offset: 1px;
+}
+
+/* ───────────── Animated fold rows ───────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .market-listing-editor {
+    interpolate-size: allow-keywords;
+  }
+  .market-listing-editor::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size 260ms ease,
+      opacity 200ms ease,
+      content-visibility 260ms allow-discrete;
+  }
+  .market-listing-editor[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  /* Browsers without size interpolation still get a gentle reveal on open. */
+  @supports not (interpolate-size: allow-keywords) {
+    .market-listing-editor::details-content {
+      block-size: auto;
+    }
+    .market-listing-editor[open] > :not(summary) {
+      animation: market-fold-in 220ms ease;
+    }
+  }
+}
+@keyframes market-fold-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
 }

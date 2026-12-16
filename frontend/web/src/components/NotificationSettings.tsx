@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell } from 'lucide-react'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
@@ -22,14 +22,24 @@ const saveSettings = createServerFn({ method: 'POST' })
     return result.data
   })
 
+const queryKey = ['notification-settings']
+type Settings = Awaited<ReturnType<typeof getSettings>>
+
 export function NotificationSettings() {
-  const settings = useQuery({
-    queryKey: ['notification-settings'],
-    queryFn: () => getSettings(),
-  })
+  const client = useQueryClient()
+  const settings = useQuery({ queryKey, queryFn: () => getSettings() })
+  // Flip the switch immediately and save in the background; undo on failure.
   const save = useMutation({
     mutationFn: saveSettings,
-    onSuccess: () => settings.refetch(),
+    onMutate: async ({ data }) => {
+      await client.cancelQueries({ queryKey })
+      const previous = client.getQueryData<Settings>(queryKey)
+      if (previous) client.setQueryData(queryKey, { ...previous, ...data })
+      return { previous }
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) client.setQueryData(queryKey, context.previous)
+    },
   })
   if (!settings.data) return null
   const on = settings.data.email_updates
@@ -47,7 +57,6 @@ export function NotificationSettings() {
           aria-checked={on}
           aria-labelledby="notify-label"
           className="market-switch"
-          disabled={save.isPending}
           onClick={() => save.mutate({ data: { email_updates: !on } })}
         >
           <span />

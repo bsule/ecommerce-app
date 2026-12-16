@@ -241,6 +241,9 @@ class ServiceOffer(models.Model):
 class ServicePayment(models.Model):
     booking = models.OneToOneField(Booking, on_delete=models.PROTECT, related_name="payment")
     captured_cents = models.PositiveIntegerField()
+    stripe_session_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
+    stripe_intent_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
+    checkout_attempt = models.PositiveIntegerField(default=1)
     refunded_cents = models.PositiveIntegerField(default=0)
     paid_out_cents = models.PositiveIntegerField(default=0)
 

@@ -62,6 +62,8 @@ class ServicePaymentView(APIView):
                 return Response({"detail": "Sandbox payment declined."}, status=402)
             return Response(PaymentSnapshot(prior.payment).data)
         payment = ServicePayment.objects.filter(booking=booking).first()
+        if payment and payment.stripe_session_id:
+            raise Conflict("Use Stripe to manage this payment.")
         if action in ("charge", "decline"):
             if booking.status not in (Booking.Status.CONFIRMED, Booking.Status.COMPLETED):
                 raise Conflict("Only confirmed appointments can be paid.")

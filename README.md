@@ -120,3 +120,12 @@ To refresh external busy times in the local worker, add
 Name each file `<provider-slug>.ics`. Replace files to refresh the next 61 days.
 Use a valid empty calendar to clear a feed. Missing or unreadable files preserve
 the last successful import. Browser uploads and worker feeds are stored separately.
+
+To try Stripe-hosted appointment checkout locally, set `SERVICE_STRIPE_TEST_KEY`
+to a Stripe test secret key and `SERVICE_STRIPE_WEBHOOK_SECRET` to the signing
+secret from Stripe CLI forwarding to
+`http://127.0.0.1:8000/api/services/stripe-webhook/`. Set `SERVICE_WEB_ORIGIN`
+if the storefront runs somewhere other than `http://localhost:3000`.
+Test checkout appears under the confirmed customer's appointment. Live keys
+are rejected. Stripe-settled appointments appear in the same local journal,
+while the simulator remains available when no processor is configured.

@@ -322,6 +322,27 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/bookings/{id}/stripe-checkout/:
+    post:
+      operationId: bookings_stripe_checkout_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutLink'
+          description: ''
   /api/brands/:
     get:
       operationId: brands_list
@@ -2298,6 +2319,9 @@ components:
     BookingPayment:
       type: object
       properties:
+        processor_checkout:
+          type: boolean
+          readOnly: true
         captured_cents:
           type: integer
         refunded_cents:
@@ -2307,6 +2331,7 @@ components:
       required:
       - captured_cents
       - paid_out_cents
+      - processor_checkout
       - refunded_cents
     BookingSummary:
       type: object
@@ -2365,6 +2390,9 @@ components:
           - $ref: '#/components/schemas/BookingPayment'
           readOnly: true
           nullable: true
+        stripe_checkout_enabled:
+          type: boolean
+          readOnly: true
         service_address:
           type: string
           maxLength: 240
@@ -2391,6 +2419,7 @@ components:
       - scope
       - staff_name
       - start
+      - stripe_checkout_enabled
       - timezone
       - title
       - version
@@ -2691,6 +2720,14 @@ components:
       required:
       - email
       - shipping_address
+    CheckoutLink:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+      required:
+      - url
     EventSummary:
       type: object
       properties:

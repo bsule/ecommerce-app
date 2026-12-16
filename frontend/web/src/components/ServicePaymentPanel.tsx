@@ -28,6 +28,18 @@ const updatePayment = createServerFn({ method: 'POST' })
     return null
   })
 
+const startStripeCheckout = createServerFn({ method: 'POST' })
+  .validator(z.number().int())
+  .handler(async ({ data }) => {
+    const api = await sessionClient()
+    const result = await api.POST('/api/bookings/{id}/stripe-checkout/', {
+      params: { path: { id: data } },
+    })
+    if (!result.data)
+      throw new Error('Stripe test checkout could not be started.')
+    return result.data.url
+  })
+
 export function ServicePaymentPanel({
   booking,
   provider,
@@ -42,6 +54,10 @@ export function ServicePaymentPanel({
   const mutation = useMutation({
     mutationFn: updatePayment,
     onSuccess: () => router.invalidate(),
+  })
+  const checkout = useMutation({
+    mutationFn: startStripeCheckout,
+    onSuccess: (url) => window.location.assign(url),
   })
   const change = (
     action: 'charge' | 'decline' | 'refund' | 'payout',
@@ -71,7 +87,21 @@ export function ServicePaymentPanel({
         ) : (
           <p>No real money moves in sandbox mode.</p>
         )}
-        {canCharge && (
+        {canCharge && booking.stripe_checkout_enabled && (
+          <div className="market-actions">
+            <button
+              className="market-button"
+              disabled={checkout.isPending}
+              onClick={() => checkout.mutate({ data: booking.id })}
+            >
+              Open Stripe test checkout
+            </button>
+            {checkout.isError && (
+              <p role="alert">Stripe test checkout could not be started.</p>
+            )}
+          </div>
+        )}
+        {canCharge && !booking.stripe_checkout_enabled && (
           <div className="market-actions">
             <button
               className="market-button"
@@ -90,6 +120,7 @@ export function ServicePaymentPanel({
           </div>
         )}
         {staff &&
+          !payment?.processor_checkout &&
           payment &&
           payment.captured_cents > payment.refunded_cents &&
           !payment.paid_out_cents && (

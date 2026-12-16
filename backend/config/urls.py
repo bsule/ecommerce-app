@@ -35,10 +35,13 @@ from services.quote_views import (
     WithdrawOfferView,
 )
 from services.review_views import PublicReviewsView, ReportReviewView, VerifyReviewView
+from services.stripe_checkout import StripeAppointmentCheckout, StripeAppointmentWebhook
 from services.team_views import RemoveTeamMemberView, StaffCalendarView, TeamView
 from services.views import ServiceDetail, ServiceList
 
 urlpatterns = [
+    path("api/bookings/<int:pk>/stripe-checkout/", StripeAppointmentCheckout.as_view()),
+    path("api/services/stripe-webhook/", StripeAppointmentWebhook.as_view()),
     path("api/provider/<slug:slug>/team/<int:pk>/calendar/", StaffCalendarView.as_view()),
     path("api/provider/<slug:slug>/calendar/import/", CalendarImportView.as_view()),
     path("api/provider/<slug:slug>/team/", TeamView.as_view()),

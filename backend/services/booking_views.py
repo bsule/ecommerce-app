@@ -3,6 +3,7 @@ from datetime import timedelta
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -174,12 +175,22 @@ class AppointmentReview(serializers.Serializer):
 
 
 class BookingPayment(serializers.Serializer):
+    processor_checkout = serializers.SerializerMethodField()
+
+    def get_processor_checkout(self, payment) -> bool:
+        return bool(payment.stripe_session_id)
+
     captured_cents = serializers.IntegerField()
     refunded_cents = serializers.IntegerField()
     paid_out_cents = serializers.IntegerField()
 
 
 class BookingSummary(serializers.ModelSerializer):
+    stripe_checkout_enabled = serializers.SerializerMethodField()
+
+    def get_stripe_checkout_enabled(self, booking) -> bool:
+        return settings.SERVICE_STRIPE_TEST_KEY.startswith(("sk_test_", "rk_test_"))
+
     payment = BookingPayment(read_only=True, allow_null=True)
     review = serializers.SerializerMethodField()
 
@@ -231,6 +242,7 @@ class BookingSummary(serializers.ModelSerializer):
             "proposed_start",
             "proposed_deadline",
             "payment",
+            "stripe_checkout_enabled",
             "service_address",
             "events",
             "review",

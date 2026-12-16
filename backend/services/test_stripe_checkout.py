@@ -1,0 +1,102 @@
+import hashlib
+import hmac
+import json
+from datetime import timedelta
+from types import SimpleNamespace
+from unittest.mock import Mock
+from uuid import uuid4
+
+import pytest
+from django.core.management import call_command
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from .models import Booking, Listing, ServicePayment, ServicePaymentEvent
+
+
+@pytest.mark.django_db
+def test_test_checkout_signed_settlement_is_idempotent(settings, monkeypatch, django_user_model):
+    call_command("seed_services")
+    customer = django_user_model.objects.create_user(username="stripe-service")
+    listing = Listing.objects.get(slug="spoke-house-cleaning")
+    start = timezone.now() + timedelta(days=2)
+    booking = Booking.objects.create(
+        provider=listing.provider,
+        listing=listing,
+        customer=customer,
+        start=start,
+        requested_start=start,
+        end=start + timedelta(hours=1),
+        occupied_start=start,
+        occupied_end=start + timedelta(hours=1),
+        deadline=start,
+        status=Booking.Status.CONFIRMED,
+        title=listing.title,
+        scope=listing.scope,
+        price_cents=4500,
+        duration_minutes=60,
+        buffer_before=0,
+        buffer_after=0,
+        request_key=uuid4(),
+    )
+    sessions = Mock()
+    sessions.create.return_value = SimpleNamespace(
+        id="cs_test_example", livemode=False, url="https://checkout.stripe.com/test"
+    )
+    monkeypatch.setattr(
+        "services.stripe_checkout.stripe.StripeClient",
+        Mock(
+            return_value=SimpleNamespace(
+                v1=SimpleNamespace(checkout=SimpleNamespace(sessions=sessions))
+            )
+        ),
+    )
+    settings.SERVICE_STRIPE_TEST_KEY = "sk_live_forbidden"
+    settings.SERVICE_STRIPE_WEBHOOK_SECRET = "whsec_local_fixture"
+    client = APIClient()
+    client.force_authenticate(user=customer)
+    path = f"/api/bookings/{booking.pk}/stripe-checkout/"
+    assert client.post(path).status_code == 503
+    sessions.create.assert_not_called()
+    settings.SERVICE_STRIPE_TEST_KEY = "sk_test_fixture"
+    assert client.post(path).json()["url"] == "https://checkout.stripe.com/test"
+    assert ServicePayment.objects.get().captured_cents == 0
+
+    hook = "/api/services/stripe-webhook/"
+    event = {
+        "id": "evt_fixture",
+        "object": "event",
+        "type": "checkout.session.completed",
+        "livemode": False,
+        "data": {
+            "object": {
+                "object": "checkout.session",
+                "id": "cs_test_example",
+                "livemode": False,
+                "amount_total": 4500,
+                "currency": "usd",
+                "payment_status": "paid",
+                "payment_intent": "pi_test_example",
+            }
+        },
+    }
+    timestamp = int(timezone.now().timestamp())
+    payload = json.dumps(event)
+    signature = hmac.new(
+        settings.SERVICE_STRIPE_WEBHOOK_SECRET.encode(),
+        f"{timestamp}.{payload}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+    assert client.post(hook, payload, content_type="application/json").status_code == 400
+    for _ in range(2):
+        assert (
+            client.post(
+                hook,
+                payload,
+                content_type="application/json",
+                HTTP_STRIPE_SIGNATURE=f"t={timestamp},v1={signature}",
+            ).status_code
+            == 204
+        )
+    assert ServicePayment.objects.get().captured_cents == 4500
+    assert ServicePaymentEvent.objects.filter(action="charge").count() == 1

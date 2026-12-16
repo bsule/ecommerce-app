@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/{id}/stripe-checkout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_stripe_checkout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/brands/": {
         parameters: {
             query?: never;
@@ -1030,6 +1046,7 @@ export interface components {
             comment: string;
         };
         BookingPayment: {
+            readonly processor_checkout: boolean;
             captured_cents: number;
             refunded_cents: number;
             paid_out_cents: number;
@@ -1058,6 +1075,7 @@ export interface components {
             /** Format: date-time */
             proposed_deadline?: string | null;
             readonly payment: components["schemas"]["BookingPayment"] | null;
+            readonly stripe_checkout_enabled: boolean;
             service_address?: string;
             readonly events: components["schemas"]["EventSummary"][];
             readonly review: components["schemas"]["AppointmentReview"] | null;
@@ -1162,6 +1180,10 @@ export interface components {
             /** Format: email */
             email: string;
             shipping_address: components["schemas"]["AddressRequest"];
+        };
+        CheckoutLink: {
+            /** Format: uri */
+            url: string;
         };
         EventSummary: {
             readonly id: number;
@@ -2122,6 +2144,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    bookings_stripe_checkout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutLink"];
+                };
             };
         };
     };

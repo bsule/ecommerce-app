@@ -1355,6 +1355,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProviderListingEditor'
           description: ''
+  /api/provider/{slug}/team/:
+    get:
+      operationId: provider_team_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeamMember'
+          description: ''
+    put:
+      operationId: provider_team_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeamChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeamChangeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMember'
+          description: ''
+  /api/provider/{slug}/team/{id}/:
+    delete:
+      operationId: provider_team_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/provider/application/:
     get:
       operationId: provider_application_retrieve
@@ -4159,6 +4236,50 @@ components:
       required:
       - client_secret
       - order
+    TeamChangeRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/TeamChangeRoleEnum'
+      required:
+      - role
+      - username
+    TeamChangeRoleEnum:
+      enum:
+      - manager
+      - scheduler
+      type: string
+      description: |-
+        * `manager` - manager
+        * `scheduler` - scheduler
+    TeamMember:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/TeamMemberRoleEnum'
+      required:
+      - id
+      - username
+    TeamMemberRoleEnum:
+      enum:
+      - owner
+      - manager
+      - scheduler
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `manager` - Manager
+        * `scheduler` - Scheduler
     User:
       type: object
       properties:

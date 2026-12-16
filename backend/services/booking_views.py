@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .availability import occupied_interval, slots
-from .models import Booking, BookingEvent, CalendarDay, Listing, Provider
+from .models import Booking, BookingEvent, CalendarDay, Listing, Provider, ProviderMembership
 from .notifications import record_event
 from .views import PublicListingView
 
@@ -96,8 +96,11 @@ class CalendarSnapshot(serializers.Serializer):
     days = serializers.DictField(child=serializers.ListField(child=CalendarWindow()))
 
 
-def provider_for(user, slug, lock=False):
-    ids = Provider.objects.filter(memberships__user=user).values("id")
+def provider_for(user, slug, lock=False, roles=None):
+    members = ProviderMembership.objects.filter(user=user)
+    if roles is not None:
+        members = members.filter(role__in=roles)
+    ids = members.values("provider_id")
     providers = Provider.objects.select_for_update() if lock else Provider.objects.all()
     return get_object_or_404(providers.filter(pk__in=ids), slug=slug)
 
@@ -481,7 +484,7 @@ class ProviderListingsView(APIView):
     @extend_schema(request=ProviderListingEditor, responses={201: ProviderListingEditor})
     @transaction.atomic
     def post(self, request, slug):
-        provider = provider_for(request.user, slug, lock=True)
+        provider = provider_for(request.user, slug, lock=True, roles=("owner", "manager"))
         form = ProviderListingEditor(data=request.data)
         form.is_valid(raise_exception=True)
         form.save(provider=provider, slug=f"service-{uuid4().hex}", published=False)
@@ -494,7 +497,7 @@ class ProviderListingView(APIView):
     @extend_schema(request=ProviderListingEditor, responses=ProviderListingEditor)
     @transaction.atomic
     def patch(self, request, slug, listing_slug):
-        provider = provider_for(request.user, slug, lock=True)
+        provider = provider_for(request.user, slug, lock=True, roles=("owner", "manager"))
         listing = get_object_or_404(provider.listings, slug=listing_slug)
         form = ProviderListingEditor(listing, data=request.data, partial=True)
         form.is_valid(raise_exception=True)

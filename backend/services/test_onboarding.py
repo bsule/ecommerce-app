@@ -61,3 +61,27 @@ def test_application_return_approval_and_publication(django_user_model):
     client.force_authenticate(user=reviewer)
     assert client.get(url).status_code == 404
     assert client.patch(listing, {"published": False}, format="json").status_code == 404
+
+
+@pytest.mark.django_db
+def test_owner_can_grant_and_revoke_scheduler_access(django_user_model):
+    from .models import Provider
+
+    owner = django_user_model.objects.create_user(username="team-owner")
+    scheduler = django_user_model.objects.create_user(username="team-scheduler")
+    provider = Provider.objects.create(name="Team Bikes", slug="team-bikes", approved=True)
+    ProviderMembership.objects.create(provider=provider, user=owner, role="owner")
+    client = APIClient()
+    client.force_authenticate(user=owner)
+    team = "/api/provider/team-bikes/team/"
+    result = client.put(team, {"username": scheduler.username, "role": "scheduler"})
+    assert result.status_code == 200
+    member_id = result.json()["id"]
+    client.force_authenticate(user=scheduler)
+    assert client.get(team).status_code == 404
+    assert client.get("/api/provider/team-bikes/calendar/").status_code == 200
+    assert client.post("/api/provider/team-bikes/listings/", {}).status_code == 404
+    client.force_authenticate(user=owner)
+    assert client.delete(f"{team}{member_id}/").status_code == 204
+    client.force_authenticate(user=scheduler)
+    assert client.get("/api/provider/team-bikes/calendar/").status_code == 404

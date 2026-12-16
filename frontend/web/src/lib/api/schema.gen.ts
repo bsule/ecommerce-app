@@ -580,6 +580,38 @@ export interface paths {
         patch: operations["provider_listings_partial_update"];
         trace?: never;
     };
+    "/api/provider/{slug}/team/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_team_list"];
+        put: operations["provider_team_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/team/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["provider_team_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/provider/application/": {
         parameters: {
             query?: never;
@@ -1694,6 +1726,28 @@ export interface components {
             order: components["schemas"]["Order"];
             client_secret: string;
         };
+        TeamChangeRequest: {
+            username: string;
+            role: components["schemas"]["TeamChangeRoleEnum"];
+        };
+        /**
+         * @description * `manager` - manager
+         *     * `scheduler` - scheduler
+         * @enum {string}
+         */
+        TeamChangeRoleEnum: "manager" | "scheduler";
+        TeamMember: {
+            readonly id: number;
+            readonly username: string;
+            role?: components["schemas"]["TeamMemberRoleEnum"];
+        };
+        /**
+         * @description * `owner` - Owner
+         *     * `manager` - Manager
+         *     * `scheduler` - Scheduler
+         * @enum {string}
+         */
+        TeamMemberRoleEnum: "owner" | "manager" | "scheduler";
         User: {
             readonly id: number;
             /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
@@ -2873,6 +2927,75 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProviderListingEditor"];
                 };
+            };
+        };
+    };
+    provider_team_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMember"][];
+                };
+            };
+        };
+    };
+    provider_team_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamChangeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeamChangeRequest"];
+                "multipart/form-data": components["schemas"]["TeamChangeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMember"];
+                };
+            };
+        };
+    };
+    provider_team_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

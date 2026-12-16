@@ -73,6 +73,7 @@ def eligible(user, job):
         published=True,
         provider__approved=True,
         provider__memberships__user=user,
+        provider__memberships__role__in=("owner", "manager"),
         provider__coverage__zip_code=job.zip_code,
         category__iexact=job.category,
     )
@@ -121,7 +122,10 @@ class MatchingJobsView(APIView):
     @extend_schema(responses=MatchingJob(many=True))
     def get(self, request):
         listings = Listing.objects.filter(
-            published=True, provider__approved=True, provider__memberships__user=request.user
+            published=True,
+            provider__approved=True,
+            provider__memberships__user=request.user,
+            provider__memberships__role__in=("owner", "manager"),
         )
 
         matches = listings.filter(

@@ -24,7 +24,9 @@ def review_application(application_id, actor, status, reason):
             neighborhood=application.neighborhood,
             approved=True,
         )
-        ProviderMembership.objects.create(provider=provider, user=application.applicant)
+        ProviderMembership.objects.create(
+            provider=provider, user=application.applicant, role=ProviderMembership.Role.OWNER
+        )
         Coverage.objects.bulk_create(
             [Coverage(provider=provider, zip_code=zip_code) for zip_code in application.zip_codes]
         )

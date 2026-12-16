@@ -1,3 +1,4 @@
+import { ProviderTeam } from '@/components/ProviderTeam'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
@@ -163,6 +164,7 @@ function Workspace() {
           <p role="status">Calendar saved.</p>
         )}
       </section>
+      <ProviderTeam slug={provider} />
       <section className="market-listings">
         <h2>Appointment requests</h2>
         <ServiceAppointments

@@ -50,6 +50,12 @@ class Listing(models.Model):
 
 
 class ProviderMembership(models.Model):
+    class Role(models.TextChoices):
+        OWNER = "owner"
+        MANAGER = "manager"
+        SCHEDULER = "scheduler"
+
+    role = models.CharField(max_length=12, choices=Role.choices, default=Role.MANAGER)
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="memberships")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 

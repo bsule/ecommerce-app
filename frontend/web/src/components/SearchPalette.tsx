@@ -1,7 +1,7 @@
 import { useDebouncedValue } from '@tanstack/react-pacer'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Search } from 'lucide-react'
+import { ArrowRight, Search, X } from 'lucide-react'
 import { Price } from '@/components/ProductCard'
 import { useEffect, useRef, useState } from 'react'
 import { categoriesQuery, itemsQuery } from '@/lib/catalog'
@@ -25,6 +25,7 @@ export function SearchPalette() {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const resultList = useRef<HTMLUListElement>(null)
+  const pressedBackdrop = useRef(false)
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -90,7 +91,8 @@ export function SearchPalette() {
         type="button"
         aria-label="Search products"
         className="header-search"
-        onClick={() => {
+        onClick={(event) => {
+          event.currentTarget.focus()
           dialog.current?.showModal()
           setRecent(readRecent())
           setOpen(true)
@@ -103,22 +105,32 @@ export function SearchPalette() {
       </button>
       <dialog
         ref={dialog}
-        className="quick-dialog"
+        className="quick-dialog search-dialog"
         aria-labelledby="search-dialog-title"
         onClose={() => setOpen(false)}
+        onPointerDown={(event) => {
+          pressedBackdrop.current = event.target === event.currentTarget
+        }}
+        onClick={(event) => {
+          if (pressedBackdrop.current && event.target === event.currentTarget)
+            event.currentTarget.close()
+          pressedBackdrop.current = false
+        }}
       >
-        <div className="dialog-inner">
-          <button
-            className="dialog-close"
-            type="button"
-            aria-label="Close search"
-            onClick={() => dialog.current?.close()}
-          >
-            ×
-          </button>
-          <h2 id="search-dialog-title">Search products</h2>
+        <div className="dialog-inner search-dialog-inner">
+          <header className="search-dialog-header">
+            <h2 id="search-dialog-title">Search products</h2>
+            <button
+              className="dialog-close"
+              type="button"
+              aria-label="Close search"
+              onClick={() => dialog.current?.close()}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </header>
           <form
-            className="stack-form"
+            className="palette-form"
             onSubmit={(event) => {
               event.preventDefault()
               remember(query)
@@ -129,11 +141,13 @@ export function SearchPalette() {
               })
             }}
           >
-            <label>
-              Search catalog
+            <div className="palette-field">
+              <Search size={19} aria-hidden="true" />
               <input
                 ref={input}
                 type="search"
+                aria-label="Search catalog"
+                placeholder="Search by product or brand"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
@@ -145,7 +159,10 @@ export function SearchPalette() {
                   first.focus()
                 }}
               />
-            </label>
+            </div>
+            <button className="button" type="submit">
+              Search <ArrowRight size={16} aria-hidden="true" />
+            </button>
           </form>
           {!query.trim() && (
             <div className="search-links">
@@ -185,6 +202,7 @@ export function SearchPalette() {
                   </ul>
                 </>
               )}
+              <h3>Explore collections</h3>
               <nav aria-label="Popular collections">
                 <Link
                   to="/collections/$name"
@@ -288,17 +306,6 @@ export function SearchPalette() {
               </ul>
             </section>
           )}
-          <Link
-            className="button"
-            to="/search"
-            search={{ q: query.trim() || undefined }}
-            onClick={() => {
-              remember(query)
-              dialog.current?.close()
-            }}
-          >
-            View search results
-          </Link>
         </div>
       </dialog>
     </>

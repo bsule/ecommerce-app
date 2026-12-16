@@ -260,3 +260,17 @@ test('remembers submitted searches after reload and clears them on request', asy
     dialog.getByRole('heading', { name: 'Recent searches' }),
   ).toHaveCount(0)
 })
+
+test('dismisses search only when clicking outside the dialog', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: 'Search products' })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Search products' })
+  await dialog.getByRole('heading', { name: 'Search products' }).click()
+  await expect(dialog).toBeVisible()
+  await page.mouse.click(4, 4)
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+})

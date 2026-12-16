@@ -52,7 +52,7 @@ function Design() {
             <Button variant="destructive">Destructive</Button>
             <Button loading>Saving</Button>
           </div>
-          <div className="products">
+          <div className="my-4 grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Inputs</CardTitle>

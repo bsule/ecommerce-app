@@ -67,10 +67,10 @@ function Category() {
           void navigate({ search: next })
         }}
       />
-      <p>
+      <p className="catalog-count muted">
         {data.count} {data.count === 1 ? 'product' : 'products'}
       </p>
-      <h2>Products</h2>
+      {data.count === 0 && <p>No products match these filters.</p>}
       <div className="products">
         {data.results.map((item) => (
           <div key={item.id}>

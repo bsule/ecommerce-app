@@ -40,7 +40,7 @@ function Catalog() {
           void navigate({ search: next })
         }}
       />
-      <p className="muted">
+      <p className="catalog-count muted">
         {data.count} {data.count === 1 ? 'product' : 'products'}
       </p>
       <div className="products">

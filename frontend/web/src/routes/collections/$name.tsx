@@ -58,9 +58,10 @@ function Collection() {
   return (
     <main className="content collection">
       <h1>{collection.title}</h1>
-      <h2>
+      <p className="catalog-count muted">
         {data.count} {data.count === 1 ? 'product' : 'products'}
-      </h2>
+      </p>
+      {data.count === 0 && <p>No products in this collection yet.</p>}
       <div className="products">
         {data.results.map((item) => (
           <div key={item.id}>

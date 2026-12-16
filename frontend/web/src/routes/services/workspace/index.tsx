@@ -6,7 +6,7 @@ export const Route = createFileRoute('/services/workspace/')({
   loader: async () => {
     if (!(await getSession()))
       throw redirect({
-        to: '/login',
+        to: '/services/login',
         search: { redirect: '/services/workspace' },
       })
     return providerList()

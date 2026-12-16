@@ -99,9 +99,23 @@
 }
 .market-search label {
   padding: 0.35rem 0.5rem;
+  border-radius: 0.65rem;
   color: var(--quiet);
   font-size: 0.75rem;
   font-weight: 650;
+}
+.market-search label:focus-within {
+  background: color-mix(in srgb, var(--action) 9%, var(--panel));
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+.market-search input:focus-visible {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .market-search label:focus-within {
+    outline-color: Highlight;
+  }
 }
 .market-search input {
   display: block;
@@ -240,6 +254,13 @@ a.market-card:focus-visible {
   display: block;
   font-size: 2.25rem;
   margin-block: 0.45rem;
+}
+.market-booking-summary {
+  display: grid;
+}
+.market-booking-summary .market-button {
+  min-height: 2.75rem;
+  text-align: center;
 }
 .market-duration {
   margin-bottom: 1rem;
@@ -395,4 +416,40 @@ a.market-card:focus-visible {
   .market-search-date {
     grid-row: auto;
   }
+}
+
+.market :focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 4px;
+}
+.market-header a {
+  border-radius: 0.4rem;
+}
+.market-error {
+  display: grid;
+  place-items: center;
+  padding-block: clamp(2rem, 8vw, 6rem);
+}
+.market-error .market-card {
+  width: min(100%, 32rem);
+  padding: clamp(1.4rem, 5vw, 2.5rem);
+}
+.market-error-icon {
+  display: inline-grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--action);
+  border-radius: 0.8rem;
+  width: 3rem;
+  height: 3rem;
+}
+.market-error h1 {
+  font-size: clamp(1.65rem, 4vw, 2.3rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  margin-block: 1rem 0.65rem;
+}
+.market-error .market-actions {
+  align-items: center;
+  margin-top: 1.2rem;
 }

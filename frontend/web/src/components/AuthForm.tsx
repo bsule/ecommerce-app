@@ -10,9 +10,11 @@ import { signIn, signUp } from '@/lib/commerce'
 export function AuthForm({
   signup,
   destination,
+  marketplace = false,
 }: {
   signup?: boolean
   destination?: string
+  marketplace?: boolean
 }) {
   const router = useRouter()
   const navigate = useNavigate()
@@ -41,93 +43,108 @@ export function AuthForm({
       await client.resetQueries({ queryKey: ['cart'] })
       await router.invalidate()
       if (destination) await navigate({ href: destination })
-      else await navigate({ to: '/account' })
+      else
+        await navigate({
+          to: marketplace ? '/services/appointments' : '/account',
+        })
     },
   })
   return (
-    <main className="content collection">
-      <h1>{signup ? 'Create your account' : 'Sign in'}</h1>
-      <ClientOnly>
-        <form
-          className="stack-form"
-          onSubmit={(event) => {
-            event.preventDefault()
-            mutation.mutate(new FormData(event.currentTarget))
-          }}
-        >
-          <label>
-            Username
-            <input
-              required
-              name="username"
-              autoComplete="username"
-              maxLength={150}
-            />
-          </label>
-          {signup && (
-            <>
-              <label>
-                Email
-                <input
-                  required
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                />
-              </label>
-              <label>
-                First name
-                <input name="first_name" autoComplete="given-name" />
-              </label>
-              <label>
-                Last name
-                <input name="last_name" autoComplete="family-name" />
-              </label>
-            </>
-          )}
-          <label>
-            Password
-            <input
-              required
-              type="password"
-              name="password"
-              autoComplete={signup ? 'new-password' : 'current-password'}
-            />
-          </label>
-          {signup && (
+    <main
+      className={
+        marketplace ? 'market-main market-error' : 'content collection'
+      }
+    >
+      <section className={marketplace ? 'market-card' : undefined}>
+        <h1>{signup ? 'Create your account' : 'Sign in'}</h1>
+        <ClientOnly>
+          <form
+            className="stack-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              mutation.mutate(new FormData(event.currentTarget))
+            }}
+          >
             <label>
-              Confirm password
+              Username
+              <input
+                required
+                name="username"
+                autoComplete="username"
+                maxLength={150}
+              />
+            </label>
+            {signup && (
+              <>
+                <label>
+                  Email
+                  <input
+                    required
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                  />
+                </label>
+                <label>
+                  First name
+                  <input name="first_name" autoComplete="given-name" />
+                </label>
+                <label>
+                  Last name
+                  <input name="last_name" autoComplete="family-name" />
+                </label>
+              </>
+            )}
+            <label>
+              Password
               <input
                 required
                 type="password"
-                name="password2"
-                autoComplete="new-password"
+                name="password"
+                autoComplete={signup ? 'new-password' : 'current-password'}
               />
             </label>
-          )}
-          {(mutation.data?.error || mutation.error) && (
-            <p role="alert">
-              {mutation.data?.error ?? 'Please check the form and try again.'}
-            </p>
-          )}
-          <button
-            type="submit"
-            className="button"
-            disabled={mutation.isPending}
-          >
-            {signup ? 'Create account' : 'Sign in'}
-          </button>
-          {signup ? (
-            <Link to="/login" search={{ redirect: destination }}>
-              Already have an account? Sign in
-            </Link>
-          ) : (
-            <Link to="/signup" search={{ redirect: destination }}>
-              Create an account
-            </Link>
-          )}
-        </form>
-      </ClientOnly>
+            {signup && (
+              <label>
+                Confirm password
+                <input
+                  required
+                  type="password"
+                  name="password2"
+                  autoComplete="new-password"
+                />
+              </label>
+            )}
+            {(mutation.data?.error || mutation.error) && (
+              <p role="alert">
+                {mutation.data?.error ?? 'Please check the form and try again.'}
+              </p>
+            )}
+            <button
+              type="submit"
+              className={marketplace ? 'market-button' : 'button'}
+              disabled={mutation.isPending}
+            >
+              {signup ? 'Create account' : 'Sign in'}
+            </button>
+            {signup ? (
+              <Link
+                to={marketplace ? '/services/login' : '/login'}
+                search={{ redirect: destination }}
+              >
+                Already have an account? Sign in
+              </Link>
+            ) : (
+              <Link
+                to={marketplace ? '/services/signup' : '/signup'}
+                search={{ redirect: destination }}
+              >
+                Create an account
+              </Link>
+            )}
+          </form>
+        </ClientOnly>
+      </section>
     </main>
   )
 }

@@ -1,18 +1,20 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { ServiceAppointments } from '@/components/ServiceAppointments'
 import { customerBookings } from '@/lib/appointments'
-import { getSession } from '@/lib/commerce'
+import { MarketplaceError } from '@/components/MarketplaceError'
 
 export const Route = createFileRoute('/services/appointments')({
   loader: async () => {
-    if (!(await getSession()))
+    const appointments = await customerBookings()
+    if (!appointments)
       throw redirect({
-        to: '/login',
+        to: '/services/login',
         search: { redirect: '/services/appointments' },
       })
-    return customerBookings()
+    return appointments
   },
   component: Appointments,
+  errorComponent: () => <MarketplaceError title="Appointments couldn’t load" />,
 })
 
 function Appointments() {

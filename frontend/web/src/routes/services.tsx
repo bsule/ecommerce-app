@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
-import { ArrowUpRight, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
+import { MarketplaceError } from '@/components/MarketplaceError'
 import styles from '@/styles/services.css?url'
 
 export const Route = createFileRoute('/services')({
@@ -7,6 +8,11 @@ export const Route = createFileRoute('/services')({
     links: [{ rel: 'stylesheet', href: styles }],
   }),
   component: ServicesLayout,
+  errorComponent: () => (
+    <div className="market">
+      <MarketplaceError />
+    </div>
+  ),
 })
 
 function ServicesLayout() {
@@ -21,9 +27,6 @@ function ServicesLayout() {
           <Link to="/services/workspace">Provider workspace</Link>
           <Link to="/services" hash="listings">
             Browse services
-          </Link>
-          <Link to="/" search={{ shop: true }} className="market-shop">
-            Electronics shop <ArrowUpRight size={15} />
           </Link>
         </nav>
       </header>

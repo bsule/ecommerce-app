@@ -14,7 +14,7 @@ export const Route = createFileRoute('/services/workspace/$provider')({
   loader: async ({ params }) => {
     if (!(await getSession()))
       throw redirect({
-        to: '/login',
+        to: '/services/login',
         search: {
           redirect: `/services/workspace/${encodeURIComponent(params.provider)}`,
         },

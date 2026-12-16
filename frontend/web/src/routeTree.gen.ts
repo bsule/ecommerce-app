@@ -36,6 +36,8 @@ import { Route as ProductsSlugRouteImport } from './routes/products/$slug'
 import { Route as ServicesIndexRouteImport } from './routes/services/index'
 import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
 import { Route as ServicesAppointmentsRouteImport } from './routes/services/appointments'
+import { Route as ServicesLoginRouteImport } from './routes/services/login'
+import { Route as ServicesSignupRouteImport } from './routes/services/signup'
 import { Route as ServicesSlugBookRouteImport } from './routes/services/$slug.book'
 import { Route as ServicesWorkspaceIndexRouteImport } from './routes/services/workspace/index'
 import { Route as ServicesWorkspaceProviderRouteImport } from './routes/services/workspace/$provider'
@@ -175,6 +177,16 @@ const ServicesAppointmentsRoute = ServicesAppointmentsRouteImport.update({
   path: '/appointments',
   getParentRoute: () => ServicesRoute,
 } as any)
+const ServicesLoginRoute = ServicesLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesSignupRoute = ServicesSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => ServicesRoute,
+} as any)
 const ServicesSlugBookRoute = ServicesSlugBookRouteImport.update({
   id: '/book',
   path: '/book',
@@ -218,6 +230,8 @@ export interface FileRoutesByFullPath {
   '/products/$slug': typeof ProductsSlugRoute
   '/services/$slug': typeof ServicesSlugRouteWithChildren
   '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/login': typeof ServicesLoginRoute
+  '/services/signup': typeof ServicesSignupRoute
   '/admin/': typeof AdminIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
@@ -248,6 +262,8 @@ export interface FileRoutesByTo {
   '/products/$slug': typeof ProductsSlugRoute
   '/services/$slug': typeof ServicesSlugRouteWithChildren
   '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/login': typeof ServicesLoginRoute
+  '/services/signup': typeof ServicesSignupRoute
   '/admin': typeof AdminIndexRoute
   '/services': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
@@ -281,6 +297,8 @@ export interface FileRoutesById {
   '/products/$slug': typeof ProductsSlugRoute
   '/services/$slug': typeof ServicesSlugRouteWithChildren
   '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/login': typeof ServicesLoginRoute
+  '/services/signup': typeof ServicesSignupRoute
   '/admin/': typeof AdminIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
@@ -315,6 +333,8 @@ export interface FileRouteTypes {
     | '/products/$slug'
     | '/services/$slug'
     | '/services/appointments'
+    | '/services/login'
+    | '/services/signup'
     | '/admin/'
     | '/services/'
     | '/services/$slug/book'
@@ -345,6 +365,8 @@ export interface FileRouteTypes {
     | '/products/$slug'
     | '/services/$slug'
     | '/services/appointments'
+    | '/services/login'
+    | '/services/signup'
     | '/admin'
     | '/services'
     | '/services/$slug/book'
@@ -377,6 +399,8 @@ export interface FileRouteTypes {
     | '/products/$slug'
     | '/services/$slug'
     | '/services/appointments'
+    | '/services/login'
+    | '/services/signup'
     | '/admin/'
     | '/services/'
     | '/services/$slug/book'
@@ -599,6 +623,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesAppointmentsRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/services/login': {
+      id: '/services/login'
+      path: '/login'
+      fullPath: '/services/login'
+      preLoaderRoute: typeof ServicesLoginRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/signup': {
+      id: '/services/signup'
+      path: '/signup'
+      fullPath: '/services/signup'
+      preLoaderRoute: typeof ServicesSignupRouteImport
+      parentRoute: typeof ServicesRoute
+    }
     '/services/$slug/book': {
       id: '/services/$slug/book'
       path: '/book'
@@ -652,6 +690,8 @@ const ServicesSlugRouteWithChildren = ServicesSlugRoute._addFileChildren(
 interface ServicesRouteChildren {
   ServicesSlugRoute: typeof ServicesSlugRouteWithChildren
   ServicesAppointmentsRoute: typeof ServicesAppointmentsRoute
+  ServicesLoginRoute: typeof ServicesLoginRoute
+  ServicesSignupRoute: typeof ServicesSignupRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   ServicesWorkspaceProviderRoute: typeof ServicesWorkspaceProviderRoute
   ServicesWorkspaceIndexRoute: typeof ServicesWorkspaceIndexRoute
@@ -660,6 +700,8 @@ interface ServicesRouteChildren {
 const ServicesRouteChildren: ServicesRouteChildren = {
   ServicesSlugRoute: ServicesSlugRouteWithChildren,
   ServicesAppointmentsRoute: ServicesAppointmentsRoute,
+  ServicesLoginRoute: ServicesLoginRoute,
+  ServicesSignupRoute: ServicesSignupRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   ServicesWorkspaceProviderRoute: ServicesWorkspaceProviderRoute,
   ServicesWorkspaceIndexRoute: ServicesWorkspaceIndexRoute,

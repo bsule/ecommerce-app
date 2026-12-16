@@ -41,13 +41,14 @@ function ServiceDetail() {
               ))}
           </ul>
         </section>
-        <aside className="market-card">
+        <aside className="market-card market-booking-summary">
           <p className="market-provider">{data.provider}</p>
           <strong className="market-detail-price">
             {servicePrice.format(data.price_cents / 100)}
           </strong>
           <p className="market-duration">
-            <Clock3 size={17} /> {data.duration_minutes} min · Drop-off
+            <Clock3 size={17} aria-hidden="true" />{' '}
+            <span>{data.duration_minutes} min · Drop-off</span>
           </p>
           <Link
             className="market-button"

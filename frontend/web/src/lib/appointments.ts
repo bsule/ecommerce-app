@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { django } from '@/server/django.server'
-import { sessionClient } from '@/server/session.server'
+import { forgetSession, sessionClient } from '@/server/session.server'
 
 const slug = z.string().min(1)
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -25,6 +25,10 @@ export const availability = createServerFn()
 export const customerBookings = createServerFn().handler(async () => {
   const api = await sessionClient()
   const result = await api.GET('/api/bookings/')
+  if (result.response.status === 401) {
+    forgetSession()
+    return null
+  }
   if (!result.data) throw new Error('Appointments could not be loaded.')
   return { bookings: result.data, now: Date.now() }
 })

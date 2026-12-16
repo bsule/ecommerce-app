@@ -14,7 +14,7 @@ export const Route = createFileRoute('/services/$slug/book')({
   loader: async ({ params, context }) => {
     if (!(await getSession()))
       throw redirect({
-        to: '/login',
+        to: '/services/login',
         search: {
           redirect: `/services/${encodeURIComponent(params.slug)}/book`,
         },

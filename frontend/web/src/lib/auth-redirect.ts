@@ -6,3 +6,13 @@ const internalDestination =
 export const authSearch = z.object({
   redirect: z.string().regex(internalDestination).optional().catch(undefined),
 })
+
+export const marketplaceAuthSearch = z.object({
+  redirect: z
+    .string()
+    .regex(
+      /^\/services\/(?:appointments|workspace(?:\/[A-Za-z0-9_-]+)?|[A-Za-z0-9_-]+\/book)$/,
+    )
+    .optional()
+    .catch(undefined),
+})

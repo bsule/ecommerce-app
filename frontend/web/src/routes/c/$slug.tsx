@@ -88,6 +88,7 @@ function Category() {
             to="/c/$slug"
             params={{ slug }}
             search={{ ...search, page }}
+            viewTransition
             activeOptions={{ exact: true, explicitUndefined: true }}
             aria-current={label === data.page ? 'page' : undefined}
           >

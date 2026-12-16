@@ -11,6 +11,7 @@ export function getRouter() {
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
+    defaultViewTransition: true,
     defaultPendingComponent: () => (
       <main className="content collection">
         <p className="route-loading" role="status">

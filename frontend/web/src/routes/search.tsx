@@ -84,6 +84,7 @@ function Catalog() {
             to="/search"
 
             search={{ ...filters, page: page === 1 ? undefined : page }}
+            viewTransition
             activeOptions={{ exact: true, explicitUndefined: true }}
             aria-current={label === data.page ? 'page' : undefined}
           >

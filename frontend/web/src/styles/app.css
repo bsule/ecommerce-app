@@ -1088,6 +1088,7 @@ button:disabled {
 /* Catalog controls share the same surfaces and focus treatment as the cards. */
 .filters {
   align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 1rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
@@ -1114,9 +1115,25 @@ button:disabled {
 .filters .button {
   justify-content: center;
 }
-@media (min-width: 900px) {
+@media (min-width: 640px) {
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1050px) {
+  .filters {
+    display: flex;
+  }
+  .filters :is(input[type='number'], select) {
+    flex: 1;
+    width: 0;
+  }
   .filters input[type='search'] {
-    grid-column: span 2;
+    flex: 1.7;
+    width: 0;
+  }
+  .filters > label {
+    white-space: nowrap;
   }
 }
 .save-controls {

@@ -79,6 +79,7 @@ function Collection() {
             to="/collections/$name"
             params={{ name }}
             search={{ page: page === 1 ? undefined : page }}
+            activeOptions={{ exact: true, explicitUndefined: true }}
             aria-current={label === data.page ? 'page' : undefined}
           >
             {label}

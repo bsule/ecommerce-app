@@ -243,6 +243,11 @@ test('walks from the mobile catalog to the next page with keyboard controls', as
   await expect(
     page
       .getByRole('navigation', { name: 'Product pages' })
+      .locator('[aria-current="page"]'),
+  ).toHaveCount(1)
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Product pages' })
       .getByRole('link', { name: '2' }),
   ).toHaveAttribute('aria-current', 'page')
 })

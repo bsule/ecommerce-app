@@ -9,9 +9,13 @@ from .models import (
     ApplicationEvent,
     Booking,
     BookingEvent,
+    BookingIssue,
     CalendarDay,
     Coverage,
     Listing,
+    ListingReport,
+    ProcessorEvent,
+    ProcessorRefund,
     Provider,
     ProviderApplication,
     ProviderMembership,
@@ -166,7 +170,33 @@ class ServiceReviewReportAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
 
-@admin.register(Booking, BookingEvent, ServicePayment, ServicePaymentEvent)
+class ReadOnlyAudit(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Booking)
+class BookingAuditAdmin(ReadOnlyAudit):
+    # Customer notes, addresses and private instructions stay out of the admin.
+    # Staff work from the marketplace staff page, which never shows them.
+    exclude = ("notes", "service_address", "instructions", "request_key")
+    list_display = ("pk", "title", "provider", "status", "start")
+    list_filter = ("status",)
+    search_fields = ("=id", "provider__name", "customer__username")
+
+
+@admin.register(ListingReport, BookingIssue, ProcessorRefund, ProcessorEvent)
+class OperationsAuditAdmin(ReadOnlyAudit):
+    pass
+
+
+@admin.register(BookingEvent, ServicePayment, ServicePaymentEvent)
 class AppointmentAuditAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False

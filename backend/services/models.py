@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Provider(models.Model):
@@ -148,6 +149,10 @@ class Booking(models.Model):
             ),
         ]
         indexes = [models.Index(fields=["provider", "status", "start"])]
+        permissions = [
+            ("view_marketplace_operations", "Can view marketplace staff queues"),
+            ("manage_marketplace_operations", "Can act on marketplace staff queues"),
+        ]
 
 
 class BookingEvent(models.Model):
@@ -286,8 +291,25 @@ class ServiceOffer(models.Model):
 
 
 class ServicePayment(models.Model):
+    class PayoutStatus(models.TextChoices):
+        NONE = "none"
+        PENDING = "pending"
+        PAID = "paid"
+        FAILED = "failed"
+        REVERSED = "reversed"
+
     booking = models.OneToOneField(Booking, on_delete=models.PROTECT, related_name="payment")
     captured_cents = models.PositiveIntegerField()
+    platform_fee_cents = models.PositiveIntegerField(
+        default=0, help_text="Localstead's fee, kept when the provider is paid out."
+    )
+    payout_status = models.CharField(
+        max_length=10, choices=PayoutStatus.choices, default=PayoutStatus.NONE
+    )
+    payout_failure = models.CharField(max_length=400, blank=True)
+    charge_failure = models.CharField(
+        max_length=200, blank=True, help_text="Why the last checkout attempt did not complete."
+    )
     stripe_session_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
     stripe_intent_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
     stripe_transfer_pending_cents = models.PositiveIntegerField(default=0)
@@ -305,6 +327,7 @@ class ServicePaymentEvent(models.Model):
     key = models.UUIDField(unique=True)
     action = models.CharField(max_length=12)
     amount_cents = models.PositiveIntegerField()
+    note = models.CharField(max_length=400, blank=True, help_text="Staff reason for overrides.")
     created_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -357,6 +380,8 @@ class ProcessorRefund(models.Model):
     key = models.UUIDField(unique=True)
     stripe_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
     status = models.CharField(max_length=20, default="starting")
+    reason = models.CharField(max_length=400, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
 
 
 class ProviderProcessorAccount(models.Model):
@@ -364,3 +389,59 @@ class ProviderProcessorAccount(models.Model):
         Provider, on_delete=models.PROTECT, related_name="processor_account"
     )
     stripe_id = models.CharField(max_length=200, unique=True)
+
+
+class ListingReport(models.Model):
+    """A customer or provider flags a public listing for staff review."""
+
+    listing = models.ForeignKey(Listing, on_delete=models.PROTECT, related_name="reports")
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    reason = models.CharField(max_length=400)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    resolution = models.CharField(max_length=400, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["listing", "reporter"],
+                condition=models.Q(resolved_at__isnull=True),
+                name="services_one_open_listing_report",
+            ),
+        ]
+
+
+class BookingIssue(models.Model):
+    """A problem a customer or provider raises about an appointment. Staff resolve it."""
+
+    class Kind(models.TextChoices):
+        NO_SHOW = "no_show"
+        QUALITY = "quality"
+        PAYMENT = "payment"
+        WRONG_STATUS = "wrong_status"
+        OTHER = "other"
+
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="issues")
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=14, choices=Kind.choices)
+    description = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    resolution = models.CharField(max_length=400, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["resolved_at", "created_at"])]
+
+
+class ProcessorEvent(models.Model):
+    """Stripe webhook events already handled, so redelivered events are ignored."""
+
+    stripe_id = models.CharField(max_length=200, unique=True)
+    type = models.CharField(max_length=80)
+    received_at = models.DateTimeField(auto_now_add=True)

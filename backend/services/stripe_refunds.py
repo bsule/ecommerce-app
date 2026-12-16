@@ -6,12 +6,12 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .booking_views import Conflict
 from .models import Booking, ProcessorRefund, ServicePayment, ServicePaymentEvent
+from .permissions import CanManageMarketplace
 from .stripe_checkout import ProcessorUnavailable, test_client
 
 TERMINAL = {"succeeded", "failed", "canceled"}
@@ -20,6 +20,9 @@ TERMINAL = {"succeeded", "failed", "canceled"}
 class RefundWrite(serializers.Serializer):
     amount_cents = serializers.IntegerField(min_value=1)
     key = serializers.UUIDField()
+    reason = serializers.CharField(
+        max_length=400, help_text="Why staff are refunding. Recorded in the payment journal."
+    )
 
 
 class RefundStatus(serializers.Serializer):
@@ -27,7 +30,7 @@ class RefundStatus(serializers.Serializer):
 
 
 @transaction.atomic
-def reserve_refund(actor, booking_id, key, amount_cents):
+def reserve_refund(actor, booking_id, key, amount_cents, reason=""):
     booking = get_object_or_404(Booking.objects.select_for_update(), pk=booking_id)
     payment = get_object_or_404(ServicePayment, booking=booking, stripe_intent_id__isnull=False)
     prior = ProcessorRefund.objects.filter(key=key).first()
@@ -56,6 +59,7 @@ def reserve_refund(actor, booking_id, key, amount_cents):
         actor=actor,
         key=key,
         amount_cents=amount_cents,
+        reason=reason,
     )
 
 
@@ -100,12 +104,13 @@ def settle_refund(refund):
             key=row.key,
             action="refund",
             amount_cents=row.amount_cents,
+            note=row.reason,
         )
     return row
 
 
 class StripeAppointmentRefund(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanManageMarketplace]
 
     @extend_schema(request=RefundWrite, responses=RefundStatus)
     def post(self, request, pk):

@@ -7,6 +7,7 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
+from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -112,6 +113,7 @@ def test_test_checkout_signed_settlement_is_idempotent(settings, monkeypatch, dj
         metadata={},
     )
     staff = django_user_model.objects.create_user(username="stripe-refund-staff", is_staff=True)
+    staff.groups.add(Group.objects.get(name="Marketplace operations"))
     refund_key = str(uuid4())
     refund.metadata["localstead_refund"] = refund_key
     refunds.create.return_value = refund
@@ -120,12 +122,13 @@ def test_test_checkout_signed_settlement_is_idempotent(settings, monkeypatch, dj
         "services.stripe_refunds.test_client", lambda: SimpleNamespace(refunds=refunds)
     )
     refund_path = f"/api/bookings/{booking.pk}/stripe-refund/"
-    body = {"key": refund_key, "amount_cents": 1200}
+    body = {"key": refund_key, "amount_cents": 1200, "reason": "Customer goodwill"}
     assert client.post(refund_path, body).status_code == 403
     client.force_authenticate(user=staff)
     assert client.post(refund_path, body).json()["status"] == "pending"
     assert ServicePayment.objects.get().refunded_cents == 0
-    assert client.post(refund_path, {"key": str(uuid4()), "amount_cents": 100}).status_code == 409
+    other = {"key": str(uuid4()), "amount_cents": 100, "reason": "Second refund"}
+    assert client.post(refund_path, other).status_code == 409
     refund.status = "succeeded"
     assert client.post(refund_path, body).json()["status"] == "succeeded"
     assert client.post(refund_path, body).json()["status"] == "succeeded"
@@ -153,7 +156,7 @@ def test_test_checkout_signed_settlement_is_idempotent(settings, monkeypatch, dj
     connect.transfers.create.return_value = SimpleNamespace(
         id="tr_test_fixture",
         livemode=False,
-        amount=3300,
+        amount=2970,
         currency="usd",
         destination=remote.id,
     )
@@ -171,7 +174,8 @@ def test_test_checkout_signed_settlement_is_idempotent(settings, monkeypatch, dj
     assert client.post(transfer_path).status_code == 409
     booking.status = Booking.Status.COMPLETED
     booking.save(update_fields=["status"])
-    assert client.post(transfer_path).json()["paid_out_cents"] == 3300
-    assert client.post(transfer_path).json()["paid_out_cents"] == 3300
+    # 4500 - 1200 refunded = 3300 held; the provider receives it minus the 330 fee.
+    assert client.post(transfer_path).json()["paid_out_cents"] == 2970
+    assert client.post(transfer_path).json()["paid_out_cents"] == 2970
     connect.transfers.create.assert_called_once()
     assert ServicePaymentEvent.objects.filter(action="payout").count() == 1

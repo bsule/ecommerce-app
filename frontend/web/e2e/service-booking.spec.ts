@@ -141,24 +141,34 @@ test('customer accepts a private in-home quote and pays in the local sandbox', a
     await expect(page.getByText(/Paid \$60 · Refunded \$0/)).toBeVisible()
 
     await dashboard.goto(
-      new URL('/services/workspace/spoke-house', page.url()).href,
+      new URL(
+        `/services/staff?queue=bookings&show=all&q=${username}`,
+        page.url(),
+      ).href,
+    )
+    const heading = await dashboard
+      .locator('article .market-provider')
+      .first()
+      .textContent()
+    const bookingId = heading?.match(/#(\d+)/)?.[1]
+    expect(bookingId).toBeTruthy()
+    await dashboard.goto(
+      new URL('/services/staff?queue=payments&show=all', page.url()).href,
     )
     const appointment = dashboard
       .locator('article')
-      .filter({ hasText: address })
-      .filter({ hasText: /confirmed/ })
-    const payment = appointment
-      .getByText('Sandbox payment · $60', { exact: true })
-      .first()
-    await payment.click()
-    await appointment.getByLabel('Refund amount (USD)').first().fill('12')
+      .filter({ hasText: `Appointment #${bookingId} ·` })
+    await appointment.getByLabel('Refund amount (USD)').fill('12')
+    await appointment
+      .getByLabel('Reason (required)')
+      .fill('Partial refund: one item skipped')
     await appointment
       .getByRole('button', { name: 'Refund', exact: true })
-      .first()
       .click()
+    await expect(appointment.getByText(/Refunded \$12/)).toBeVisible()
     await expect(
-      appointment.getByText(/Paid \$60 · Refunded \$12/),
-    ).toBeVisible()
+      appointment.getByText(/Partial refund: one item skipped/),
+    ).toBeAttached()
     await page.reload()
     await page.getByText('Sandbox payment · $60', { exact: true }).click()
     await expect(page.getByText(/Paid \$60 · Refunded \$12/)).toBeVisible()

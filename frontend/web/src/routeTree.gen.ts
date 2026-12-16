@@ -40,6 +40,7 @@ import { Route as ServicesAppointmentsRouteImport } from './routes/services/appo
 import { Route as ServicesJobsRouteImport } from './routes/services/jobs'
 import { Route as ServicesLoginRouteImport } from './routes/services/login'
 import { Route as ServicesSignupRouteImport } from './routes/services/signup'
+import { Route as ServicesStaffRouteImport } from './routes/services/staff'
 import { Route as ServicesSlugBookRouteImport } from './routes/services/$slug.book'
 import { Route as ServicesWorkspaceIndexRouteImport } from './routes/services/workspace/index'
 import { Route as ServicesWorkspaceProviderRouteImport } from './routes/services/workspace/$provider'
@@ -201,6 +202,11 @@ const ServicesSignupRoute = ServicesSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => ServicesRoute,
 } as any)
+const ServicesStaffRoute = ServicesStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => ServicesRoute,
+} as any)
 const ServicesSlugBookRoute = ServicesSlugBookRouteImport.update({
   id: '/book',
   path: '/book',
@@ -260,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/services/jobs': typeof ServicesJobsRoute
   '/services/login': typeof ServicesLoginRoute
   '/services/signup': typeof ServicesSignupRoute
+  '/services/staff': typeof ServicesStaffRoute
   '/admin/': typeof AdminIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
@@ -296,6 +303,7 @@ export interface FileRoutesByTo {
   '/services/jobs': typeof ServicesJobsRoute
   '/services/login': typeof ServicesLoginRoute
   '/services/signup': typeof ServicesSignupRoute
+  '/services/staff': typeof ServicesStaffRoute
   '/admin': typeof AdminIndexRoute
   '/services': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
@@ -335,6 +343,7 @@ export interface FileRoutesById {
   '/services/jobs': typeof ServicesJobsRoute
   '/services/login': typeof ServicesLoginRoute
   '/services/signup': typeof ServicesSignupRoute
+  '/services/staff': typeof ServicesStaffRoute
   '/admin/': typeof AdminIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/services/$slug/book': typeof ServicesSlugBookRoute
@@ -375,6 +384,7 @@ export interface FileRouteTypes {
     | '/services/jobs'
     | '/services/login'
     | '/services/signup'
+    | '/services/staff'
     | '/admin/'
     | '/services/'
     | '/services/$slug/book'
@@ -411,6 +421,7 @@ export interface FileRouteTypes {
     | '/services/jobs'
     | '/services/login'
     | '/services/signup'
+    | '/services/staff'
     | '/admin'
     | '/services'
     | '/services/$slug/book'
@@ -449,6 +460,7 @@ export interface FileRouteTypes {
     | '/services/jobs'
     | '/services/login'
     | '/services/signup'
+    | '/services/staff'
     | '/admin/'
     | '/services/'
     | '/services/$slug/book'
@@ -701,6 +713,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesSignupRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/services/staff': {
+      id: '/services/staff'
+      path: '/staff'
+      fullPath: '/services/staff'
+      preLoaderRoute: typeof ServicesStaffRouteImport
+      parentRoute: typeof ServicesRoute
+    }
     '/services/$slug/book': {
       id: '/services/$slug/book'
       path: '/book'
@@ -787,6 +806,7 @@ interface ServicesRouteChildren {
   ServicesJobsRoute: typeof ServicesJobsRoute
   ServicesLoginRoute: typeof ServicesLoginRoute
   ServicesSignupRoute: typeof ServicesSignupRoute
+  ServicesStaffRoute: typeof ServicesStaffRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   ServicesWorkspaceProviderRoute: typeof ServicesWorkspaceProviderRouteWithChildren
   ServicesWorkspaceIndexRoute: typeof ServicesWorkspaceIndexRoute
@@ -800,6 +820,7 @@ const ServicesRouteChildren: ServicesRouteChildren = {
   ServicesJobsRoute: ServicesJobsRoute,
   ServicesLoginRoute: ServicesLoginRoute,
   ServicesSignupRoute: ServicesSignupRoute,
+  ServicesStaffRoute: ServicesStaffRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   ServicesWorkspaceProviderRoute: ServicesWorkspaceProviderRouteWithChildren,
   ServicesWorkspaceIndexRoute: ServicesWorkspaceIndexRoute,

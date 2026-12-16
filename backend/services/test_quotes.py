@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 import pytest
+from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -86,11 +87,23 @@ def test_customer_accepts_only_the_current_offer(django_user_model, monkeypatch)
     charge = {"action": "charge", "key": str(uuid4())}
     assert client.post(payment, charge).json()["captured_cents"] == 6000
     assert client.post(payment, charge).json()["captured_cents"] == 6000
-    refund = {"action": "refund", "key": str(uuid4()), "amount_cents": 1200}
+    refund = {
+        "action": "refund",
+        "key": str(uuid4()),
+        "amount_cents": 1200,
+        "reason": "Partial refund for a missed item",
+    }
     assert client.post(payment, refund).status_code == 403
     member.is_staff = True
     member.save(update_fields=["is_staff"])
     client.force_authenticate(user=member)
+    # Staff status alone is not enough: refunds need the operations role.
+    assert client.post(payment, refund).status_code == 403
+    member.groups.add(Group.objects.get(name="Marketplace operations"))
+    member = type(member).objects.get(pk=member.pk)
+    client.force_authenticate(user=member)
+    no_reason = {**refund, "key": str(uuid4()), "reason": ""}
+    assert client.post(payment, no_reason).status_code == 400
     assert client.post(payment, refund).json()["refunded_cents"] == 1200
     assert client.post(payment, refund).json()["refunded_cents"] == 1200
     payout = {"action": "payout", "key": str(uuid4())}
@@ -100,10 +113,13 @@ def test_customer_accepts_only_the_current_offer(django_user_model, monkeypatch)
     with monkeypatch.context() as clock:
         clock.setattr(timezone, "now", lambda: booking.end + timedelta(minutes=1))
         assert client.post(action, {"action": "complete", "version": 1}).status_code == 200
-    assert client.post(payment, payout).json()["paid_out_cents"] == 4800
+    paid = client.post(payment, payout).json()
+    # 6000 captured - 1200 refunded = 4800 held; the 10% platform fee is 480.
+    assert (paid["platform_fee_cents"], paid["paid_out_cents"]) == (480, 4320)
     assert (
         client.post(
-            payment, {"action": "refund", "key": str(uuid4()), "amount_cents": 1}
+            payment,
+            {"action": "refund", "key": str(uuid4()), "amount_cents": 1, "reason": "Late"},
         ).status_code
         == 409
     )

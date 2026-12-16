@@ -8,6 +8,7 @@ import {
   alternativeStarts,
   appointmentTime,
   bookingAction,
+  raiseIssue,
 } from '@/lib/appointments'
 import { servicePrice } from '@/lib/services'
 import type { components } from '@/lib/api/schema.gen'
@@ -65,12 +66,10 @@ function nextStep(booking: Booking, now: number, provider: boolean) {
 export function ServiceAppointments({
   bookings,
   provider = false,
-  staff = false,
   now,
 }: {
   bookings: Booking[]
   provider?: boolean
-  staff?: boolean
   now: number
 }) {
   const router = useRouter()
@@ -182,11 +181,8 @@ export function ServiceAppointments({
             {provider && booking.review && (
               <ProviderReview review={booking.review} />
             )}
-            <ServicePaymentPanel
-              booking={booking}
-              provider={provider}
-              staff={staff}
-            />
+            <ServicePaymentPanel booking={booking} provider={provider} />
+            <AppointmentHelp id={booking.id} />
             {booking.events.length > 0 && (
               <details className="market-listing-editor">
                 <summary>Appointment history</summary>
@@ -433,6 +429,69 @@ function ProviderReview({
             Report review
           </button>
           {report.isError && <p role="alert">The report could not be sent.</p>}
+        </form>
+      )}
+    </details>
+  )
+}
+
+const issueKinds = {
+  no_show: 'Someone didn’t show up',
+  quality: 'Problem with the work',
+  payment: 'Payment problem',
+  wrong_status: 'The status is wrong',
+  other: 'Something else',
+} as const
+
+function AppointmentHelp({ id }: { id: number }) {
+  const send = useMutation({ mutationFn: raiseIssue })
+  return (
+    <details className="market-listing-editor">
+      <summary>Get help from Localstead</summary>
+      {send.data?.ok ? (
+        <p role="status">
+          Sent. Staff will review it and reply here with the outcome.
+        </p>
+      ) : (
+        <form
+          className="market-book-panel"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const form = new FormData(event.currentTarget)
+            const kind = String(form.get('kind'))
+            if (!(kind in issueKinds)) return
+            send.mutate({
+              data: {
+                id,
+                kind: kind as keyof typeof issueKinds,
+                description: String(form.get('description')),
+              },
+            })
+          }}
+        >
+          <label>
+            What went wrong?
+            <select name="kind" required defaultValue="">
+              <option value="" disabled>
+                Choose one
+              </option>
+              {Object.entries(issueKinds).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Details for staff
+            <textarea name="description" required maxLength={1000} />
+          </label>
+          <button className="market-button" disabled={send.isPending}>
+            Send to staff
+          </button>
+          {send.data && !send.data.ok && (
+            <p role="alert">{send.data.message}</p>
+          )}
         </form>
       )}
     </details>

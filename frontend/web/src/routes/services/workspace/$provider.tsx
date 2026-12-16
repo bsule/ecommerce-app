@@ -29,10 +29,7 @@ export const Route = createFileRoute('/services/workspace/$provider')({
           redirect: `/services/workspace/${encodeURIComponent(params.provider)}`,
         },
       })
-    return {
-      ...(await providerWorkspace({ data: params.provider })),
-      staff: user.is_staff,
-    }
+    return providerWorkspace({ data: params.provider })
   },
   component: Workspace,
 })
@@ -53,7 +50,7 @@ function minutes(value: string) {
   return hours * 60 + mins
 }
 function Workspace() {
-  const { calendar, bookings, listings, today, now, staff, role, name } =
+  const { calendar, bookings, listings, today, now, role, name } =
     Route.useLoaderData()
   const { provider } = Route.useParams()
   const [day, setDay] = useState('0')
@@ -239,12 +236,7 @@ function Workspace() {
       {role === 'owner' && <ProviderProcessorAccount slug={provider} />}
       <section className="market-listings">
         <h2>Appointment requests</h2>
-        <ServiceAppointments
-          bookings={bookings}
-          now={now}
-          provider
-          staff={staff}
-        />
+        <ServiceAppointments bookings={bookings} now={now} provider />
       </section>
     </main>
   )

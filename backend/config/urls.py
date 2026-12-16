@@ -36,7 +36,18 @@ from services.quote_views import (
     MatchingJobsView,
     WithdrawOfferView,
 )
+from services.report_views import BookingIssuesView, ReportListingView
 from services.review_views import PublicReviewsView, ReportReviewView, VerifyReviewView
+from services.staff_views import (
+    StaffApplicationDecisionView,
+    StaffApplicationsView,
+    StaffBookingActionView,
+    StaffBookingsView,
+    StaffPaymentsView,
+    StaffReportResolveView,
+    StaffReportsView,
+    StaffSummaryView,
+)
 from services.stripe_checkout import StripeAppointmentCheckout, StripeAppointmentWebhook
 from services.stripe_connect import ProviderConnectView, StripeAppointmentTransfer
 from services.stripe_refunds import StripeAppointmentRefund
@@ -91,6 +102,22 @@ urlpatterns = [
         ListingPreviewView.as_view(),
     ),
     path("api/provider/<slug:slug>/coverage/", CoverageView.as_view()),
+    path("api/services/<slug:slug>/report/", ReportListingView.as_view()),
+    path("api/bookings/<int:pk>/issues/", BookingIssuesView.as_view()),
+    path("api/staff/marketplace/summary/", StaffSummaryView.as_view()),
+    path("api/staff/marketplace/applications/", StaffApplicationsView.as_view()),
+    path(
+        "api/staff/marketplace/applications/<int:pk>/decision/",
+        StaffApplicationDecisionView.as_view(),
+    ),
+    path("api/staff/marketplace/reports/", StaffReportsView.as_view()),
+    path(
+        "api/staff/marketplace/reports/<str:kind>/<int:pk>/resolve/",
+        StaffReportResolveView.as_view(),
+    ),
+    path("api/staff/marketplace/bookings/", StaffBookingsView.as_view()),
+    path("api/staff/marketplace/bookings/<int:pk>/action/", StaffBookingActionView.as_view()),
+    path("api/staff/marketplace/payments/", StaffPaymentsView.as_view()),
     path("api/services/", ServiceList.as_view()),
     path("api/services/<slug:slug>/", ServiceDetail.as_view()),
     path("api/brands/", BrandsView.as_view(), name="brands"),

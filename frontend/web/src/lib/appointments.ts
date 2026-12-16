@@ -296,3 +296,39 @@ export const listingPreview = createServerFn()
     if (!result.data) throw new Error('The preview could not be loaded.')
     return result.data
   })
+
+export const raiseIssue = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: z.number(),
+      kind: z.enum(['no_show', 'quality', 'payment', 'wrong_status', 'other']),
+      description: z.string().trim().min(1).max(1000),
+    }),
+  )
+  .handler(async ({ data: { id, ...body } }) => {
+    const api = await sessionClient()
+    const result = await api.POST('/api/bookings/{id}/issues/', {
+      params: { path: { id } },
+      body,
+    })
+    return result.data
+      ? { ok: true as const }
+      : {
+          ok: false as const,
+          message: errorMessage(result.error, 'Your report could not be sent.'),
+        }
+  })
+
+export const reportListing = createServerFn({ method: 'POST' })
+  .validator(z.object({ slug, reason: z.string().trim().min(1).max(400) }))
+  .handler(async ({ data: { slug, reason } }) => {
+    const api = await sessionClient()
+    const result = await api.POST('/api/services/{slug}/report/', {
+      params: { path: { slug } },
+      body: { reason },
+    })
+    if (result.response.status === 401) return 'Sign in to report a listing.'
+    return result.response.ok
+      ? null
+      : errorMessage(result.error, 'The report could not be sent.')
+  })

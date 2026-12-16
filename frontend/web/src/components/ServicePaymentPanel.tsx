@@ -11,30 +11,11 @@ const updatePayment = createServerFn({ method: 'POST' })
     z.object({
       id: z.number().int(),
       key: z.uuid(),
-      action: z.enum(['charge', 'decline', 'refund', 'payout']),
-      processor: z.boolean(),
-      amount_cents: z.number().int().positive().optional(),
+      action: z.enum(['charge', 'decline']),
     }),
   )
-  .handler(async ({ data: { id, processor, ...body } }) => {
+  .handler(async ({ data: { id, ...body } }) => {
     const api = await sessionClient()
-    if (processor && body.action === 'payout') {
-      const transfer = await api.POST('/api/bookings/{id}/stripe-transfer/', {
-        params: { path: { id } },
-      })
-      return transfer.data
-        ? null
-        : 'Stripe could not confirm the transfer. Check provider onboarding, then retry.'
-    }
-    if (processor && body.action === 'refund' && body.amount_cents) {
-      const refund = await api.POST('/api/bookings/{id}/stripe-refund/', {
-        params: { path: { id } },
-        body: { key: body.key, amount_cents: body.amount_cents },
-      })
-      return refund.data
-        ? null
-        : 'Stripe could not confirm the refund. Retry the same amount to resume it.'
-    }
     const result = await api.POST('/api/bookings/{id}/payment/', {
       params: { path: { id } },
       body,
@@ -58,14 +39,20 @@ const startStripeCheckout = createServerFn({ method: 'POST' })
     return result.data.url
   })
 
+const payoutLabels: Record<string, string> = {
+  none: 'not paid out yet',
+  pending: 'transfer in progress',
+  paid: 'paid',
+  failed: 'transfer failed — staff are retrying',
+  reversed: 'transfer reversed',
+}
+
 export function ServicePaymentPanel({
   booking,
   provider,
-  staff,
 }: {
   booking: components['schemas']['BookingSummary']
   provider: boolean
-  staff: boolean
 }) {
   const router = useRouter()
   const payment = booking.payment
@@ -77,18 +64,9 @@ export function ServicePaymentPanel({
     mutationFn: startStripeCheckout,
     onSuccess: (url) => window.location.assign(url),
   })
-  const change = (
-    action: 'charge' | 'decline' | 'refund' | 'payout',
-    amount_cents?: number,
-  ) =>
+  const change = (action: 'charge' | 'decline') =>
     mutation.mutate({
-      data: {
-        id: booking.id,
-        key: crypto.randomUUID(),
-        action,
-        amount_cents,
-        processor: Boolean(payment?.processor_checkout),
-      },
+      data: { id: booking.id, key: crypto.randomUUID(), action },
     })
   const canCharge =
     !provider &&
@@ -105,11 +83,22 @@ export function ServicePaymentPanel({
         {payment?.captured_cents ? (
           <p>
             Paid {servicePrice.format(payment.captured_cents / 100)} · Refunded{' '}
-            {servicePrice.format(payment.refunded_cents / 100)} · Paid out{' '}
-            {servicePrice.format(payment.paid_out_cents / 100)}
+            {servicePrice.format(payment.refunded_cents / 100)}
+            {provider && (
+              <>
+                {' '}
+                · Platform fee{' '}
+                {servicePrice.format(payment.platform_fee_cents / 100)} · Paid
+                to you {servicePrice.format(payment.paid_out_cents / 100)} (
+                {payoutLabels[payment.payout_status] ?? payment.payout_status})
+              </>
+            )}
           </p>
         ) : (
           <p>No real money moves in sandbox mode.</p>
+        )}
+        {!provider && payment?.charge_failure && (
+          <p role="alert">{payment.charge_failure}</p>
         )}
         {payment?.latest_refund_status && (
           <p>Latest Stripe refund: {payment.latest_refund_status}</p>
@@ -146,52 +135,6 @@ export function ServicePaymentPanel({
             </button>
           </div>
         )}
-        {staff &&
-          payment &&
-          payment.captured_cents > payment.refunded_cents &&
-          !payment.paid_out_cents && (
-            <>
-              <form
-                className="market-actions"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  const amount = Number(
-                    new FormData(event.currentTarget).get('refund'),
-                  )
-                  change('refund', Math.round(amount * 100))
-                }}
-              >
-                <label>
-                  Refund amount (USD)
-                  <input
-                    name="refund"
-                    type="number"
-                    min="0.01"
-                    max={
-                      (payment.captured_cents - payment.refunded_cents) / 100
-                    }
-                    step="0.01"
-                    required
-                  />
-                </label>
-                <button className="market-button" disabled={mutation.isPending}>
-                  Refund
-                </button>
-              </form>
-              {booking.status === 'completed' &&
-                !payment.processor_checkout && (
-                  <button
-                    className="market-button"
-                    disabled={mutation.isPending}
-                    onClick={() => change('payout')}
-                  >
-                    {payment.processor_checkout
-                      ? 'Send Stripe test transfer'
-                      : 'Record sandbox payout'}
-                  </button>
-                )}
-            </>
-          )}
         {(mutation.data || mutation.isError) && (
           <p role="alert">
             {mutation.data ?? 'Payment is temporarily unavailable.'}

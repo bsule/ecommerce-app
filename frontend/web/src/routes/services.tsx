@@ -33,7 +33,9 @@ function ServicesLayout() {
       </header>
       <Outlet />
       <footer className="market-footer">
-        Localstead · San Francisco service pilot
+        Localstead · San Francisco service pilot ·{' '}
+        <Link to="/services/apply">Offer a service</Link> ·{' '}
+        <Link to="/services/staff">Staff</Link>
       </footer>
     </div>
   )

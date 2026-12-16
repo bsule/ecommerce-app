@@ -59,8 +59,10 @@ with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
             ["seed"],
             ["shell", "-c", (
                 "from django.contrib.auth import get_user_model; "
+                "from django.contrib.auth.models import Group; "
                 "get_user_model().objects.create_user("
-                "username='e2e-staff', password='E2E-Staff-451!', is_staff=True)"
+                "username='e2e-staff', password='E2E-Staff-451!', is_staff=True"
+                ").groups.add(Group.objects.get(name='Marketplace operations'))"
             )],
             ["seed_services", "--provider-user", "e2e-staff"],
             ["shell", "-c", (

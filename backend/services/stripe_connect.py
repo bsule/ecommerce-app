@@ -7,12 +7,14 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .booking_views import Conflict, provider_for
-from .models import Booking, ProviderProcessorAccount, ServicePayment, ServicePaymentEvent
+from .fees import payout_split, record_payout
+from .models import Booking, ProviderProcessorAccount, ServicePayment
+from .permissions import CanManageMarketplace
 from .stripe_checkout import CheckoutLink, ProcessorUnavailable, test_client
 
 
@@ -87,13 +89,22 @@ class TransferDetails(serializers.Serializer):
 
 
 class StripeAppointmentTransfer(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [CanManageMarketplace]
 
     @extend_schema(request=None, responses=TransferDetails)
     def post(self, request, pk):
         test_client()
         self.reserve(pk)
-        return self.transfer(request.user, pk)
+        try:
+            return self.transfer(request.user, pk)
+        except (ProcessorUnavailable, Conflict) as error:
+            # Keep the reserved amount so a retry resumes the same transfer, but show staff
+            # that the provider has not been paid yet.
+            ServicePayment.objects.filter(booking_id=pk, paid_out_cents=0).update(
+                payout_status=ServicePayment.PayoutStatus.FAILED,
+                payout_failure=str(error.detail)[:400],
+            )
+            raise
 
     @transaction.atomic
     def reserve(self, pk):
@@ -107,7 +118,7 @@ class StripeAppointmentTransfer(APIView):
             status__in=("succeeded", "failed", "canceled")
         ).exists():
             raise Conflict("Wait for the pending refund to settle.")
-        amount = payment.captured_cents - payment.refunded_cents
+        fee, amount = payout_split(payment)
         account = getattr(booking.provider, "processor_account", None)
         if not account or amount <= 0:
             raise Conflict("A connected provider and positive balance are required.")
@@ -119,7 +130,15 @@ class StripeAppointmentTransfer(APIView):
             if not remote.details_submitted or remote.capabilities.transfers != "active":
                 raise Conflict("The provider cannot receive transfers yet.")
             payment.stripe_transfer_pending_cents = amount
-            payment.save(update_fields=["stripe_transfer_pending_cents"])
+            payment.platform_fee_cents = fee
+            payment.payout_status = ServicePayment.PayoutStatus.PENDING
+            payment.save(
+                update_fields=[
+                    "stripe_transfer_pending_cents",
+                    "platform_fee_cents",
+                    "payout_status",
+                ]
+            )
 
     @transaction.atomic
     def transfer(self, actor, pk):
@@ -155,17 +174,14 @@ class StripeAppointmentTransfer(APIView):
             or transfer.destination != account.stripe_id
         ):
             raise ProcessorUnavailable()
-        payment.paid_out_cents = amount
         payment.stripe_transfer_id = transfer.id
         payment.stripe_transfer_pending_cents = 0
-        payment.save(
-            update_fields=["paid_out_cents", "stripe_transfer_id", "stripe_transfer_pending_cents"]
-        )
-        ServicePaymentEvent.objects.create(
-            payment=payment,
-            actor=actor,
-            action="payout",
-            amount_cents=amount,
-            key=uuid5(NAMESPACE_URL, f"localstead/stripe/{transfer.id}"),
+        payment.save(update_fields=["stripe_transfer_id", "stripe_transfer_pending_cents"])
+        record_payout(
+            payment,
+            actor,
+            payment.platform_fee_cents,
+            amount,
+            uuid5(NAMESPACE_URL, f"localstead/stripe/{transfer.id}"),
         )
         return Response(TransferDetails(payment).data)

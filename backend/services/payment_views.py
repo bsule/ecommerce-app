@@ -2,25 +2,30 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .booking_views import Conflict
+from .fees import payout_split, record_payout
 from .models import Booking, ServicePayment, ServicePaymentEvent
+from .permissions import can_manage
 
 
 class PaymentSnapshot(serializers.ModelSerializer):
     class Meta:
         model = ServicePayment
-        fields = ("captured_cents", "refunded_cents", "paid_out_cents")
+        fields = ("captured_cents", "refunded_cents", "platform_fee_cents", "paid_out_cents")
 
 
 class PaymentAction(serializers.Serializer):
     action = serializers.ChoiceField(choices=("charge", "decline", "refund", "payout"))
     key = serializers.UUIDField()
     amount_cents = serializers.IntegerField(min_value=1, required=False)
+    reason = serializers.CharField(
+        max_length=400, required=False, help_text="Required for staff refunds."
+    )
 
 
 class ServicePaymentView(APIView):
@@ -40,8 +45,10 @@ class ServicePaymentView(APIView):
         bookings = Booking.objects.select_for_update()
         if action in ("charge", "decline"):
             bookings = bookings.filter(customer=user)
-        elif not user.is_staff:
+        elif not can_manage(user):
             raise PermissionDenied()
+        if action == "refund" and not data.get("reason", "").strip():
+            raise ValidationError({"reason": "Record why this refund is being issued."})
         booking = get_object_or_404(bookings, pk=pk)
         amount = data.get("amount_cents") if action == "refund" else booking.price_cents
         if not amount:
@@ -83,10 +90,11 @@ class ServicePaymentView(APIView):
         else:
             if booking.status != Booking.Status.COMPLETED or payment.paid_out_cents:
                 raise Conflict("This appointment is not eligible for payout.")
-            amount = payment.captured_cents - payment.refunded_cents
-            if not amount:
+            fee, amount = payout_split(payment)
+            if amount <= 0:
                 raise Conflict("There is no remaining balance to pay out.")
-            payment.paid_out_cents = amount
+            record_payout(payment, user, fee, amount, data["key"])
+            return Response(PaymentSnapshot(payment).data)
         payment.save()
         ServicePaymentEvent.objects.create(
             payment=payment,
@@ -94,6 +102,7 @@ class ServicePaymentView(APIView):
             key=data["key"],
             action=action,
             amount_cents=amount,
+            note=data.get("reason", "") if action == "refund" else "",
         )
         if action == "decline":
             return Response({"detail": "Sandbox payment declined."}, status=402)

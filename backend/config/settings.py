@@ -136,6 +136,11 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "OrderStatus": "orders.models.Order.Status",
         "HealthStatus": ["ok", "unavailable"],
+        "DiscoveryStatus": ["ok", "no_coverage", "no_match", "no_availability"],
+        "BookingIssueKind": "services.models.BookingIssue.Kind",
+        "StaffReportKind": ["review", "listing"],
+        "ProviderApplicationStatus": "services.models.ProviderApplication.Status",
+        "BookingStatus": "services.models.Booking.Status",
     },
 }
 
@@ -209,4 +214,6 @@ DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", default="localstead@localh
 
 SERVICE_STRIPE_TEST_KEY = env("SERVICE_STRIPE_TEST_KEY", default="")
 SERVICE_STRIPE_WEBHOOK_SECRET = env("SERVICE_STRIPE_WEBHOOK_SECRET", default="")
+# Localstead keeps this share of each appointment, in basis points, when paying providers.
+SERVICE_PLATFORM_FEE_BPS = env.int("SERVICE_PLATFORM_FEE_BPS", default=1000)
 SERVICE_WEB_ORIGIN = env("SERVICE_WEB_ORIGIN", default="http://localhost:3000")

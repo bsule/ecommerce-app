@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 from .availability import occupied_interval, resource_slots, slots
 from .models import Booking, BookingEvent, CalendarDay, Listing, Provider, ProviderMembership
 from .notifications import record_event
+from .permissions import can_view
 from .views import PublicListingView
 
 
@@ -275,7 +276,10 @@ class BookingPayment(serializers.Serializer):
 
     captured_cents = serializers.IntegerField()
     refunded_cents = serializers.IntegerField()
+    platform_fee_cents = serializers.IntegerField()
     paid_out_cents = serializers.IntegerField()
+    payout_status = serializers.CharField()
+    charge_failure = serializers.CharField()
 
 
 class RebookOption(serializers.Serializer):
@@ -355,7 +359,7 @@ class BookingSummary(serializers.ModelSerializer):
             return None
         if self._is_customer(booking) or self._role(booking) in ProviderMembership.FINANCE_ROLES:
             return BookingPayment(payment).data
-        if self.context.get("user") and self.context["user"].is_staff:
+        if can_view(self.context.get("user")):
             return BookingPayment(payment).data
         return None
 

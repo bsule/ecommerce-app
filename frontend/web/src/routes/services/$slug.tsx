@@ -1,8 +1,8 @@
 import { publicServiceReviews } from '@/lib/service-reviews'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import { ArrowLeft, Check, Clock3, MapPin, X } from 'lucide-react'
-import { appointmentTime } from '@/lib/appointments'
+import { appointmentTime, reportListing } from '@/lib/appointments'
 import { servicePrice, serviceQuery } from '@/lib/services'
 
 export const Route = createFileRoute('/services/$slug')({
@@ -110,6 +110,7 @@ function ServiceDetail() {
         </aside>
       </div>
       <Outlet />
+      <ReportListing slug={slug} />
       <section className="market-listings">
         <h2>Workshop reviews</h2>
         {reviews?.count ? (
@@ -137,5 +138,37 @@ function ServiceDetail() {
         )}
       </section>
     </main>
+  )
+}
+
+function ReportListing({ slug }: { slug: string }) {
+  const report = useMutation({ mutationFn: reportListing })
+  return (
+    <details className="market-listing-editor">
+      <summary>Report this listing</summary>
+      {report.isSuccess && report.data === null ? (
+        <p role="status">Thanks. Staff will review this listing.</p>
+      ) : (
+        <form
+          className="market-book-panel"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const reason = String(
+              new FormData(event.currentTarget).get('reason'),
+            )
+            report.mutate({ data: { slug, reason } })
+          }}
+        >
+          <label>
+            What’s wrong with this listing?
+            <textarea name="reason" required maxLength={400} />
+          </label>
+          <button className="market-button" disabled={report.isPending}>
+            Send report
+          </button>
+          {report.data && <p role="alert">{report.data}</p>}
+        </form>
+      )}
+    </details>
   )
 }

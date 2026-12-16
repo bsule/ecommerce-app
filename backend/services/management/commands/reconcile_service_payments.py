@@ -1,30 +1,17 @@
 from django.core.management import BaseCommand, CommandError
-from django.db.models import Q, Sum
 
-from services.models import ServicePayment
+from services.reconciliation import problems, with_journal
 
 
 class Command(BaseCommand):
-    help = "Verify sandbox service payment balances against the transaction journal."
+    help = "Check service payments against their journal, refunds and bookings."
 
     def handle(self, *args, **options):
-        payments = ServicePayment.objects.annotate(
-            journal_charge=Sum(
-                "transactions__amount_cents", filter=Q(transactions__action="charge"), default=0
-            ),
-            journal_refund=Sum(
-                "transactions__amount_cents", filter=Q(transactions__action="refund"), default=0
-            ),
-            journal_payout=Sum(
-                "transactions__amount_cents", filter=Q(transactions__action="payout"), default=0
-            ),
-        )
-        mismatches = [
-            payment.pk
-            for payment in payments
-            if (payment.captured_cents, payment.refunded_cents, payment.paid_out_cents)
-            != (payment.journal_charge, payment.journal_refund, payment.journal_payout)
-        ]
+        payments = with_journal().select_related("booking").prefetch_related("processor_refunds")
+        mismatches = {payment.pk: found for payment in payments if (found := problems(payment))}
         if mismatches:
-            raise CommandError(f"Journal mismatch on payments: {mismatches}")
+            for pk, found in mismatches.items():
+                for problem in found:
+                    self.stderr.write(f"Payment {pk}: {problem}")
+            raise CommandError(f"Journal mismatch on payments: {sorted(mismatches)}")
         self.stdout.write(f"Reconciled {len(payments)} sandbox payments.")

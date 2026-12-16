@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from .availability import occupied_interval, slots
 from .models import Booking, BookingEvent, CalendarDay, Listing, Provider
+from .notifications import record_event
 from .views import PublicListingView
 
 
@@ -285,7 +286,7 @@ class BookingsView(APIView):
             notes=data["notes"],
             request_key=data["request_key"],
         )
-        BookingEvent.objects.create(booking=booking, actor=request.user, action="request")
+        record_event(booking=booking, actor=request.user, action="request")
         return Response(BookingSummary(booking).data, status=201)
 
 
@@ -312,6 +313,9 @@ class ActionWrite(serializers.Serializer):
     )
     version = serializers.IntegerField(min_value=1)
     start = serializers.DateTimeField(required=False)
+    reason = serializers.ChoiceField(
+        choices=("schedule", "no_longer_needed", "provider_unavailable", "other"), required=False
+    )
 
 
 class BookingActionView(APIView):
@@ -391,7 +395,12 @@ class BookingActionView(APIView):
             booking.proposed_deadline = None
         booking.version += 1
         booking.save()
-        BookingEvent.objects.create(booking=booking, actor=request.user, action=action)
+        record_event(
+            booking=booking,
+            actor=request.user,
+            action=action,
+            reason=data.get("reason", "") if action == "cancel" else "",
+        )
         return Response(BookingSummary(booking).data)
 
 

@@ -50,6 +50,7 @@ function Discovery() {
               void navigate({
                 search: {
                   q: String(fields.get('q')).trim() || undefined,
+                  date: String(fields.get('date')) || undefined,
                   zip: String(fields.get('zip')) || undefined,
                 },
                 hash: 'listings',
@@ -76,6 +77,10 @@ function Discovery() {
                 maxLength={5}
                 defaultValue={search.zip}
               />
+            </label>
+            <label className="market-search-date">
+              Date (optional)
+              <input type="date" name="date" defaultValue={search.date} />
             </label>
             <button type="submit" className="market-button">
               <Search size={18} /> Find services

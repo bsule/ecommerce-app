@@ -109,6 +109,9 @@ export const bookingAction = createServerFn({ method: 'POST' })
       id: z.number(),
       version: z.number(),
       start: z.string().optional(),
+      reason: z
+        .enum(['schedule', 'no_longer_needed', 'provider_unavailable', 'other'])
+        .optional(),
       action: z.enum([
         'confirm',
         'decline',

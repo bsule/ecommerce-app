@@ -51,7 +51,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         {!marketplace && (
           <header className="top">
             <div className="content top-inner">
-              <Link className="logo" to="/">
+              <Link className="logo" to="/" search={{ shop: true }}>
                 Ecom<span>.</span>
               </Link>
               <div className="header-search-slot">
@@ -94,7 +94,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <div id="main">{children}</div>
         {!marketplace && (
           <footer className="content footer">
-            <Link className="logo" to="/">
+            <Link className="logo" to="/" search={{ shop: true }}>
               Ecom<span>.</span>
             </Link>
             <small>Free shipping on orders over $100</small>

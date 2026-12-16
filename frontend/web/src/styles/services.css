@@ -382,3 +382,17 @@ a.market-card:focus-visible {
 .market-listing-editor summary {
   cursor: pointer;
 }
+
+.market-search-date {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--edge);
+  grid-row: 2;
+}
+.market-search-date input {
+  width: auto;
+}
+@media (max-width: 540px) {
+  .market-search-date {
+    grid-row: auto;
+  }
+}

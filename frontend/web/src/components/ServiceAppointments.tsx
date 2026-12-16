@@ -36,8 +36,6 @@ export function ServiceAppointments({
         const actions: [Action, string][] = []
         if (provider && requested)
           actions.push(['confirm', 'Confirm'], ['decline', 'Decline'])
-        if ((requested || confirmed) && future)
-          actions.push(['cancel', 'Cancel appointment'])
         if (provider && confirmed && Date.parse(booking.end) <= now)
           actions.push(['complete', 'Mark complete'])
         if (
@@ -103,6 +101,58 @@ export function ServiceAppointments({
                 </button>
               ))}
             </div>
+            {(requested || confirmed) && future && (
+              <details className="market-listing-editor">
+                <summary>Cancel appointment</summary>
+                <form
+                  className="market-actions"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    const reason = new FormData(event.currentTarget).get(
+                      'reason',
+                    )
+                    if (
+                      reason !== 'schedule' &&
+                      reason !== 'no_longer_needed' &&
+                      reason !== 'provider_unavailable' &&
+                      reason !== 'other'
+                    )
+                      return
+                    mutation.mutate({
+                      data: {
+                        id: booking.id,
+                        version: booking.version,
+                        action: 'cancel',
+                        reason,
+                      },
+                    })
+                  }}
+                >
+                  <label>
+                    Reason
+                    <select name="reason" required defaultValue="">
+                      <option value="" disabled>
+                        Choose a reason
+                      </option>
+                      <option value="schedule">Schedule changed</option>
+                      <option value="no_longer_needed">
+                        Service no longer needed
+                      </option>
+                      <option value="provider_unavailable">
+                        Provider unavailable
+                      </option>
+                      <option value="other">Other reason</option>
+                    </select>
+                  </label>
+                  <button
+                    className="market-button"
+                    disabled={mutation.isPending}
+                  >
+                    Confirm cancellation
+                  </button>
+                </form>
+              </details>
+            )}
             {provider && (requested || confirmed) && future && (
               <form
                 className="market-actions"

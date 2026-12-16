@@ -723,6 +723,7 @@ export interface components {
             version: number;
             /** Format: date-time */
             start?: string;
+            reason?: components["schemas"]["ReasonEnum"];
         };
         AddLineRequest: {
             item_id: number;
@@ -1258,6 +1259,14 @@ export interface components {
             min_rating: number;
             count: number;
         };
+        /**
+         * @description * `schedule` - schedule
+         *     * `no_longer_needed` - no_longer_needed
+         *     * `provider_unavailable` - provider_unavailable
+         *     * `other` - other
+         * @enum {string}
+         */
+        ReasonEnum: "schedule" | "no_longer_needed" | "provider_unavailable" | "other";
         RefreshInputRequest: {
             refresh: string;
         };
@@ -2426,6 +2435,7 @@ export interface operations {
     services_list: {
         parameters: {
             query?: {
+                date?: string;
                 q?: string;
                 zip?: string;
             };

@@ -1,7 +1,9 @@
+import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { RecentlyViewed } from '@/components/SavedProducts'
 import { ProductCard } from '@/components/ProductCard'
@@ -31,8 +33,16 @@ const rails = [
   },
 ] as const
 
+const servicesHomeEnabled = createServerFn().handler(
+  () => process.env.SERVICES_HOME === 'true',
+)
+
 export const Route = createFileRoute('/')({
-  loader: ({ context }) => {
+  validateSearch: z.object({ shop: z.boolean().optional().catch(undefined) }),
+  loaderDeps: ({ search }) => ({ shop: search.shop }),
+  loader: async ({ context, deps }) => {
+    if (!deps.shop && (await servicesHomeEnabled()))
+      throw redirect({ to: '/services' })
     for (const rail of rails) void context.queryClient.prefetchQuery(rail.query)
     return context.queryClient.ensureQueryData(featured)
   },

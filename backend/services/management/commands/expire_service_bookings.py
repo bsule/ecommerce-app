@@ -3,7 +3,8 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from services.models import Booking, BookingEvent, Provider
+from services.models import Booking, Provider
+from services.notifications import record_event
 
 
 class Command(BaseCommand):
@@ -34,8 +35,6 @@ class Command(BaseCommand):
                     booking.save(
                         update_fields=["status", "proposed_start", "proposed_deadline", "version"]
                     )
-                    BookingEvent.objects.create(
-                        booking=booking, action="expire" if expired else "expire_proposal"
-                    )
+                    record_event(booking=booking, action="expire" if expired else "expire_proposal")
                     count += 1
         self.stdout.write(f"Expired {count} appointments or proposals.")

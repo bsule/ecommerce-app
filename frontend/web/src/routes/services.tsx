@@ -22,7 +22,7 @@ function ServicesLayout() {
           <Link to="/services" hash="listings">
             Browse services
           </Link>
-          <Link to="/" className="market-shop">
+          <Link to="/" search={{ shop: true }} className="market-shop">
             Electronics shop <ArrowUpRight size={15} />
           </Link>
         </nav>

@@ -101,3 +101,9 @@ again with `--provider-user YOUR_USERNAME` using the dev database configuration.
 This links the account to Spoke House. Choose a time from a separate customer
 account and confirm it in the [provider workspace](http://localhost:3000/services/workspace).
 For local expiry processing, run `uv run --project backend python backend/manage.py expire_service_bookings`.
+
+Run `uv run --project backend python backend/manage.py run_service_jobs --interval 30`
+for background expiry and booking notifications. Local email is printed to the worker
+console. Run `uv run --project backend python backend/manage.py service_pilot_report`
+for aggregate metrics. Set `SERVICES_HOME=true` for the frontend process to try the
+services homepage cutover. The retail homepage is still accessible at `/?shop=true`.

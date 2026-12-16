@@ -1242,6 +1242,11 @@ paths:
       operationId: services_list
       parameters:
       - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
         name: q
         schema:
           type: string
@@ -1529,6 +1534,8 @@ components:
         start:
           type: string
           format: date-time
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
       required:
       - action
       - version
@@ -2983,6 +2990,18 @@ components:
       required:
       - count
       - min_rating
+    ReasonEnum:
+      enum:
+      - schedule
+      - no_longer_needed
+      - provider_unavailable
+      - other
+      type: string
+      description: |-
+        * `schedule` - schedule
+        * `no_longer_needed` - no_longer_needed
+        * `provider_unavailable` - provider_unavailable
+        * `other` - other
     RefreshInputRequest:
       type: object
       properties:

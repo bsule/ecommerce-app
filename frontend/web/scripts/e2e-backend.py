@@ -60,6 +60,7 @@ with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
                 "get_user_model().objects.create_user("
                 "username='e2e-staff', password='E2E-Staff-451!', is_staff=True)"
             )],
+            ["seed_services", "--provider-user", "e2e-staff"],
             ["runserver", "127.0.0.1:8001", "--noreload"],
         ):
             subprocess.run(

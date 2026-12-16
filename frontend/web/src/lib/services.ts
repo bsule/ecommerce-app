@@ -11,6 +11,11 @@ export const discoverySearch = z.object({
     .pipe(z.string().regex(/^\d{5}$/))
     .optional()
     .catch(undefined),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .catch(undefined),
   q: z.string().trim().max(100).optional().catch(undefined),
 })
 export type DiscoverySearch = z.infer<typeof discoverySearch>
@@ -19,7 +24,7 @@ const list = createServerFn()
   .validator(discoverySearch)
   .handler(async ({ data }) => {
     const result = await django().GET('/api/services/', {
-      params: { query: { q: data.q, zip: data.zip } },
+      params: { query: { q: data.q, zip: data.zip, date: data.date } },
     })
     if (!result.data) throw new Error('Services could not be loaded.')
     return result.data

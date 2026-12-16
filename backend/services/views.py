@@ -1,9 +1,13 @@
-from django.db.models import Q
+from datetime import timedelta
+
+from django.db.models import F, Q
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, serializers
 from rest_framework.permissions import AllowAny
 
-from .models import Listing
+from .availability import slots
+from .models import DiscoveryMetrics, Listing
 
 
 class ServiceListingSerializer(serializers.ModelSerializer):
@@ -30,6 +34,13 @@ class ServiceListingSerializer(serializers.ModelSerializer):
 class DiscoveryQuery(serializers.Serializer):
     zip = serializers.RegexField(r"^[0-9]{5}$", required=False)
     q = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    date = serializers.DateField(required=False)
+
+    def validate_date(self, value):
+        today = timezone.now().date()
+        if not today - timedelta(days=1) <= value <= today + timedelta(days=60):
+            raise serializers.ValidationError("Choose a date within the next 60 days.")
+        return value
 
 
 class PublicListingView:
@@ -59,6 +70,14 @@ class ServiceList(PublicListingView, generics.ListAPIView):
                     | Q(category__icontains=term)
                     | Q(description__icontains=term)
                 )
+        if day := form.validated_data.get("date"):
+            matches = [listing for listing in queryset if slots(listing, day, day)]
+            metric, _ = DiscoveryMetrics.objects.get_or_create(day=timezone.now().date())
+            DiscoveryMetrics.objects.filter(pk=metric.pk).update(
+                searches=F("searches") + 1,
+                available_searches=F("available_searches") + int(bool(matches)),
+            )
+            return matches
         return queryset
 
 

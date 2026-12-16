@@ -39,6 +39,7 @@ class Listing(models.Model):
     price_cents = models.PositiveIntegerField()
     duration_minutes = models.PositiveSmallIntegerField()
     published = models.BooleanField(default=False)
+    offers_in_home = models.BooleanField(default=False)
     buffer_before = models.PositiveSmallIntegerField(default=0)
     buffer_after = models.PositiveSmallIntegerField(default=0)
     notice_minutes = models.PositiveSmallIntegerField(default=120)
@@ -94,6 +95,7 @@ class Booking(models.Model):
     scope = models.TextField()
     price_cents = models.PositiveIntegerField()
     notes = models.TextField(blank=True)
+    service_address = models.CharField(max_length=240, blank=True)
     request_key = models.UUIDField()
     duration_minutes = models.PositiveSmallIntegerField()
     buffer_before = models.PositiveSmallIntegerField()
@@ -193,9 +195,13 @@ class ServiceJob(models.Model):
     zip_code = models.CharField(max_length=5)
     category = models.CharField(max_length=60)
     scope = models.TextField(max_length=2000)
+    service_address = models.CharField(max_length=240, blank=True)
     expires_at = models.DateTimeField()
     closed = models.BooleanField(default=False)
     booking = models.OneToOneField(Booking, null=True, blank=True, on_delete=models.PROTECT)
+    accepted_offer = models.ForeignKey(
+        "ServiceOffer", null=True, blank=True, on_delete=models.PROTECT
+    )
 
 
 class ServiceOffer(models.Model):

@@ -2,6 +2,7 @@ from datetime import timedelta
 from uuid import uuid4
 
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_field
@@ -18,12 +19,30 @@ from .notifications import record_event
 
 
 class JobDetails(serializers.ModelSerializer):
+    service_address = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, max_length=240
+    )
+    in_home = serializers.SerializerMethodField()
+
+    def get_in_home(self, job) -> bool:
+        return bool(job.service_address)
+
     zip_code = serializers.RegexField(r"^[0-9]{5}$")
     id = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = ServiceJob
-        fields = ("id", "zip_code", "category", "scope", "expires_at", "closed", "booking")
+        fields = (
+            "id",
+            "zip_code",
+            "category",
+            "scope",
+            "expires_at",
+            "closed",
+            "booking",
+            "service_address",
+            "in_home",
+        )
         read_only_fields = ("expires_at", "closed", "booking")
 
 
@@ -50,13 +69,15 @@ class OfferDetails(serializers.ModelSerializer):
 
 
 def eligible(user, job):
-    return Listing.objects.filter(
+    listings = Listing.objects.filter(
         published=True,
         provider__approved=True,
         provider__memberships__user=user,
         provider__coverage__zip_code=job.zip_code,
         category__iexact=job.category,
     )
+
+    return listings.filter(offers_in_home=True) if job.service_address else listings
 
 
 class JobsView(APIView):
@@ -102,14 +123,14 @@ class MatchingJobsView(APIView):
         listings = Listing.objects.filter(
             published=True, provider__approved=True, provider__memberships__user=request.user
         )
-        from django.db.models import Exists, OuterRef
 
         matches = listings.filter(
             provider__coverage__zip_code=OuterRef("zip_code"), category__iexact=OuterRef("category")
         )
         jobs = (
             ServiceJob.objects.filter(
-                Exists(matches),
+                (Q(service_address="") & Exists(matches))
+                | (~Q(service_address="") & Exists(matches.filter(offers_in_home=True))),
                 closed=False,
                 expires_at__gt=timezone.now(),
             )
@@ -182,6 +203,8 @@ class AcceptOfferView(APIView):
         form = OfferAcceptance(data=request.data)
         form.is_valid(raise_exception=True)
         offer = get_object_or_404(job.offers.select_related("listing"), pk=offer_id)
+        if job.accepted_offer_id == offer.pk and offer.revision == form.validated_data["revision"]:
+            return Response(JobDetails(job).data)
         if job.closed or offer.withdrawn or min(job.expires_at, offer.expires_at) <= timezone.now():
             raise Conflict("This offer is no longer open.")
         if offer.revision != form.validated_data["revision"]:
@@ -194,6 +217,8 @@ class AcceptOfferView(APIView):
             or listing.category.casefold() != job.category.casefold()
         ):
             raise Conflict("The provider no longer covers this job.")
+        if job.service_address and not listing.offers_in_home:
+            raise Conflict("This provider no longer offers in-home work.")
         validate_slot(listing, offer.start)
         end, left, right = occupied_interval(
             offer.start, listing.duration_minutes, listing.buffer_before, listing.buffer_after
@@ -211,6 +236,7 @@ class AcceptOfferView(APIView):
             status=Booking.Status.CONFIRMED,
             title=listing.title,
             scope=offer.scope,
+            service_address=job.service_address,
             price_cents=offer.price_cents,
             duration_minutes=listing.duration_minutes,
             buffer_before=listing.buffer_before,
@@ -218,6 +244,44 @@ class AcceptOfferView(APIView):
             request_key=uuid4(),
         )
         job.closed = True
-        job.save(update_fields=["closed", "booking"])
+        job.accepted_offer = offer
+        job.save(update_fields=["closed", "booking", "accepted_offer"])
         record_event(booking=job.booking, action="accept", actor=request.user)
         return Response(JobDetails(job).data)
+
+
+class CloseJobView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses=JobDetails)
+    @transaction.atomic
+    def post(self, request, pk):
+        job = get_object_or_404(
+            ServiceJob.objects.select_for_update(), pk=pk, customer=request.user
+        )
+        if job.booking_id:
+            raise Conflict("Manage confirmed work from your appointments.")
+        if not job.closed:
+            job.closed = True
+            job.save(update_fields=["closed"])
+        return Response(JobDetails(job).data)
+
+
+class WithdrawOfferView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=OfferAcceptance, responses=OfferDetails)
+    @transaction.atomic
+    def post(self, request, pk, offer_id):
+        job = get_object_or_404(ServiceJob.objects.select_for_update(), pk=pk)
+        offer = get_object_or_404(
+            job.offers.filter(listing__provider__memberships__user=request.user), pk=offer_id
+        )
+        form = OfferAcceptance(data=request.data)
+        form.is_valid(raise_exception=True)
+        if job.closed or offer.revision != form.validated_data["revision"]:
+            raise Conflict("This offer changed or the job is closed.")
+        offer.withdrawn = True
+        offer.revision += 1
+        offer.save(update_fields=["withdrawn", "revision"])
+        return Response(OfferDetails(offer).data)

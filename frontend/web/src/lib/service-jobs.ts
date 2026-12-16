@@ -23,12 +23,21 @@ export const loadJobs = createServerFn().handler(async () => {
       return { ...job, offers: result.data ?? [] }
     }),
   )
-  return { jobs, matching: matching.data }
+  const matchingJobs = await Promise.all(
+    matching.data.map(async (job) => {
+      const result = await api.GET('/api/service-jobs/{id}/offers/', {
+        params: { path: { id: job.id } },
+      })
+      return { ...job, offers: result.data ?? [] }
+    }),
+  )
+  return { jobs, matching: matchingJobs }
 })
 
 export const postJob = createServerFn({ method: 'POST' })
   .validator(
     z.object({
+      service_address: z.string().trim().max(240),
       zip_code: z.string().regex(/^\d{5}$/),
       category: z.string().trim().min(1).max(60),
       scope: z.string().trim().min(1).max(2000),
@@ -82,4 +91,34 @@ export const sendOffer = createServerFn({ method: 'POST' })
       throw new Error(
         'Offer could not be saved. Check the listing, price, and time.',
       )
+  })
+
+export const closeJob = createServerFn({ method: 'POST' })
+  .validator(z.number().int())
+  .handler(async ({ data }) => {
+    const api = await sessionClient()
+    const result = await api.POST('/api/service-jobs/{id}/close/', {
+      params: { path: { id: data } },
+    })
+    if (!result.data) throw new Error('Job could not be closed.')
+  })
+
+export const withdrawOffer = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: z.number().int(),
+      offer_id: z.number().int(),
+      revision: z.number().int(),
+    }),
+  )
+  .handler(async ({ data: { id, offer_id, revision } }) => {
+    const api = await sessionClient()
+    const result = await api.POST(
+      '/api/service-jobs/{id}/offers/{offer_id}/withdraw/',
+      {
+        params: { path: { id, offer_id } },
+        body: { revision },
+      },
+    )
+    if (!result.data) throw new Error('Offer could not be withdrawn.')
   })

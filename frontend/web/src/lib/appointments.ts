@@ -170,6 +170,7 @@ export const saveListing = createServerFn({ method: 'POST' })
       price_cents: z.number().int().nonnegative(),
       duration_minutes: z.number().int().min(15).max(720),
       published: z.boolean(),
+      offers_in_home: z.boolean(),
     }),
   )
   .handler(async ({ data: { provider, listing, ...body } }) => {

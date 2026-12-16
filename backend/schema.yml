@@ -1404,6 +1404,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/JobDetails'
           description: ''
+  /api/service-jobs/{id}/close/:
+    post:
+      operationId: service_jobs_close_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetails'
+          description: ''
   /api/service-jobs/{id}/offers/:
     get:
       operationId: service_jobs_offers_list
@@ -1496,6 +1517,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/JobDetails'
+          description: ''
+  /api/service-jobs/{id}/offers/{offer_id}/withdraw/:
+    post:
+      operationId: service_jobs_offers_withdraw_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: offer_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferDetails'
           description: ''
   /api/service-jobs/matching/:
     get:
@@ -2046,6 +2105,9 @@ components:
           type: string
           format: date-time
           nullable: true
+        service_address:
+          type: string
+          maxLength: 240
         events:
           type: array
           items:
@@ -2685,12 +2747,16 @@ components:
           type: integer
           readOnly: true
           nullable: true
+        in_home:
+          type: boolean
+          readOnly: true
       required:
       - booking
       - category
       - closed
       - expires_at
       - id
+      - in_home
       - scope
       - zip_code
     JobDetailsRequest:
@@ -2708,6 +2774,10 @@ components:
           type: string
           minLength: 1
           maxLength: 2000
+        service_address:
+          type: string
+          writeOnly: true
+          maxLength: 240
       required:
       - category
       - scope
@@ -2765,6 +2835,9 @@ components:
           type: integer
           readOnly: true
           nullable: true
+        in_home:
+          type: boolean
+          readOnly: true
         listings:
           type: array
           items:
@@ -2776,6 +2849,7 @@ components:
       - closed
       - expires_at
       - id
+      - in_home
       - listings
       - scope
       - zip_code
@@ -3287,6 +3361,8 @@ components:
           type: integer
           maximum: 60
           minimum: 1
+        offers_in_home:
+          type: boolean
         published:
           type: boolean
     PatchedSetQuantityRequest:
@@ -3492,6 +3568,8 @@ components:
           type: integer
           maximum: 60
           minimum: 1
+        offers_in_home:
+          type: boolean
         published:
           type: boolean
       required:
@@ -3546,6 +3624,8 @@ components:
           type: integer
           maximum: 60
           minimum: 1
+        offers_in_home:
+          type: boolean
         published:
           type: boolean
       required:

@@ -284,6 +284,7 @@ function ListingEditor({
               price_cents: Math.round(Number(values.get('price')) * 100),
               duration_minutes: Number(values.get('duration')),
               published: values.has('published'),
+              offers_in_home: values.has('offers_in_home'),
             },
           })
         }}
@@ -338,6 +339,14 @@ function ListingEditor({
             min="15"
             max="720"
             defaultValue={listing?.duration_minutes}
+          />
+        </label>
+        <label>
+          Accept in-home quotes
+          <input
+            type="checkbox"
+            name="offers_in_home"
+            defaultChecked={listing?.offers_in_home}
           />
         </label>
         {listing && (

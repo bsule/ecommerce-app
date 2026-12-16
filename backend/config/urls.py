@@ -23,11 +23,20 @@ from services.booking_views import (
     ProviderListingView,
     ProvidersView,
 )
-from services.quote_views import AcceptOfferView, JobOffersView, JobsView, MatchingJobsView
+from services.quote_views import (
+    AcceptOfferView,
+    CloseJobView,
+    JobOffersView,
+    JobsView,
+    MatchingJobsView,
+    WithdrawOfferView,
+)
 from services.review_views import PublicReviewsView, VerifyReviewView
 from services.views import ServiceDetail, ServiceList
 
 urlpatterns = [
+    path("api/service-jobs/<int:pk>/close/", CloseJobView.as_view()),
+    path("api/service-jobs/<int:pk>/offers/<int:offer_id>/withdraw/", WithdrawOfferView.as_view()),
     path("api/service-jobs/", JobsView.as_view()),
     path("api/service-jobs/matching/", MatchingJobsView.as_view()),
     path("api/service-jobs/<int:pk>/offers/", JobOffersView.as_view()),

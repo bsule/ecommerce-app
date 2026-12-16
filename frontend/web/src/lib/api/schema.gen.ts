@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/service-jobs/{id}/close/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["service_jobs_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/service-jobs/{id}/offers/": {
         parameters: {
             query?: never;
@@ -622,6 +638,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["service_jobs_offers_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/{id}/offers/{offer_id}/withdraw/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["service_jobs_offers_withdraw_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -905,6 +937,7 @@ export interface components {
             proposed_start?: string | null;
             /** Format: date-time */
             proposed_deadline?: string | null;
+            service_address?: string;
             readonly events: components["schemas"]["EventSummary"][];
             readonly review: components["schemas"]["AppointmentReview"] | null;
         };
@@ -1105,11 +1138,13 @@ export interface components {
             readonly expires_at: string;
             readonly closed: boolean;
             readonly booking: number | null;
+            readonly in_home: boolean;
         };
         JobDetailsRequest: {
             zip_code: string;
             category: string;
             scope: string;
+            service_address?: string;
         };
         LoginRequest: {
             username: string;
@@ -1129,6 +1164,7 @@ export interface components {
             readonly expires_at: string;
             readonly closed: boolean;
             readonly booking: number | null;
+            readonly in_home: boolean;
             readonly listings: components["schemas"]["OfferableListing"][];
         };
         MergeRequest: {
@@ -1346,6 +1382,7 @@ export interface components {
             /** Format: int64 */
             notice_minutes?: number;
             horizon_days?: number;
+            offers_in_home?: boolean;
             published?: boolean;
         };
         PatchedSetQuantityRequest: {
@@ -1427,6 +1464,7 @@ export interface components {
             /** Format: int64 */
             notice_minutes?: number;
             horizon_days?: number;
+            offers_in_home?: boolean;
             published?: boolean;
         };
         ProviderListingEditorRequest: {
@@ -1443,6 +1481,7 @@ export interface components {
             /** Format: int64 */
             notice_minutes?: number;
             horizon_days?: number;
+            offers_in_home?: boolean;
             published?: boolean;
         };
         ProviderSummary: {
@@ -2822,6 +2861,27 @@ export interface operations {
             };
         };
     };
+    service_jobs_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetails"];
+                };
+            };
+        };
+    };
     service_jobs_offers_list: {
         parameters: {
             query?: never;
@@ -2894,6 +2954,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_offers_withdraw_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferAcceptanceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfferAcceptanceRequest"];
+                "multipart/form-data": components["schemas"]["OfferAcceptanceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferDetails"];
                 };
             };
         };

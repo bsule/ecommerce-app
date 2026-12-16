@@ -68,6 +68,9 @@ export function ServiceAppointments({
                 booking={booking}
               />
             )}
+            {booking.service_address && (
+              <p>Service address · {booking.service_address}</p>
+            )}
             {booking.notes && <p>{booking.notes}</p>}
             {booking.proposed_start && (
               <p>

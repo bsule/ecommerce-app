@@ -202,6 +202,7 @@ class BookingSummary(serializers.ModelSerializer):
             "version",
             "proposed_start",
             "proposed_deadline",
+            "service_address",
             "events",
             "review",
         )
@@ -435,6 +436,7 @@ class ProviderListingEditor(serializers.ModelSerializer):
             "buffer_after",
             "notice_minutes",
             "horizon_days",
+            "offers_in_home",
             "published",
         )
         read_only_fields = ("slug",)

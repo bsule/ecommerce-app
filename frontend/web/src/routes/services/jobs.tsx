@@ -1,6 +1,13 @@
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
-import { acceptOffer, loadJobs, postJob, sendOffer } from '@/lib/service-jobs'
+import {
+  acceptOffer,
+  loadJobs,
+  postJob,
+  sendOffer,
+  closeJob,
+  withdrawOffer,
+} from '@/lib/service-jobs'
 import { servicePrice } from '@/lib/services'
 
 export const Route = createFileRoute('/services/jobs')({
@@ -19,10 +26,26 @@ function Jobs() {
     mutationFn: acceptOffer,
     onSettled: () => router.invalidate(),
   })
-  const offer = useMutation({ mutationFn: sendOffer })
+  const offer = useMutation({
+    mutationFn: sendOffer,
+    onSuccess: () => router.invalidate(),
+  })
+  const close = useMutation({
+    mutationFn: closeJob,
+    onSuccess: () => router.invalidate(),
+  })
+  const withdraw = useMutation({
+    mutationFn: withdrawOffer,
+    onSuccess: () => router.invalidate(),
+  })
   return (
     <main className="market-main market-detail">
       <h1>Jobs and quotes</h1>
+      {(close.isError || withdraw.isError) && (
+        <p role="alert">
+          Couldn’t update the job or offer. Refresh and try again.
+        </p>
+      )}
       <section className="market-card">
         <h2>Request a quote</h2>
         <form
@@ -35,6 +58,7 @@ function Jobs() {
               {
                 data: {
                   zip_code: String(data.get('zip')),
+                  service_address: String(data.get('address')),
                   category: String(data.get('category')),
                   scope: String(data.get('scope')),
                 },
@@ -60,6 +84,14 @@ function Jobs() {
             What do you need done?{' '}
             <textarea name="scope" required maxLength={2000} />
           </label>
+          <label>
+            In-home service address (optional)
+            <input
+              name="address"
+              maxLength={240}
+              autoComplete="street-address"
+            />
+          </label>
           <button className="market-button" disabled={post.isPending}>
             Post job
           </button>
@@ -84,6 +116,16 @@ function Jobs() {
               {job.category} · {job.zip_code}
             </h3>
             <p>{job.scope}</p>
+            {job.in_home && <p>In-home service</p>}
+            {!job.closed && (
+              <button
+                className="market-button"
+                disabled={close.isPending}
+                onClick={() => close.mutate({ data: job.id })}
+              >
+                Close job
+              </button>
+            )}
             {job.booking ? (
               <Link to="/services/appointments">
                 View confirmed appointment
@@ -137,6 +179,33 @@ function Jobs() {
                 {job.category} · {job.zip_code}
               </h3>
               <p>{job.scope}</p>
+              {job.in_home && (
+                <p>In-home service · Address shared after acceptance</p>
+              )}
+              {job.offers
+                .filter((item) => !item.withdrawn)
+                .map((item) => (
+                  <div key={item.id} className="market-actions">
+                    <span>
+                      {servicePrice.format(item.price_cents / 100)} · Offer sent
+                    </span>
+                    <button
+                      type="button"
+                      disabled={withdraw.isPending}
+                      onClick={() =>
+                        withdraw.mutate({
+                          data: {
+                            id: job.id,
+                            offer_id: item.id,
+                            revision: item.revision,
+                          },
+                        })
+                      }
+                    >
+                      Withdraw offer
+                    </button>
+                  </div>
+                ))}
               <form
                 className="market-book-panel"
                 onSubmit={(event) => {

@@ -169,3 +169,50 @@ Complete the fixed-price booking checklist and every workstream below before cal
 | Cutover and release quality | Localstead as the primary site, branded account and recovery screens, responsive and keyboard-accessible workflows, migration and rollback instructions, and operational monitoring. | Run complete direct booking and quoted in-home booking journeys from a clean database through payment, completion, review, and reconciliation. Test Chromium and WebKit. Verify rollback preserves appointments and payment history. |
 
 Order the work so onboarding and publish controls land first, then finish the booking lifecycle. Build quotes and in-home eligibility against that booking contract. Integrate payments after booking and cancellation rules are stable. Run the combined release checks after operations and moderation are wired. Document remaining product decisions before their dependent work begins, including fees, refund rules, provider verification, service categories, and calendar integrations.
+
+## Feature specifications and acceptance tests
+
+The rules below apply to the local application with seeded accounts and sandbox integrations. For each workstream, land the data model and API contract before connecting the UI. Every acceptance test needs an explicit starting state and an observable result in the UI or database.
+
+### Provider applications and publishing
+
+- **Application.** A signed-in account can save a draft with business name, contact details, service categories, ZIP coverage, and operating mode. Submission creates a reviewable revision. Staff can approve, reject, or return it with a reason. Providers can revise returned applications. Show status and next action in the workspace.
+- **Ownership.** Approval creates the provider and owner membership in one transaction. Repeated approval cannot create duplicate records. Provider owners invite and remove team members. Role checks distinguish editing listings, managing calendars, handling appointments, and viewing financial records. Removing a member revokes access and preserves their historical actions.
+- **Publishing.** Providers create drafts and preview the customer view. Publishing requires approval, eligible coverage, explicit scope and exclusions, a valid price and duration, and configured availability. Pausing removes the listing from discovery and prevents new requests while preserving active bookings. Keep versions for concurrent edits and snapshot published terms on each booking.
+- **Verify.** Exercise draft, returned, approved, published, paused, and republished states. Test cross-account access, duplicate approval, stale edits, and publishing with missing requirements.
+
+### Discovery, direct booking, and provider calendars
+
+- **Discovery.** Search by ZIP and service, with date, price, and delivery-mode filters. Shareable URLs restore filters on refresh. Results distinguish no coverage, no matching services, and no availability. Detail pages show the provider, verified rating if available, price, scope, duration, and terms. Use paginated results with stable ordering.
+- **Availability.** Support weekly windows, date overrides, closures, minimum notice, buffers, and staff assignments. Show timezone and preview public slots. Verify existing reservations when changing hours or assignments. A customer chooses an exact start returned by the backend. Pending requests do not hold capacity.
+- **Booking.** Carry the selection through sign-in and disclose price and cancellation rules before submission. Recheck capacity when confirming or accepting a new time. Show deadlines, status history, and available actions per actor. A stale slot lets the customer select another time without losing notes. Rescheduling retains the old reservation until the replacement succeeds.
+- **Verify.** Test simultaneous confirmations, adjacent appointments, DST transitions, stale selections, failed reschedules, and cancellation and expiry. Confirm that provider-level and member-level capacity rules give consistent results across service types.
+
+### Job posts, quotes, and in-home services
+
+- **Posting and matching.** A customer submits structured scope, ZIP, preferred times, and optional notes. Eligible providers receive scoped access. Keep the address and personal contact fields private. Customers can close or let a job expire. Providers can submit, revise, or withdraw offers with scope, price, proposed time, and expiry.
+- **Acceptance.** Show the exact offer revision before acceptance. Accept one live offer transactionally, revalidate provider coverage and capacity, and snapshot accepted terms on the booking. Reject stale or concurrent acceptance and tell the customer which options remain. Reuse the booking lifecycle for subsequent changes.
+- **At-home operations.** Validate service-area eligibility and collect the exact address in a private record. Release it to the assigned provider only when the booking permits access. Apply configurable travel buffers to adjacent appointments. Show arrival instructions only to authorized actors. Separate in-home policies from drop-off policies.
+- **Verify.** Race two offer acceptances, revise an offer after the customer opens it, and test coverage, travel conflicts, withdrawal, expiry, and address visibility before and after booking.
+
+### Payments, refunds, and payouts
+
+- **Customer charges.** Define the charge timing and cancellation rules before wiring the UI. Use sandbox payment-provider interfaces and store amounts in minor units. Build payment status independently of booking status, with visible recovery for declined or interrupted payments. Keep raw card data out of the application.
+- **Ledger and provider balance.** Link charges, platform fees, refunds, and payout entries to immutable booking references. Track transfer and payout state separately. Verify and deduplicate payment events. Reconcile out-of-order events against provider state and expose mismatches in the staff workspace.
+- **Refunds.** Calculate permitted amounts from the booking’s snapshotted terms. Record staff overrides with a reason, prevent refunds above the remaining settled amount, and show refund status to the customer. Use idempotency keys for charge, refund, and payout operations.
+- **Verify.** Run sandbox success, decline, retry, duplicate events, partial and full refunds, failed payouts, and reconciliation drift tests. Confirm the appointment and payment histories explain the resulting balance.
+
+### Verified reviews and rebooking
+
+- **Who can review.** Only the customer who booked a completed appointment can review its provider. This applies to both direct bookings and accepted quotes. Confirmed, requested, cancelled, declined, and expired appointments are ineligible. Payment alone does not qualify. Derive the reviewer and provider from the authenticated session and booking. Staff must be able to investigate and reverse an erroneous completion as an audited exception.
+- **One review per appointment.** Enforce a unique booking reference in the database. Store a required one-to-five rating, optional bounded comment, timestamps, and moderation state. An eligible customer can edit or remove their own review. A repeat appointment can earn a new review. Concurrent submissions cannot produce duplicates.
+- **Customer and public UI.** Show “Review provider” on an eligible completed appointment and “Edit review” after submission. Show a verified-job label on public reviews. Provider pages display rating average, review count, and recent reviews. Listing pages can show service-specific reviews with the count clearly labeled. Derive public aggregates from visible reviews and update them on edit, removal, or moderation. Keep booking identifiers, notes, addresses, and private contact details out of the public response.
+- **Provider and staff UI.** Providers can see reviews and report abuse. They cannot change ratings or remove reviews. Staff can hide or restore a review with an audit reason. If an appointment is invalidated, withdraw its review from public display and keep its audit history.
+- **Rebooking.** Reopen the service with current terms and availability. Disclose changed prices and disabled listings. Require a new confirmation and booking, with no review carried forward.
+- **Verify.** Cover another customer’s booking, provider self-review, every ineligible status, simultaneous submissions, edits, removal, moderation, and completion reversal. Confirm counts and averages reflect those changes and no private booking fields reach the public API.
+
+### Staff operations, support, and local acceptance
+
+- **Operations.** Give staff queues for applications, reported listings and reviews, booking exceptions, refunds, and payment mismatches. Filter by status and show the accountable actor and history. Separate read access from mutation privileges. Audit decisions without copying customer notes into logs.
+- **Notifications.** Show in-app status history as the source of truth. Queue updates after committed actions, track delivery and retries, and expose worker status locally. Test failed delivery, duplicate events, and expiry without sending real messages.
+- **Release checks.** From a fresh database, run the provider application-to-publishing flow, a completed direct booking with a verified review, and a completed quoted in-home booking with a sandbox payment. Exercise refunds and reconciliation. Run PostgreSQL concurrency tests, mobile and desktop Chromium/WebKit flows, and keyboard and reduced-motion checks. Include seeded roles, commands, and troubleshooting in the local runbook.

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 :root {
+  scrollbar-gutter: stable;
   font-family: 'Geist Variable', sans-serif;
   color-scheme: light dark;
   background: light-dark(#f8f7f4, #18191e);

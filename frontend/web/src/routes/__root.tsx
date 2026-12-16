@@ -25,7 +25,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { title: 'Ecom' },
       ],
-      links: [{ rel: 'stylesheet', href: style }],
+      links: [
+        { rel: 'stylesheet', href: style },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+      ],
     }),
     shellComponent: RootDocument,
   },

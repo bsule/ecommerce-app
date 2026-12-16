@@ -888,9 +888,7 @@ button:disabled {
   background: var(--hero);
 }
 .hero {
-  background:
-    radial-gradient(ellipse at 90% 48%, var(--hero), transparent 72%),
-    var(--surface);
+  background: var(--hero);
   border: 1px solid var(--line);
 }
 .hero h1 {
@@ -914,10 +912,10 @@ button:disabled {
   border: 1px solid var(--line);
 }
 .tile-deals {
-  background: linear-gradient(145deg, var(--surface) 34%, var(--deals));
+  background: var(--deals);
 }
 .tile-new {
-  background: linear-gradient(145deg, var(--surface) 34%, var(--new));
+  background: var(--new);
 }
 .tile h2 {
   font-size: clamp(1.25rem, 2vw, 1.75rem);

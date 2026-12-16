@@ -1,14 +1,10 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import {
-  createFileRoute,
-  Link,
-  redirect,
-  useRouter,
-} from '@tanstack/react-router'
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { sessionClient } from '@/server/session.server'
+import { providerApplication } from '@/lib/appointments'
 
 const details = z.object({
   name: z.string().trim().min(1).max(100),
@@ -25,19 +21,6 @@ const details = z.object({
 
 const draft = details.partial().extend({
   zip_codes: z.array(z.string().regex(/^\d{5}$/)).max(30),
-})
-
-const loadApplication = createServerFn().handler(async () => {
-  const api = await sessionClient()
-  const result = await api.GET('/api/provider/application/')
-  if (result.response.status === 404) return null
-  if (result.response.status === 401)
-    throw redirect({
-      to: '/services/login',
-      search: { redirect: '/services/apply' },
-    })
-  if (!result.data) throw new Error('Application could not be loaded.')
-  return result.data
 })
 
 const submitApplication = createServerFn({ method: 'POST' })
@@ -77,7 +60,7 @@ function readForm(form: HTMLFormElement) {
 }
 
 export const Route = createFileRoute('/services/apply')({
-  loader: () => loadApplication(),
+  loader: () => providerApplication(),
   component: Apply,
 })
 

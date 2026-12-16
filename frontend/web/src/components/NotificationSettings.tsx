@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { Bell } from 'lucide-react'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { sessionClient } from '@/server/session.server'
@@ -31,24 +32,31 @@ export function NotificationSettings() {
     onSuccess: () => settings.refetch(),
   })
   if (!settings.data) return null
+  const on = settings.data.email_updates
   return (
-    <details className="market-listing-editor">
-      <summary>Notification settings</summary>
-      <label>
-        <input
-          type="checkbox"
-          checked={settings.data.email_updates}
+    <section className="market-side-card" aria-labelledby="notify-heading">
+      <span className="market-side-icon" aria-hidden="true">
+        <Bell size={18} />
+      </span>
+      <h2 id="notify-heading">Notifications</h2>
+      <div className="market-switch-row">
+        <span id="notify-label">Email me when an appointment changes</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby="notify-label"
+          className="market-switch"
           disabled={save.isPending}
-          onChange={(event) =>
-            save.mutate({ data: { email_updates: event.target.checked } })
-          }
-        />{' '}
-        Email me when an appointment changes
-      </label>
+          onClick={() => save.mutate({ data: { email_updates: !on } })}
+        >
+          <span />
+        </button>
+      </div>
       <p>Updates always stay in each appointment’s history.</p>
       {save.isError && (
         <p role="alert">Your notification setting could not be saved.</p>
       )}
-    </details>
+    </section>
   )
 }

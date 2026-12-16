@@ -63,6 +63,20 @@ function nextStep(booking: Booking, now: number, provider: boolean) {
   return null
 }
 
+function DateTile({ start, zone }: { start: string; zone: string }) {
+  const date = new Date(start)
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-US', { timeZone: zone, ...options }).format(
+      date,
+    )
+  return (
+    <span className="market-date-tile" aria-hidden="true">
+      <span>{part({ month: 'short' })}</span>
+      <strong>{part({ day: 'numeric' })}</strong>
+    </span>
+  )
+}
+
 export function ServiceAppointments({
   bookings,
   provider = false,
@@ -105,17 +119,31 @@ export function ServiceAppointments({
             },
           })
         return (
-          <article className="market-card" key={booking.id}>
-            <p className="market-provider">
-              {statusLabel(booking, now)} · {booking.provider_name}
-            </p>
-            <h3>{booking.title}</h3>
-            <p>
-              {appointmentTime(booking.start, booking.timezone)} ·{' '}
-              {booking.timezone}
-              {booking.in_home ? ' · In-home' : ' · Drop-off'}
-            </p>
-            <p>{servicePrice.format(booking.price_cents / 100)}</p>
+          <article
+            className="market-card market-appt"
+            data-status={statusLabel(booking, now)}
+            key={booking.id}
+          >
+            <div className="market-appt-head">
+              <DateTile start={booking.start} zone={booking.timezone} />
+              <div className="market-appt-title">
+                <p className="market-provider">
+                  <span className="market-status">
+                    {statusLabel(booking, now)}
+                  </span>{' '}
+                  · {booking.provider_name}
+                </p>
+                <h3>{booking.title}</h3>
+                <p className="market-appt-meta">
+                  {appointmentTime(booking.start, booking.timezone)} ·{' '}
+                  {booking.timezone}
+                  {booking.in_home ? ' · In-home' : ' · Drop-off'}
+                </p>
+              </div>
+              <p className="market-appt-price">
+                {servicePrice.format(booking.price_cents / 100)}
+              </p>
+            </div>
             {step && <p className="market-next-step">{step}</p>}
             {booking.proposed_start && (
               <p>

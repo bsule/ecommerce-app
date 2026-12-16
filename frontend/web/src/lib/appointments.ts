@@ -1,3 +1,4 @@
+import { redirect } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { django } from '@/server/django.server'
@@ -79,6 +80,20 @@ export const alternativeStarts = createServerFn()
     if (!result.data) throw new Error('Open times could not be loaded.')
     return result.data
   })
+
+/** The signed-in person's provider application, or null if they never applied. */
+export const providerApplication = createServerFn().handler(async () => {
+  const api = await sessionClient()
+  const result = await api.GET('/api/provider/application/')
+  if (result.response.status === 404) return null
+  if (result.response.status === 401)
+    throw redirect({
+      to: '/services/login',
+      search: { redirect: '/services/apply' },
+    })
+  if (!result.data) throw new Error('Application could not be loaded.')
+  return result.data
+})
 
 export const providerList = createServerFn().handler(async () => {
   const api = await sessionClient()

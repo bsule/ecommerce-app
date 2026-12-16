@@ -1,6 +1,13 @@
 # Ecom
 
-Ecom is a TanStack Start storefront backed by Django REST Framework. Local development uses SQLite and seeded demo products.
+Ecom is a TanStack Start app backed by Django REST Framework. It has two parts:
+
+- an electronics storefront at `/`
+- **Localstead**, a local services marketplace at `/services`
+
+Local development uses SQLite by default, or PostgreSQL in Docker, with seeded
+demo products, workshops and accounts. Payments use built-in sandboxes or
+optional Stripe test mode.
 
 ## Run locally
 
@@ -13,14 +20,17 @@ make dev
 
 The storefront runs on [localhost:3000](http://localhost:3000). Django serves [admin](http://127.0.0.1:8000/admin/) and [API docs](http://127.0.0.1:8000/api/docs/) on port 8000.
 
-For the [local services pilot](http://localhost:3000/services), apply migrations and seed the fictional workshops using the same database configuration as the dev server.
+To try the [services marketplace](http://localhost:3000/services), load the demo
+workshops and one account per role using the same database as the dev server:
 
 ```sh
-uv run --project backend python backend/manage.py migrate
-uv run --project backend python backend/manage.py seed_services
+make marketplace-demo
 ```
 
-Try ZIP `94110` or `94103` to browse the demo listings. `make marketplace-demo` also creates one demo account per role (customer, owner, manager, scheduler, support and operations staff). The [marketplace runbook](docs/marketplace-runbook.md) covers setup, demo roles, staff review, the worker, payments, reports, the homepage switch and troubleshooting. The [marketplace plan](docs/service-marketplace-plan.md) records what was built and how each acceptance gate is verified.
+Search ZIP `94110` or `94103`. Every demo account (`demo-customer`,
+`demo-owner`, `demo-manager`, `demo-scheduler`, `demo-support`,
+`demo-operations`) uses the password `Localstead-demo-2026!`. See
+[Localstead services marketplace](#localstead-services-marketplace) below.
 
 The example environment files in `backend` and `frontend/web` document optional local settings. To create a Django admin account, run `cd backend && uv run python manage.py createsuperuser`.
 
@@ -28,11 +38,12 @@ Checkout uses test card `4242 4242 4242 4242` for approval and `4000 0000 0000 0
 
 ## Checks
 
-- `make check` runs Django checks, migration checks, pytest, frontend lint, TypeScript, Vitest, and the Node production build.
+- `make check` runs Django checks, migration checks, pytest, frontend lint, TypeScript, Vitest, and the Node production build. The concurrency tests for bookings, quotes and reviews skip themselves on SQLite. Run `DATABASE_URL=postgres://ecom:ecom@127.0.0.1:5432/ecom make check-backend` after `make db-up` to include them.
 - `make schema` validates and regenerates the OpenAPI document and TypeScript API types.
-- `cd frontend/web && npx playwright install chromium webkit` installs Chromium and WebKit. Run `make e2e` from the root to test against isolated local services on ports 3001 and 8001.
+- `make marketplace-demo` applies migrations and loads the marketplace demo data. It is safe to repeat.
+- `cd frontend/web && npx playwright install chromium webkit` installs Chromium and WebKit. Run `make e2e` from the root to test against isolated local services. Django runs on port 8001 with a throwaway database. The storefront runs on port 3001, and the same build runs on 3002 with the services homepage enabled. Set `ECOM_E2E_POSTGRES_URL` to run the browser tests against a temporary PostgreSQL database instead of SQLite.
 
-See the [migration task board](docs/plan-archive/STATUS.md) for implementation status.
+See the [migration task board](docs/plan-archive/STATUS.md) for the storefront rewrite. The [marketplace plan](docs/service-marketplace-plan.md#acceptance-record) records how each marketplace acceptance gate is verified.
 
 ## Architecture
 
@@ -40,12 +51,14 @@ See the [migration task board](docs/plan-archive/STATUS.md) for implementation s
 flowchart LR
     Browser --> Web["TanStack Start"]
     Web --> |"Server functions and OpenAPI client"| Django["Django REST Framework"]
-    Django --> SQLite
+    Django --> DB["SQLite or PostgreSQL"]
+    Worker["run_service_jobs worker"] --> DB
     Browser --> |"Product images"| Media["Django media in development"]
 ```
 
 - [Architecture](docs/architecture/01-architecture.md)
-- [API contract](docs/architecture/02-api-contract.md)
+- [API contract](docs/architecture/02-api-contract.md) (`backend/schema.yml` is the generated source of truth)
+- [Marketplace runbook](docs/marketplace-runbook.md) and [marketplace plan with acceptance record](docs/service-marketplace-plan.md)
 - [Design system](docs/architecture/06-design-system.md)
 - [Catalog routes and query integration](frontend/web/src/lib/catalog.ts)
 - [Browser-local wishlist, compare and recent collections](frontend/web/src/lib/saved.ts)
@@ -96,44 +109,52 @@ For sample order and review history, run `cd backend && uv run python manage.py
 seed_history` after catalog setup. Set a local password for the optional
 `demo-buyer` account with `uv run python manage.py changepassword demo-buyer`.
 
-To test the provider calendar, create a local account, then run the seed command
-again with `--provider-user YOUR_USERNAME` using the dev database configuration.
-This links the account to Spoke House. Choose a time from a separate customer
-account and confirm it in the [provider workspace](http://localhost:3000/services/workspace).
-For local expiry processing, run `uv run --project backend python backend/manage.py expire_service_bookings`.
+## Localstead services marketplace
 
-Run `uv run --project backend python backend/manage.py run_service_jobs --interval 30`
-for background expiry and booking notifications. Local email is printed to the worker
-console. Run `uv run --project backend python backend/manage.py service_pilot_report`
-for aggregate metrics. Set `SERVICES_HOME=true` for the frontend process to try the
-services homepage cutover. The retail homepage is still accessible at `/?shop=true`.
+The [marketplace runbook](docs/marketplace-runbook.md) is the full operating
+guide. It covers setup from an empty database, demo roles, the staff review
+flow, the worker, payments, reports, the homepage switch, rollback,
+troubleshooting and the product defaults. In short:
 
-For a confirmed Localstead appointment, open **Sandbox payment** under **My
-appointments** to simulate a successful or declined charge. A staff account
-linked to the provider workspace can record a refund or a payout after service
-completion. The sandbox stores a local journal and moves no money. Check the
-journal with `uv run --project backend python backend/manage.py reconcile_service_payments`
-using the dev database configuration.
+- **Customers** search by ZIP, category, price, date and drop-off or in-home
+  service. They book exact times, or post a job and compare private quotes.
+  They pay in the sandbox and review completed appointments. They can turn
+  appointment emails off under **My appointments**.
+- **Providers** apply at `/services/apply`. Once staff approve, they manage
+  listings (draft, preview, publish, pause), ZIP coverage, weekly and
+  date-specific hours, team members and per-person calendars, iCalendar
+  import and export, and payouts. Roles are owner, manager and scheduler.
+- **Staff** in the **Marketplace support** group can read the queues at
+  `/services/staff`. The **Marketplace operations** group can also act on them:
+  approve providers, moderate listings and reviews, resolve booking issues,
+  refund and pay out. Every action is audited. Django admin has read-only
+  audit views.
+- **Accounts:** `/services/forgot-password` sends a single-use reset link. Local
+  email prints to the console.
 
-To refresh external busy times in the local worker, add
-`--calendar-directory /path/to/calendar-exports` to `run_service_jobs --interval 30`.
-Name each file `<provider-slug>.ics`. Replace files to refresh the next 61 days.
-Use a valid empty calendar to clear a feed. Missing or unreadable files preserve
-the last successful import. Browser uploads and worker feeds are stored separately.
+Start the background worker with the same database configuration as the API.
+It expires overdue requests, delivers and retries appointment emails, and
+records a heartbeat:
 
-To try Stripe-hosted appointment checkout locally, set `SERVICE_STRIPE_TEST_KEY`
-to a Stripe test secret key and `SERVICE_STRIPE_WEBHOOK_SECRET` to the signing
-secret from Stripe CLI forwarding to
-`http://127.0.0.1:8000/api/services/stripe-webhook/`. Set `SERVICE_WEB_ORIGIN`
-if the storefront runs somewhere other than `http://localhost:3000`.
-Test checkout appears under the confirmed customer's appointment. Live keys
-are rejected. Stripe-settled appointments appear in the same local journal,
-while the simulator remains available when no processor is configured.
+```sh
+uv run --project backend python backend/manage.py run_service_jobs --interval 30
+```
 
-For test transfers, use a Stripe test platform with Connect enabled. The
-provider owner opens **Stripe test account** in the workspace and completes
-hosted onboarding. Once the account can receive transfers, a staff account
-with access to the provider workspace can transfer a completed appointment's
-remaining balance. This sends funds to the connected **test Stripe balance**.
-It does not initiate or verify a bank payout. Forward refund status events to
-the same webhook to reconcile pending refunds.
+Other commands, run with the same database configuration:
+
+| Command | Purpose |
+| --- | --- |
+| `service_worker_status` | Worker heartbeat. Exits non-zero unless healthy. `GET /api/health/` also reports it. |
+| `reconcile_service_payments` | Check every payment journal against its booking, refunds and payout |
+| `service_pilot_report --days 30` | Aggregate search, conversion, response-time and cancellation metrics |
+| `expire_service_bookings` | Expire overdue requests (the worker also does this) |
+| `sync_service_calendars DIR` | Import `<provider-slug>.ics` busy times. Or pass `--calendar-directory DIR` to the worker. |
+
+Set `SERVICES_HOME=true` for the frontend process to make `/services` the
+homepage. The electronics store stays at `/?shop=true`. Remove the variable and
+restart to roll back. Appointments and payments are unaffected.
+
+The sandbox payment moves no money. For Stripe test mode, including refunds and
+Connect payouts, set `SERVICE_STRIPE_TEST_KEY` and
+`SERVICE_STRIPE_WEBHOOK_SECRET` (see `backend/.env.example`). Then forward events
+to `/api/services/stripe-webhook/` with the Stripe CLI.

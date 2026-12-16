@@ -25,6 +25,12 @@ def slots(listing, first, last, *, booking=None):
         .exclude(pk=booking.pk if booking else None)
         .values_list("occupied_start", "occupied_end")
     )
+    reservations.extend(
+        listing.provider.external_busy_times.filter(
+            end__gt=datetime.combine(first, time.min, zone),
+            start__lt=datetime.combine(last + timedelta(days=1), time.min, zone),
+        ).values_list("start", "end")
+    )
     duration, before, after = (
         (booking.duration_minutes, booking.buffer_before, booking.buffer_after)
         if booking

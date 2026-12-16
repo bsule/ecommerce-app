@@ -24,6 +24,7 @@ from services.booking_views import (
     ProvidersView,
 )
 from services.calendar_export import CalendarExportView
+from services.calendar_import import CalendarImportView
 from services.payment_views import ServicePaymentView
 from services.quote_views import (
     AcceptOfferView,
@@ -38,6 +39,7 @@ from services.team_views import RemoveTeamMemberView, TeamView
 from services.views import ServiceDetail, ServiceList
 
 urlpatterns = [
+    path("api/provider/<slug:slug>/calendar/import/", CalendarImportView.as_view()),
     path("api/provider/<slug:slug>/team/", TeamView.as_view()),
     path("api/provider/<slug:slug>/team/<int:pk>/", RemoveTeamMemberView.as_view()),
     path("api/provider/<slug:slug>/calendar/export/", CalendarExportView.as_view()),

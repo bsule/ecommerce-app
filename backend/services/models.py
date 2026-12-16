@@ -265,3 +265,19 @@ class ServiceReviewReport(models.Model):
                 fields=["review", "reporter"], name="services_unique_review_report"
             ),
         ]
+
+
+class ExternalBusyTime(models.Model):
+    provider = models.ForeignKey(
+        Provider, on_delete=models.CASCADE, related_name="external_busy_times"
+    )
+    start = models.DateTimeField()
+    end = models.DateTimeField()
+
+    class Meta:
+        indexes = [models.Index(fields=["provider", "start", "end"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end__gt=models.F("start")), name="services_busy_time_positive"
+            ),
+        ]

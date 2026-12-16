@@ -1,3 +1,4 @@
+import { ProviderCalendarImport } from '@/components/ProviderCalendarImport'
 import { ProviderTeam } from '@/components/ProviderTeam'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
@@ -81,6 +82,7 @@ function Workspace() {
           Set weekly hours or replace the hours for a specific date. All times
           are in {calendar.timezone}.
         </p>
+        <ProviderCalendarImport slug={provider} version={calendar.version} />
         <div className="market-week" aria-label="Next seven calendar days">
           {Array.from({ length: 7 }, (_, i) => {
             const dateValue = new Date(`${today}T12:00:00Z`)

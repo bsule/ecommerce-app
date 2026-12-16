@@ -73,7 +73,7 @@ Recurring hours and one-off date overrides are common scheduling controls. Postg
 | Expire | System | Requested booking or proposal reaches its deadline. Expiring a proposal does not cancel a confirmed booking. |
 | Complete | Provider | Confirmed and service end reached. Mark completed. |
 
-Pilot defaults: request expiry is the earlier of 24 hours after submission and appointment start. Proposals expire by the earlier of 24 hours after creation, proposed start, and original start for confirmed bookings. All actions check expiry synchronously even if the expiry command has not run yet. Ship a Django management command for development and controlled execution. Freeze exact user-facing cancellation and escalation policy before enabling the pilot. Tests use a controlled clock.
+Pilot defaults: request expiry is the earlier of 24 hours after submission and appointment start. Proposals expire by the earlier of 24 hours after creation, proposed start, and original start for confirmed bookings. All actions check expiry synchronously even if the expiry command has not run yet. Ship a Django management command for development and controlled execution. Freeze exact user-facing cancellation and escalation policy before verifying the local workflow. Tests use a controlled clock.
 
 ## Interfaces and access
 
@@ -115,7 +115,7 @@ A owns edits to generated files and integration wiring. B and C coordinate migra
 1. **Contracts and discovery.** Approve product defaults and fixture examples. Land provider, coverage and listing models, seeds and read APIs. Join discovery frontend and server routes. Demo finding a service by ZIP, no-coverage behavior, and stable loading.
 2. **Availability.** Land calculator and provider calendar APIs, then calendar UI and customer picker. Verify multiple weekly windows, closed days, one-off openings, buffers, notice, timezone display and both daylight saving transitions.
 3. **Booking and operations.** Land state machine and concurrency protection before connecting customer and provider mutations. Demo request, confirm, decline, propose and accept, cancel, expire, and complete. Run conflicting requests through separate PostgreSQL connections and verify only one confirmation. Confirm a failed reschedule preserves the original reservation.
-4. **Pilot and cutover.** Keep retail reachable while pilot routes are exercised. Switch the homepage and navigation only after the integrated flow works and the first providers are ready. No destructive retail migrations in the cutover. To roll back, restore the retail entry points while keeping booked appointments and provider access available.
+4. **Pilot and cutover.** Keep retail reachable while pilot routes are exercised. Switch the homepage and navigation only after the integrated flow works with seeded providers. No destructive retail migrations in the cutover. To roll back, restore the retail entry points while keeping booked appointments and provider access available.
 
 ### Verification matrix
 
@@ -124,7 +124,7 @@ A owns edits to generated files and integration wiring. B and C coordinate migra
 - **Operations.** Repeatable demo seeding and migrations, local PostgreSQL verification, notification retry and expiry runner, manual intervention playbook, and read-only audit of pilot bookings.
 - **Pilot metrics.** Measure searches with available providers, request-to-confirmation conversion, provider response time, completed jobs and cancellation reasons. Use aggregate measures without storing unnecessary personal notes.
 
-Open product decisions before a real pilot include the initial ZIPs and providers, response and cancellation policies, scope and pricing rules, customer notification channels, and whether staff or providers own listing approval after launch. Keep these visible at the contract review so no agent has to infer them.
+Open product decisions before local acceptance include the demo ZIPs and providers, response and cancellation policies, scope and pricing rules, customer notification channels, and whether staff or providers own listing approval after launch. Keep these visible at the contract review so no agent has to infer them.
 
 ## Local implementation status
 
@@ -135,14 +135,14 @@ Pilot operations now include queued status emails, a retrying worker that also e
 ## Pilot runbook
 
 1. Apply migrations and seed local demo data. Use the existing PostgreSQL development configuration. Create separately authenticated customer and provider accounts and give the provider membership in Django admin or via the documented seed option.
-2. Run `uv run --project backend python backend/manage.py run_service_jobs --interval 30` using the same database configuration as the API. The console email backend is the local default. Configure SMTP only for an approved pilot. Confirm send, retry, expiry, and receipt on the chosen environment. The queue suppresses normal duplicate deliveries; transport acknowledgement loss can still produce duplicate email. Check deferred notifications before increasing rollout.
+2. Run `uv run --project backend python backend/manage.py run_service_jobs --interval 30` using the same database configuration as the API. The console email backend is the local default. Verify send, retry, expiry, and receipt locally with the console or test email backend. The queue suppresses normal duplicate deliveries; transport acknowledgement loss can still produce duplicate email. Verify that deferred notifications can be retried locally.
 3. Run `uv run --project backend python backend/manage.py service_pilot_report --days 30`. Search metrics count dated discovery API queries, not unique users. The report includes availability, request conversion, time to confirmation, completed work, and cancellation reasons.
 4. Set `SERVICES_HOME=true` on the storefront server and restart it to enable the marketplace homepage. Keep `/?shop=true` as a direct electronics link. Clear the setting and restart to restore the electronics homepage. Bookings and provider tools remain accessible at their existing URLs.
-5. Before public cutover, recruit and approve providers, agree on scope and cancellation rules, choose an approved email sender, and run a real appointment with consent. Review pilot metrics and interviews before opening more categories. Real-world onboarding and pilot feedback are still outstanding. Offers, payments, and in-home appointments remain follow-up work tied to that feedback.
+5. Rehearse the full workflow with seeded providers and test customers. Review the local reports and confirm they match the appointment history.
 
 ## Completion checklist
 
-The checklist below completes fixed-price booking. Full site completion also requires the work and acceptance gates in the final section. A new customer and a new provider must be able to finish the entire flow through the web interface, with an explicit staff approval step. The demo must work from a clean database without manual SQL or pre-existing accounts. Real-world provider recruitment, SMTP credentials, and public rollout are external pilot milestones. Quotes, marketplace payments, and in-home scheduling are required for full site completion.
+The checklist below completes fixed-price booking. Full site completion also requires the work and acceptance gates in the final section. A new customer and a new provider must be able to finish the entire flow through the web interface, with an explicit staff approval step. The demo must work from a clean database without manual SQL or pre-existing accounts. Quotes, marketplace payments, and in-home scheduling are required for full site completion.
 
 | Order | Deliverable and ownership | Acceptance criteria |
 | --- | --- | --- |
@@ -152,11 +152,11 @@ The checklist below completes fixed-price booking. Full site completion also req
 | 4 | **Close reliability and usability gaps.** QA and operations owners test the whole lifecycle, tighten role boundaries, and validate publication, calendar, and worker behavior. | PostgreSQL race tests cover cross-service overlaps and failed reschedules. DST tests cover missing and repeated local times. Worker tests cover expiry, retry, and normal duplicate suppression. Chromium and WebKit cover new provider through completed booking, including a narrow viewport. Check keyboard navigation, visible focus, both themes, reduced motion, loading, empty, and error states. |
 | 5 | **Exercise cutover and finish the handoff.** Integration owner verifies a fresh setup with local PostgreSQL, updates the runbook, and checks both homepage modes. | Schema generation, migrations, backend and frontend checks, build, and browser tests pass. The locally enabled services homepage works, the retail entry point remains available, and rolling back the homepage switch preserves bookings. The runbook explains setup, demo roles, staff review, worker startup, and reports. |
 
-Merge the application and approval contract first. Booking polish can proceed in parallel with provider publishing after that contract is stable. Integrate on one branch, then run the full acceptance suite against the combined result. Record each criterion as verified or explicitly outstanding before calling the release complete. Keep public rollout separate until providers, policy, sender configuration, and a real booking are confirmed.
+Merge the application and approval contract first. Booking polish can proceed in parallel with provider publishing after that contract is stable. Integrate on one branch, then run the full acceptance suite against the combined result. Record each criterion as verified or explicitly outstanding before calling the release complete.
 
 ## Full site completion
 
-Complete the fixed-price booking checklist and every workstream below before calling the site done. The entire marketplace must run locally with seeded data and sandbox integrations. Validate external integrations in their test environments. Public launch also requires real provider approvals, operational policies, sender configuration, and verified payment accounts.
+Complete the fixed-price booking checklist and every workstream below before calling the site done. The entire marketplace must run locally with seeded data and sandbox integrations. Use test accounts and sandbox integrations for payments and calendar sync. Hosting, deployment, and public launch are outside the scope of this plan.
 
 | Workstream | Deliverable | Acceptance gate |
 | --- | --- | --- |

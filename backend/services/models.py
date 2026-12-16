@@ -65,6 +65,15 @@ class ProviderMembership(models.Model):
         ]
 
 
+class StaffCalendar(models.Model):
+    membership = models.OneToOneField(
+        ProviderMembership, on_delete=models.SET_NULL, null=True, related_name="calendar"
+    )
+    provider = models.ForeignKey(Provider, on_delete=models.PROTECT, related_name="staff_calendars")
+    enabled = models.BooleanField(default=True)
+    windows = models.JSONField(default=dict)
+
+
 class CalendarDay(models.Model):
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="calendar_days")
     key = models.CharField(max_length=10)
@@ -88,6 +97,9 @@ class Booking(models.Model):
         EXPIRED = "expired"
 
     provider = models.ForeignKey(Provider, on_delete=models.PROTECT)
+    staff_calendar = models.ForeignKey(
+        StaffCalendar, null=True, blank=True, on_delete=models.PROTECT
+    )
     listing = models.ForeignKey(Listing, on_delete=models.PROTECT)
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     start = models.DateTimeField()

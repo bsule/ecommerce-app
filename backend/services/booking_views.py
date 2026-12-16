@@ -13,7 +13,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .availability import occupied_interval, slots
+from .availability import occupied_interval, resource_slots, slots
 from .models import Booking, BookingEvent, CalendarDay, Listing, Provider, ProviderMembership
 from .notifications import record_event
 from .views import PublicListingView
@@ -194,6 +194,9 @@ class BookingSummary(serializers.ModelSerializer):
     id = serializers.IntegerField(read_only=True)
     version = serializers.IntegerField(read_only=True)
     provider_name = serializers.CharField(source="provider.name")
+    staff_name = serializers.CharField(
+        source="staff_calendar.membership.user.username", read_only=True, allow_null=True
+    )
     rebook_slug = serializers.SerializerMethodField()
 
     def get_rebook_slug(self, booking) -> str | None:
@@ -216,6 +219,7 @@ class BookingSummary(serializers.ModelSerializer):
             "scope",
             "provider_name",
             "rebook_slug",
+            "staff_name",
             "timezone",
             "price_cents",
             "status",
@@ -242,12 +246,11 @@ class NewBooking(serializers.Serializer):
 
 def validate_slot(listing, start, booking=None):
     day = start.astimezone(ZoneInfo(listing.provider.timezone)).date()
-    if (
-        not listing.published
-        or not listing.provider.approved
-        or start not in slots(listing, day, day, booking=booking)
-    ):
-        raise Conflict("That time is no longer available. Choose another time.")
+    if listing.published and listing.provider.approved:
+        for resource, starts in resource_slots(listing, day, day, booking=booking).items():
+            if start in starts:
+                return resource
+    raise Conflict("That time is no longer available. Choose another time.")
 
 
 class BookingsView(APIView):
@@ -258,7 +261,9 @@ class BookingsView(APIView):
         return Response(
             BookingSummary(
                 Booking.objects.filter(customer=request.user)
-                .select_related("provider", "listing", "review", "payment")
+                .select_related(
+                    "provider", "listing", "review", "payment", "staff_calendar__membership__user"
+                )
                 .prefetch_related("events")
                 .order_by("-start"),
                 many=True,
@@ -341,7 +346,9 @@ class ProviderBookingsView(APIView):
         return Response(
             BookingSummary(
                 Booking.objects.filter(provider=provider)
-                .select_related("provider", "listing", "review", "payment")
+                .select_related(
+                    "provider", "listing", "review", "payment", "staff_calendar__membership__user"
+                )
                 .prefetch_related("events")
                 .order_by("deadline"),
                 many=True,
@@ -388,7 +395,7 @@ class BookingActionView(APIView):
         confirmed = booking.status == Booking.Status.CONFIRMED
         action = data["action"]
         if member and pending and action == "confirm":
-            validate_slot(booking.listing, booking.start, booking)
+            booking.staff_calendar_id = validate_slot(booking.listing, booking.start, booking)
             booking.status = Booking.Status.CONFIRMED
         elif member and pending and action == "decline":
             booking.status = Booking.Status.DECLINED
@@ -419,7 +426,9 @@ class BookingActionView(APIView):
             and action in ("accept", "reject")
         ):
             if action == "accept":
-                validate_slot(booking.listing, booking.proposed_start, booking)
+                booking.staff_calendar_id = validate_slot(
+                    booking.listing, booking.proposed_start, booking
+                )
                 booking.start = booking.proposed_start
                 booking.end, booking.occupied_start, booking.occupied_end = occupied_interval(
                     booking.start,

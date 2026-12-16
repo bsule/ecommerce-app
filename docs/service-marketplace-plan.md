@@ -234,3 +234,12 @@ admin. The provider workspace can download confirmed occupied intervals as a
 private iCalendar file that omits personal information. This export is a
 snapshot. External calendar subscriptions, inbound busy-time synchronization,
 independent staff resources, and a payment-processor sandbox remain open.
+
+Owners can now enable a staff calendar per team member and set weekly hours and
+specific-date overrides. Enabled calendars provide independent capacity. When
+none are enabled, the workshop uses shared capacity. Existing confirmations
+without an assigned staff calendar temporarily block matching times across all
+staff calendars. Confirmation and quote acceptance assign an available
+calendar under the provider lock. PostgreSQL enforces non-overlap per assigned
+calendar and for the legacy unassigned pool. Three-way concurrent acceptance
+tests verify both shared and independent capacity.

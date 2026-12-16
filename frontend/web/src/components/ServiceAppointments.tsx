@@ -92,6 +92,9 @@ export function ServiceAppointments({
             {booking.service_address && (
               <p>Service address · {booking.service_address}</p>
             )}
+            {provider && booking.staff_name && (
+              <p>Assigned to {booking.staff_name}</p>
+            )}
             {booking.notes && <p>{booking.notes}</p>}
             {booking.proposed_start && (
               <p>

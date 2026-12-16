@@ -628,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/provider/{slug}/team/{id}/calendar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["provider_team_calendar_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/provider/application/": {
         parameters: {
             query?: never;
@@ -1024,6 +1040,7 @@ export interface components {
             scope: string;
             provider_name: string;
             readonly rebook_slug: string | null;
+            readonly staff_name: string | null;
             timezone: string;
             /** Format: int64 */
             price_cents: number;
@@ -1730,6 +1747,20 @@ export interface components {
             timezone: string;
             starts: string[];
         };
+        StaffCalendarDetails: {
+            enabled: boolean;
+            windows: {
+                [key: string]: number[][];
+            };
+        };
+        StaffCalendarWriteRequest: {
+            key: string;
+            windows: number[][];
+            version: number;
+            /** @default false */
+            inherit: boolean;
+            enabled: boolean;
+        };
         StaffProduct: {
             readonly id: number;
             readonly slug: string | null;
@@ -1765,6 +1796,8 @@ export interface components {
             readonly id: number;
             readonly username: string;
             role?: components["schemas"]["TeamMemberRoleEnum"];
+            readonly calendar: components["schemas"]["StaffCalendarDetails"] | null;
+            readonly calendar_version: number;
         };
         /**
          * @description * `owner` - Owner
@@ -3048,6 +3081,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    provider_team_calendar_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCalendarWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffCalendarWriteRequest"];
+                "multipart/form-data": components["schemas"]["StaffCalendarWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCalendarDetails"];
+                };
             };
         };
     };

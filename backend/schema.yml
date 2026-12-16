@@ -1465,6 +1465,44 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/provider/{slug}/team/{id}/calendar/:
+    put:
+      operationId: provider_team_calendar_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCalendarWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffCalendarWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffCalendarWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCalendarDetails'
+          description: ''
   /api/provider/application/:
     get:
       operationId: provider_application_retrieve
@@ -2287,6 +2325,10 @@ components:
           type: string
           nullable: true
           readOnly: true
+        staff_name:
+          type: string
+          readOnly: true
+          nullable: true
         timezone:
           type: string
         price_cents:
@@ -2347,6 +2389,7 @@ components:
       - rebook_slug
       - review
       - scope
+      - staff_name
       - start
       - timezone
       - title
@@ -4235,6 +4278,53 @@ components:
       required:
       - starts
       - timezone
+    StaffCalendarDetails:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        windows:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: array
+              items:
+                type: integer
+                maximum: 1440
+                minimum: 0
+      required:
+      - enabled
+      - windows
+    StaffCalendarWriteRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 10
+        windows:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+              maximum: 1440
+              minimum: 0
+          maxItems: 12
+        version:
+          type: integer
+          minimum: 1
+        inherit:
+          type: boolean
+          default: false
+        enabled:
+          type: boolean
+      required:
+      - enabled
+      - key
+      - version
+      - windows
     StaffProduct:
       type: object
       properties:
@@ -4327,7 +4417,17 @@ components:
           readOnly: true
         role:
           $ref: '#/components/schemas/TeamMemberRoleEnum'
+        calendar:
+          allOf:
+          - $ref: '#/components/schemas/StaffCalendarDetails'
+          readOnly: true
+          nullable: true
+        calendar_version:
+          type: integer
+          readOnly: true
       required:
+      - calendar
+      - calendar_version
       - id
       - username
     TeamMemberRoleEnum:

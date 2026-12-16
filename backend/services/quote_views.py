@@ -231,7 +231,7 @@ class AcceptOfferView(APIView):
         if job.service_address and not listing.offers_in_home:
             raise Conflict("This provider no longer offers in-home work.")
         add_travel_buffers(listing, job)
-        validate_slot(listing, offer.start)
+        staff_calendar_id = validate_slot(listing, offer.start)
         end, left, right = occupied_interval(
             offer.start, listing.duration_minutes, listing.buffer_before, listing.buffer_after
         )
@@ -248,6 +248,7 @@ class AcceptOfferView(APIView):
             status=Booking.Status.CONFIRMED,
             title=listing.title,
             scope=offer.scope,
+            staff_calendar_id=staff_calendar_id,
             service_address=job.service_address,
             price_cents=offer.price_cents,
             duration_minutes=listing.duration_minutes,

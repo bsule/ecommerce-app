@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import Booking
@@ -11,10 +12,36 @@ def occupied_interval(start, duration, before, after):
     return end, start - timedelta(minutes=before), end + timedelta(minutes=after)
 
 
+def resource_slots(listing, first, last, *, booking=None):
+    resources = list(
+        listing.provider.staff_calendars.filter(enabled=True, membership__isnull=False).order_by(
+            "pk"
+        )
+    )
+    if not resources:
+        return {None: _slots(listing, first, last, booking=booking)}
+    return {
+        resource.pk: _slots(listing, first, last, booking=booking, resource=resource)
+        for resource in resources
+    }
+
+
 def slots(listing, first, last, *, booking=None):
+    return sorted(
+        {
+            start
+            for starts in resource_slots(listing, first, last, booking=booking).values()
+            for start in starts
+        }
+    )
+
+
+def _slots(listing, first, last, *, booking=None, resource=None):
     now = timezone.now()
     zone = ZoneInfo(listing.provider.timezone)
     windows = dict(listing.provider.calendar_days.values_list("key", "windows"))
+    if resource:
+        windows.update(resource.windows)
     reservations = list(
         Booking.objects.filter(
             provider=listing.provider,
@@ -22,6 +49,7 @@ def slots(listing, first, last, *, booking=None):
             occupied_end__gte=datetime.combine(first, time.min, zone),
             occupied_start__lt=datetime.combine(last + timedelta(days=1), time.min, zone),
         )
+        .filter(Q(staff_calendar=resource) | Q(staff_calendar__isnull=True) if resource else Q())
         .exclude(pk=booking.pk if booking else None)
         .values_list("occupied_start", "occupied_end")
     )

@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from .models import Booking, Provider, ProviderMembership
+from .models import Booking, Provider, ProviderMembership, StaffCalendar
 
 
 @pytest.mark.django_db
@@ -75,7 +75,8 @@ def test_booking_permissions_calendar_and_conflicting_confirmation(django_user_m
 
 
 @pytest.mark.django_db(transaction=True)
-def test_concurrent_confirmations_share_provider_capacity(django_user_model):
+@pytest.mark.parametrize("staff_count", [0, 2])
+def test_concurrent_confirmations_share_provider_capacity(django_user_model, staff_count):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
@@ -87,13 +88,17 @@ def test_concurrent_confirmations_share_provider_capacity(django_user_model):
     provider = Provider.objects.get(slug="spoke-house")
     member = django_user_model.objects.create_user(username="concurrent-workshop")
     ProviderMembership.objects.create(provider=provider, user=member)
+    for index in range(staff_count):
+        worker = django_user_model.objects.create_user(username=f"assigned-worker-{index}")
+        membership = ProviderMembership.objects.create(provider=provider, user=worker)
+        StaffCalendar.objects.create(provider=provider, membership=membership)
     client = APIClient()
     date = (timezone.now() + timedelta(days=2)).date().isoformat()
     start = client.get(
         "/api/services/spoke-house-cleaning/availability/", {"first": date, "last": date}
     ).json()["starts"][0]
     ids = []
-    for index in range(2):
+    for index in range(3):
         client.force_authenticate(
             user=django_user_model.objects.create_user(username=f"overlap-{index}")
         )
@@ -105,7 +110,7 @@ def test_concurrent_confirmations_share_provider_capacity(django_user_model):
         assert result.status_code == 201
         ids.append(result.json()["id"])
 
-    barrier = Barrier(2, timeout=5)
+    barrier = Barrier(3, timeout=5)
 
     def confirm(booking_id):
         try:
@@ -118,6 +123,13 @@ def test_concurrent_confirmations_share_provider_capacity(django_user_model):
         finally:
             connections.close_all()
 
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        assert sorted(executor.map(confirm, ids)) == [200, 409]
-    assert Booking.objects.filter(status=Booking.Status.CONFIRMED).count() == 1
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        capacity = staff_count or 1
+        assert sorted(executor.map(confirm, ids)) == [200] * capacity + [409] * (3 - capacity)
+    confirmed = Booking.objects.filter(status=Booking.Status.CONFIRMED)
+    assert confirmed.count() == capacity
+    if staff_count:
+        assert (
+            confirmed.exclude(staff_calendar=None).values("staff_calendar").distinct().count()
+            == capacity
+        )

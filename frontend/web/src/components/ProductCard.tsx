@@ -23,8 +23,10 @@ export function Price({
 
 export function ProductCard({
   item,
+  eagerImage = false,
 }: {
   item: components['schemas']['ItemSummary']
+  eagerImage?: boolean
 }) {
   if (!item.slug) return null
   return (
@@ -48,12 +50,12 @@ export function ProductCard({
             alt=""
             width={384}
             height={288}
-            loading="lazy"
-            decoding="async"
+            loading={eagerImage ? 'eager' : 'lazy'}
+            decoding={eagerImage ? undefined : 'async'}
           />
         )}
         {item.on_sale && (
-          <span className="sale">−{item.discount_percent}%</span>
+          <span className="sale">{item.discount_percent}% off</span>
         )}
       </div>
       <div className="product-content">

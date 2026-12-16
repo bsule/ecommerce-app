@@ -187,10 +187,12 @@ h3 {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
-  color: #822a10;
-  background: #ffded1;
-  padding: 0.2rem 0.5rem;
-  border-radius: 0.4rem;
+  color: light-dark(#752909, #ffddcf);
+  background: light-dark(#ffede5, #542d23);
+  border: 1px solid light-dark(#edc3b0, #815241);
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 .product-content {

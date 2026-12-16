@@ -40,7 +40,7 @@ def test_customer_accepts_only_the_current_offer(django_user_model):
     start = client.get(
         "/api/services/spoke-house-cleaning/availability/",
         {"first": day, "last": day},
-    ).json()["starts"][0]
+    ).json()["starts"][1]
     payload = {
         "listing": listing.pk,
         "price_cents": 5500,
@@ -59,9 +59,43 @@ def test_customer_accepts_only_the_current_offer(django_user_model):
     assert client.post(accept, {"revision": revision["revision"]}).status_code == 200
     assert client.post(accept, {"revision": revision["revision"]}).status_code == 200
     booking = Booking.objects.get(customer=customer)
+    assert (booking.buffer_before, booking.buffer_after) == (15, 15)
     assert booking.service_address == "123 Private Street"
     assert (booking.status, booking.price_cents, booking.scope) == (
         Booking.Status.CONFIRMED,
         6000,
         "Wheel and frame wash",
     )
+
+    from io import StringIO
+
+    payment = f"/api/bookings/{booking.id}/payment/"
+    from uuid import uuid4
+
+    decline = {"action": "decline", "key": str(uuid4())}
+    assert client.post(payment, decline).status_code == 402
+    assert client.post(payment, decline).status_code == 402
+    charge = {"action": "charge", "key": str(uuid4())}
+    assert client.post(payment, charge).json()["captured_cents"] == 6000
+    assert client.post(payment, charge).json()["captured_cents"] == 6000
+    refund = {"action": "refund", "key": str(uuid4()), "amount_cents": 1200}
+    assert client.post(payment, refund).status_code == 403
+    member.is_staff = True
+    member.save(update_fields=["is_staff"])
+    client.force_authenticate(user=member)
+    assert client.post(payment, refund).json()["refunded_cents"] == 1200
+    assert client.post(payment, refund).json()["refunded_cents"] == 1200
+    payout = {"action": "payout", "key": str(uuid4())}
+    assert client.post(payment, payout).status_code == 409
+    booking.status = Booking.Status.COMPLETED
+    booking.save(update_fields=["status"])
+    assert client.post(payment, payout).json()["paid_out_cents"] == 4800
+    assert (
+        client.post(
+            payment, {"action": "refund", "key": str(uuid4()), "amount_cents": 1}
+        ).status_code
+        == 409
+    )
+    result = StringIO()
+    call_command("reconcile_service_payments", stdout=result)
+    assert "Reconciled 1 sandbox payments." in result.getvalue()

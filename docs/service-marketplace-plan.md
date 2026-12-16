@@ -216,3 +216,13 @@ The rules below apply to the local application with seeded accounts and sandbox 
 - **Operations.** Give staff queues for applications, reported listings and reviews, booking exceptions, refunds, and payment mismatches. Filter by status and show the accountable actor and history. Separate read access from mutation privileges. Audit decisions without copying customer notes into logs.
 - **Notifications.** Show in-app status history as the source of truth. Queue updates after committed actions, track delivery and retries, and expose worker status locally. Test failed delivery, duplicate events, and expiry without sending real messages.
 - **Release checks.** From a fresh database, run the provider application-to-publishing flow, a completed direct booking with a verified review, and a completed quoted in-home booking with a sandbox payment. Exercise refunds and reconciliation. Run PostgreSQL concurrency tests, mobile and desktop Chromium/WebKit flows, and keyboard and reduced-motion checks. Include seeded roles, commands, and troubleshooting in the local runbook.
+
+### Current sandbox coverage
+
+The local payment simulator supports charge, decline, staff refund and payout,
+and reconciliation against its transaction journal. It does not integrate with
+a payment processor. Refunds are supported before payout. In-home quotes use
+ZIP coverage and reserve at least 15 minutes before and after the appointment,
+with longer buffers configurable on the listing. Remaining work includes
+processor test events, provider payment onboarding, staffing and external
+calendar sync, and full browser acceptance of the quoted booking workflow.

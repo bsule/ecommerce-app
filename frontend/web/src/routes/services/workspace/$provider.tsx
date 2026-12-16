@@ -12,14 +12,18 @@ import { getSession } from '@/lib/commerce'
 
 export const Route = createFileRoute('/services/workspace/$provider')({
   loader: async ({ params }) => {
-    if (!(await getSession()))
+    const user = await getSession()
+    if (!user)
       throw redirect({
         to: '/services/login',
         search: {
           redirect: `/services/workspace/${encodeURIComponent(params.provider)}`,
         },
       })
-    return providerWorkspace({ data: params.provider })
+    return {
+      ...(await providerWorkspace({ data: params.provider })),
+      staff: user.is_staff,
+    }
   },
   component: Workspace,
 })
@@ -40,7 +44,8 @@ function minutes(value: string) {
   return hours * 60 + mins
 }
 function Workspace() {
-  const { calendar, bookings, listings, today, now } = Route.useLoaderData()
+  const { calendar, bookings, listings, today, now, staff } =
+    Route.useLoaderData()
   const { provider } = Route.useParams()
   const [day, setDay] = useState('0')
   const [date, setDate] = useState('')
@@ -155,7 +160,12 @@ function Workspace() {
       </section>
       <section className="market-listings">
         <h2>Appointment requests</h2>
-        <ServiceAppointments bookings={bookings} now={now} provider />
+        <ServiceAppointments
+          bookings={bookings}
+          now={now}
+          provider
+          staff={staff}
+        />
       </section>
     </main>
   )
@@ -285,6 +295,8 @@ function ListingEditor({
               duration_minutes: Number(values.get('duration')),
               published: values.has('published'),
               offers_in_home: values.has('offers_in_home'),
+              buffer_before: Number(values.get('buffer_before')),
+              buffer_after: Number(values.get('buffer_after')),
             },
           })
         }}
@@ -341,6 +353,34 @@ function ListingEditor({
             defaultValue={listing?.duration_minutes}
           />
         </label>
+        <div className="market-actions">
+          <label>
+            Minutes before
+            <input
+              name="buffer_before"
+              type="number"
+              min="0"
+              max="180"
+              defaultValue={listing?.buffer_before ?? 0}
+              required
+            />
+          </label>
+          <label>
+            Minutes after
+            <input
+              name="buffer_after"
+              type="number"
+              min="0"
+              max="180"
+              defaultValue={listing?.buffer_after ?? 0}
+              required
+            />
+          </label>
+        </div>
+        <p>
+          In-home appointments reserve at least 15 minutes on each side for
+          travel.
+        </p>
         <label>
           Accept in-home quotes
           <input

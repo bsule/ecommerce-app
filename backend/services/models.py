@@ -218,3 +218,21 @@ class ServiceOffer(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["job", "listing"], name="services_job_listing_offer"),
         ]
+
+
+class ServicePayment(models.Model):
+    booking = models.OneToOneField(Booking, on_delete=models.PROTECT, related_name="payment")
+    captured_cents = models.PositiveIntegerField()
+    refunded_cents = models.PositiveIntegerField(default=0)
+    paid_out_cents = models.PositiveIntegerField(default=0)
+
+
+class ServicePaymentEvent(models.Model):
+    payment = models.ForeignKey(
+        ServicePayment, on_delete=models.PROTECT, related_name="transactions"
+    )
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    key = models.UUIDField(unique=True)
+    action = models.CharField(max_length=12)
+    amount_cents = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)

@@ -1,0 +1,143 @@
+import { useMutation } from '@tanstack/react-query'
+import { useRouter } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
+import { sessionClient } from '@/server/session.server'
+import { servicePrice } from '@/lib/services'
+import type { components } from '@/lib/api/schema.gen'
+
+const updatePayment = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: z.number().int(),
+      key: z.uuid(),
+      action: z.enum(['charge', 'decline', 'refund', 'payout']),
+      amount_cents: z.number().int().positive().optional(),
+    }),
+  )
+  .handler(async ({ data: { id, ...body } }) => {
+    const api = await sessionClient()
+    const result = await api.POST('/api/bookings/{id}/payment/', {
+      params: { path: { id } },
+      body,
+    })
+    if (result.response.status === 402)
+      return 'Sandbox payment declined. You can try again.'
+    if (!result.data)
+      return 'That payment action could not be completed. Check the appointment and balance.'
+    return null
+  })
+
+export function ServicePaymentPanel({
+  booking,
+  provider,
+  staff,
+}: {
+  booking: components['schemas']['BookingSummary']
+  provider: boolean
+  staff: boolean
+}) {
+  const router = useRouter()
+  const payment = booking.payment
+  const mutation = useMutation({
+    mutationFn: updatePayment,
+    onSuccess: () => router.invalidate(),
+  })
+  const change = (
+    action: 'charge' | 'decline' | 'refund' | 'payout',
+    amount_cents?: number,
+  ) =>
+    mutation.mutate({
+      data: { id: booking.id, key: crypto.randomUUID(), action, amount_cents },
+    })
+  const canCharge =
+    !provider &&
+    booking.price_cents > 0 &&
+    !payment?.captured_cents &&
+    (booking.status === 'confirmed' || booking.status === 'completed')
+  if (!canCharge && !payment?.captured_cents) return null
+  return (
+    <details className="market-listing-editor">
+      <summary>
+        Sandbox payment · {servicePrice.format(booking.price_cents / 100)}
+      </summary>
+      <div className="market-book-panel">
+        {payment?.captured_cents ? (
+          <p>
+            Paid {servicePrice.format(payment.captured_cents / 100)} · Refunded{' '}
+            {servicePrice.format(payment.refunded_cents / 100)} · Paid out{' '}
+            {servicePrice.format(payment.paid_out_cents / 100)}
+          </p>
+        ) : (
+          <p>No real money moves in sandbox mode.</p>
+        )}
+        {canCharge && (
+          <div className="market-actions">
+            <button
+              className="market-button"
+              disabled={mutation.isPending}
+              onClick={() => change('charge')}
+            >
+              Pay in sandbox
+            </button>
+            <button
+              type="button"
+              disabled={mutation.isPending}
+              onClick={() => change('decline')}
+            >
+              Simulate decline
+            </button>
+          </div>
+        )}
+        {staff &&
+          payment &&
+          payment.captured_cents > payment.refunded_cents &&
+          !payment.paid_out_cents && (
+            <>
+              <form
+                className="market-actions"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  const amount = Number(
+                    new FormData(event.currentTarget).get('refund'),
+                  )
+                  change('refund', Math.round(amount * 100))
+                }}
+              >
+                <label>
+                  Refund amount (USD)
+                  <input
+                    name="refund"
+                    type="number"
+                    min="0.01"
+                    max={
+                      (payment.captured_cents - payment.refunded_cents) / 100
+                    }
+                    step="0.01"
+                    required
+                  />
+                </label>
+                <button className="market-button" disabled={mutation.isPending}>
+                  Refund
+                </button>
+              </form>
+              {booking.status === 'completed' && (
+                <button
+                  className="market-button"
+                  disabled={mutation.isPending}
+                  onClick={() => change('payout')}
+                >
+                  Record sandbox payout
+                </button>
+              )}
+            </>
+          )}
+        {(mutation.data || mutation.isError) && (
+          <p role="alert">
+            {mutation.data ?? 'Payment is temporarily unavailable.'}
+          </p>
+        )}
+      </div>
+    </details>
+  )
+}

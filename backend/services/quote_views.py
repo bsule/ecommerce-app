@@ -140,6 +140,12 @@ class MatchingJobsView(APIView):
         return Response(MatchingJob(jobs, many=True, context={"user": request.user}).data)
 
 
+def add_travel_buffers(listing, job):
+    if job.service_address:
+        listing.buffer_before = max(15, listing.buffer_before)
+        listing.buffer_after = max(15, listing.buffer_after)
+
+
 class JobOffersView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -165,6 +171,7 @@ class JobOffersView(APIView):
         listing = get_object_or_404(eligible(request.user, job), pk=data["listing"].pk)
         listing.provider = Provider.objects.select_for_update().get(pk=listing.provider_id)
         listing.refresh_from_db()
+        add_travel_buffers(listing, job)
         existing = job.offers.filter(listing=listing).first()
         if not data.get("withdrawn", False):
             validate_slot(listing, data["start"])
@@ -219,6 +226,7 @@ class AcceptOfferView(APIView):
             raise Conflict("The provider no longer covers this job.")
         if job.service_address and not listing.offers_in_home:
             raise Conflict("This provider no longer offers in-home work.")
+        add_travel_buffers(listing, job)
         validate_slot(listing, offer.start)
         end, left, right = occupied_interval(
             offer.start, listing.duration_minutes, listing.buffer_before, listing.buffer_after

@@ -1,3 +1,4 @@
+import { ServicePaymentPanel } from '@/components/ServicePaymentPanel'
 import { ServiceReviewForm } from '@/components/ServiceReviewForm'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
@@ -10,10 +11,12 @@ type Action = components['schemas']['ActionWriteRequest']['action']
 export function ServiceAppointments({
   bookings,
   provider = false,
+  staff = false,
   now,
 }: {
   bookings: Booking[]
   provider?: boolean
+  staff?: boolean
   now: number
 }) {
   const router = useRouter()
@@ -68,6 +71,11 @@ export function ServiceAppointments({
                 booking={booking}
               />
             )}
+            <ServicePaymentPanel
+              booking={booking}
+              provider={provider}
+              staff={staff}
+            />
             {booking.service_address && (
               <p>Service address · {booking.service_address}</p>
             )}

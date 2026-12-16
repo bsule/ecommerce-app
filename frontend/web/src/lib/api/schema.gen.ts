@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/{id}/payment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bookings/{id}/review/": {
         parameters: {
             query?: never;
@@ -861,9 +877,9 @@ export interface components {
          *     * `complete` - complete
          * @enum {string}
          */
-        ActionEnum: "confirm" | "decline" | "cancel" | "propose" | "accept" | "reject" | "complete";
+        ActionWriteActionEnum: "confirm" | "decline" | "cancel" | "propose" | "accept" | "reject" | "complete";
         ActionWriteRequest: {
-            action: components["schemas"]["ActionEnum"];
+            action: components["schemas"]["ActionWriteActionEnum"];
             version: number;
             /** Format: date-time */
             start?: string;
@@ -916,6 +932,11 @@ export interface components {
             rating: number;
             comment: string;
         };
+        BookingPayment: {
+            captured_cents: number;
+            refunded_cents: number;
+            paid_out_cents: number;
+        };
         BookingSummary: {
             readonly id: number;
             title: string;
@@ -937,6 +958,7 @@ export interface components {
             proposed_start?: string | null;
             /** Format: date-time */
             proposed_deadline?: string | null;
+            readonly payment: components["schemas"]["BookingPayment"] | null;
             service_address?: string;
             readonly events: components["schemas"]["EventSummary"][];
             readonly review: components["schemas"]["AppointmentReview"] | null;
@@ -1403,6 +1425,20 @@ export interface components {
             first_name?: string;
             last_name?: string;
         };
+        /**
+         * @description * `charge` - charge
+         *     * `decline` - decline
+         *     * `refund` - refund
+         *     * `payout` - payout
+         * @enum {string}
+         */
+        PaymentActionActionEnum: "charge" | "decline" | "refund" | "payout";
+        PaymentActionRequest: {
+            action: components["schemas"]["PaymentActionActionEnum"];
+            /** Format: uuid */
+            key: string;
+            amount_cents?: number;
+        };
         PaymentConfig: {
             provider: components["schemas"]["ProviderEnum"];
             publishable_key: string;
@@ -1413,6 +1449,14 @@ export interface components {
             exp_year: number;
             cvc: string;
             name_on_card: string;
+        };
+        PaymentSnapshot: {
+            /** Format: int64 */
+            captured_cents: number;
+            /** Format: int64 */
+            refunded_cents?: number;
+            /** Format: int64 */
+            paid_out_cents?: number;
         };
         PaymentSummary: {
             brand: string;
@@ -1853,6 +1897,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingSummary"];
+                };
+            };
+        };
+    };
+    bookings_payment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentActionRequest"];
+                "multipart/form-data": components["schemas"]["PaymentActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentSnapshot"];
                 };
             };
         };

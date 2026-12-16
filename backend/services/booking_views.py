@@ -169,7 +169,14 @@ class AppointmentReview(serializers.Serializer):
     comment = serializers.CharField(allow_blank=True)
 
 
+class BookingPayment(serializers.Serializer):
+    captured_cents = serializers.IntegerField()
+    refunded_cents = serializers.IntegerField()
+    paid_out_cents = serializers.IntegerField()
+
+
 class BookingSummary(serializers.ModelSerializer):
+    payment = BookingPayment(read_only=True, allow_null=True)
     review = serializers.SerializerMethodField()
 
     @extend_schema_field(AppointmentReview(allow_null=True))
@@ -202,6 +209,7 @@ class BookingSummary(serializers.ModelSerializer):
             "version",
             "proposed_start",
             "proposed_deadline",
+            "payment",
             "service_address",
             "events",
             "review",
@@ -233,7 +241,7 @@ class BookingsView(APIView):
         return Response(
             BookingSummary(
                 Booking.objects.filter(customer=request.user)
-                .select_related("provider", "review")
+                .select_related("provider", "review", "payment")
                 .prefetch_related("events")
                 .order_by("-start"),
                 many=True,
@@ -316,7 +324,7 @@ class ProviderBookingsView(APIView):
         return Response(
             BookingSummary(
                 Booking.objects.filter(provider=provider)
-                .select_related("provider", "review")
+                .select_related("provider", "review", "payment")
                 .prefetch_related("events")
                 .order_by("deadline"),
                 many=True,

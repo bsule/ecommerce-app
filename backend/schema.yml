@@ -240,6 +240,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/BookingSummary'
           description: ''
+  /api/bookings/{id}/payment/:
+    post:
+      operationId: bookings_payment_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSnapshot'
+          description: ''
   /api/bookings/{id}/review/:
     put:
       operationId: bookings_review_update
@@ -1863,7 +1896,7 @@ components:
           type: string
       required:
       - access
-    ActionEnum:
+    ActionWriteActionEnum:
       enum:
       - confirm
       - decline
@@ -1885,7 +1918,7 @@ components:
       type: object
       properties:
         action:
-          $ref: '#/components/schemas/ActionEnum'
+          $ref: '#/components/schemas/ActionWriteActionEnum'
         version:
           type: integer
           minimum: 1
@@ -2061,6 +2094,19 @@ components:
       required:
       - comment
       - rating
+    BookingPayment:
+      type: object
+      properties:
+        captured_cents:
+          type: integer
+        refunded_cents:
+          type: integer
+        paid_out_cents:
+          type: integer
+      required:
+      - captured_cents
+      - paid_out_cents
+      - refunded_cents
     BookingSummary:
       type: object
       properties:
@@ -2105,6 +2151,11 @@ components:
           type: string
           format: date-time
           nullable: true
+        payment:
+          allOf:
+          - $ref: '#/components/schemas/BookingPayment'
+          readOnly: true
+          nullable: true
         service_address:
           type: string
           maxLength: 240
@@ -2123,6 +2174,7 @@ components:
       - end
       - events
       - id
+      - payment
       - price_cents
       - provider_name
       - review
@@ -3403,6 +3455,32 @@ components:
         last_name:
           type: string
           maxLength: 150
+    PaymentActionActionEnum:
+      enum:
+      - charge
+      - decline
+      - refund
+      - payout
+      type: string
+      description: |-
+        * `charge` - charge
+        * `decline` - decline
+        * `refund` - refund
+        * `payout` - payout
+    PaymentActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/PaymentActionActionEnum'
+        key:
+          type: string
+          format: uuid
+        amount_cents:
+          type: integer
+          minimum: 1
+      required:
+      - action
+      - key
     PaymentConfig:
       type: object
       properties:
@@ -3442,6 +3520,26 @@ components:
       - exp_month
       - exp_year
       - name_on_card
+    PaymentSnapshot:
+      type: object
+      properties:
+        captured_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        refunded_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        paid_out_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - captured_cents
     PaymentSummary:
       type: object
       properties:

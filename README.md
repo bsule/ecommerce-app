@@ -107,3 +107,10 @@ for background expiry and booking notifications. Local email is printed to the w
 console. Run `uv run --project backend python backend/manage.py service_pilot_report`
 for aggregate metrics. Set `SERVICES_HOME=true` for the frontend process to try the
 services homepage cutover. The retail homepage is still accessible at `/?shop=true`.
+
+For a confirmed Localstead appointment, open **Sandbox payment** under **My
+appointments** to simulate a successful or declined charge. A staff account
+linked to the provider workspace can record a refund or a payout after service
+completion. The sandbox stores a local journal and moves no money. Check the
+journal with `uv run --project backend python backend/manage.py reconcile_service_payments`
+using the dev database configuration.

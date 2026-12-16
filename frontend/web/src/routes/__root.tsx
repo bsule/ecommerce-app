@@ -1,17 +1,17 @@
+import { ThemePicker } from '@/components/ThemePicker'
 import { DepartmentMenu } from '@/components/DepartmentMenu'
 import { CartLauncher } from '@/components/CartLauncher'
-import { getPreferences, setTheme } from '@/lib/theme'
+import { getPreferences } from '@/lib/theme'
 import { SearchPalette } from '@/components/SearchPalette'
 import {
   ClientOnly,
   createRootRouteWithContext,
-  useRouter,
   HeadContent,
   Link,
   Scripts,
 } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
-import { Heart, UserCircle } from 'lucide-react'
+import { Heart, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import '@fontsource-variable/geist'
 import style from '@/styles/app.css?url'
@@ -33,7 +33,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootDocument({ children }: { children: ReactNode }) {
   const { theme } = Route.useLoaderData()
-  const router = useRouter()
   return (
     <html lang="en" data-theme={theme}>
       <head>
@@ -48,52 +47,53 @@ function RootDocument({ children }: { children: ReactNode }) {
             <Link className="logo" to="/">
               Ecom<span>.</span>
             </Link>
-            <nav aria-label="Shop">
+            <div className="header-tools">
               <ClientOnly>
-                <DepartmentMenu />
+                <SearchPalette />
               </ClientOnly>
-              <Link to="/search" search={{}}>
-                Shop all
+              <Link aria-label="Wishlist" to="/wishlist" title="Wishlist">
+                <Heart size={20} />
               </Link>
-              <Link to="/collections/$name" params={{ name: 'deals' }}>
-                Deals
-              </Link>
-              <Link to="/collections/$name" params={{ name: 'new-arrivals' }}>
-                New arrivals
-              </Link>
-            </nav>
-            <Link aria-label="Wishlist" to="/wishlist">
-              <Heart size={22} />
-            </Link>
-            <Link aria-label="Your account" to="/account">
-              <UserCircle size={22} />
-            </Link>
-            <ClientOnly>
-              <CartLauncher />
-            </ClientOnly>
-            <ClientOnly>
-              <SearchPalette />
-              <select
-                aria-label="Color theme"
-                value={theme}
-                onChange={async (event) => {
-                  const value = event.target.value
-                  if (
-                    value === 'light' ||
-                    value === 'dark' ||
-                    value === 'system'
-                  ) {
-                    await setTheme({ data: value })
-                    await router.invalidate()
-                  }
-                }}
+              <Link
+                aria-label="Your account"
+                to="/account"
+                title="Your account"
               >
-                <option value="system">System</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </select>
-            </ClientOnly>
+                <UserRound size={20} />
+              </Link>
+              <ClientOnly>
+                <CartLauncher />
+              </ClientOnly>
+              <ClientOnly>
+                <ThemePicker theme={theme} />
+              </ClientOnly>
+            </div>
           </div>
+          <nav className="content shop-nav" aria-label="Shop">
+            <ClientOnly>
+              <DepartmentMenu />
+            </ClientOnly>
+            <Link
+              to="/search"
+              search={{}}
+              activeOptions={{ exact: true, includeSearch: false }}
+            >
+              Shop all
+            </Link>
+            <Link to="/collections/$name" params={{ name: 'new-arrivals' }}>
+              New arrivals
+            </Link>
+            <Link to="/collections/$name" params={{ name: 'best-sellers' }}>
+              Best sellers
+            </Link>
+            <Link
+              className="nav-deals"
+              to="/collections/$name"
+              params={{ name: 'deals' }}
+            >
+              Deals
+            </Link>
+          </nav>
         </header>
         <div id="main">{children}</div>
         <footer className="content footer">

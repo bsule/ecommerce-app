@@ -10,7 +10,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       '/',
       '/search',
       '/c/mobile',
-      '/products/iphone-15',
+      '/products/iphone-18-pro',
       '/cart',
       '/login',
       '/wishlist',

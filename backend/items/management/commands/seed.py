@@ -16,7 +16,7 @@ CATEGORY_TREE = {
     "Computers": {"laptops": "Laptops", "tablets": "Tablets"},
     "Mobile": {"phones": "Phones", "wearables": "Wearables"},
     "Entertainment": {"tv": "TVs", "gaming": "Gaming", "audio": "Audio"},
-    "Accessories": {"keyboards-mice": "Keyboards & Mice"},
+    "Accessories": {"keyboards-mice": "Keyboards & Mice", "trackers": "Trackers"},
 }
 
 
@@ -38,6 +38,8 @@ class Command(BaseCommand):
         if not 0 <= bulk <= 10_000:
             raise CommandError("--bulk must be between 0 and 10000.")
         fixture = Path(__file__).resolve().parents[2] / "fixtures" / "catalog.json"
+        retired = json.loads(fixture.with_name("retired_catalog.json").read_text())
+        items.objects.filter(slug__in=retired, is_active=True).update(is_active=False)
         media = settings.MEDIA_ROOT / "items"
         media.mkdir(parents=True, exist_ok=True)
         categories = {}

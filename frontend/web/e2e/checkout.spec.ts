@@ -4,16 +4,20 @@ test('keeps a guest cart across reload, then merges it and checks out', async ({
   page,
 }) => {
   const username = `checkout-${crypto.randomUUID().slice(0, 8)}`
-  await page.goto('/products/iphone-15')
+  await page.goto('/products/iphone-18-pro')
   await page.getByRole('button', { name: 'Add to cart' }).click()
   await expect(page.getByRole('dialog', { name: 'Your cart' })).toBeVisible()
   await page
     .getByRole('dialog', { name: 'Your cart' })
     .getByRole('link', { name: 'View cart', exact: true })
     .click()
-  await expect(page.getByRole('heading', { name: 'iPhone 15' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'iPhone 18 Pro' }),
+  ).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'iPhone 15' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'iPhone 18 Pro' }),
+  ).toBeVisible()
   await page.getByRole('link', { name: 'Checkout', exact: true }).click()
   await expect(page).toHaveURL(/login.*checkout/)
   await page.getByRole('link', { name: 'Create an account' }).click()
@@ -85,7 +89,7 @@ test('keeps a guest cart across reload, then merges it and checks out', async ({
   await expect(
     page.getByRole('heading', { name: 'Your account' }),
   ).toBeVisible()
-  await page.goto('/products/iphone-15')
+  await page.goto('/products/iphone-18-pro')
   await page
     .getByLabel('Title', { exact: true })
     .fill(`Great phone by ${username}`)
@@ -104,14 +108,14 @@ test('keeps a guest cart across reload, then merges it and checks out', async ({
 test('coalesces rapid quantity changes and persists them across reload', async ({
   page,
 }) => {
-  await page.goto('/products/iphone-15')
+  await page.goto('/products/iphone-18-pro')
   await page.getByRole('button', { name: 'Add to cart' }).click()
   await page
     .getByRole('dialog', { name: 'Your cart' })
     .getByRole('link', { name: 'View cart' })
     .click()
   const increase = page.getByRole('button', {
-    name: 'Increase quantity for iPhone 15',
+    name: 'Increase quantity for iPhone 18 Pro',
   })
   await expect(increase).toBeEnabled()
   const writes: string[] = []
@@ -127,7 +131,9 @@ test('coalesces rapid quantity changes and persists them across reload', async (
   expect(writes).toHaveLength(1)
   await page.reload()
   await expect(
-    page.getByLabel('Quantity for iPhone 15').getByText('3', { exact: true }),
+    page
+      .getByLabel('Quantity for iPhone 18 Pro')
+      .getByText('3', { exact: true }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Remove' }).click()
   await expect(
@@ -136,14 +142,18 @@ test('coalesces rapid quantity changes and persists them across reload', async (
   await expect.poll(() => writes.length).toBe(2)
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(
-    page.getByLabel('Quantity for iPhone 15').getByText('3', { exact: true }),
+    page
+      .getByLabel('Quantity for iPhone 18 Pro')
+      .getByText('3', { exact: true }),
   ).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Undo', exact: true }),
   ).toHaveCount(0)
   await page.reload()
   await expect(
-    page.getByLabel('Quantity for iPhone 15').getByText('3', { exact: true }),
+    page
+      .getByLabel('Quantity for iPhone 18 Pro')
+      .getByText('3', { exact: true }),
   ).toBeVisible()
 })
 

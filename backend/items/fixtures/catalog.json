@@ -1,509 +1,282 @@
 [
   {
-    "name": "Nintendo Switch",
-    "description": "Play at home or on the go with one system. The Nintendo Switch system is designed to go wherever you do, instantly transforming from a home console you play on TV to a portable system you can play anywhere. So you get more time to play the games you love, however you like. Enjoy three modes in one system. TV mode: Connect your system to the TV using the included dock to enjoy a traditional gaming experience in HD.",
-    "price": 199.99,
-    "amount_in_stock": 5,
-    "image": "nintendo-switch.webp",
-    "review_avg": 4.8,
-    "total_reviews": 97,
-    "category_id": 1,
-    "slug": "nintendo-switch",
-    "brand": "Nintendo",
-    "category": "gaming",
-    "flags": [
-      "best-seller"
-    ],
+    "slug": "iphone-18-pro",
+    "name": "iPhone 18 Pro",
+    "brand": "Apple",
+    "category": "phones",
+    "price": "1199.00",
     "compare_at_price": null,
-    "specs": [
-      {
-        "label": "Play modes",
-        "value": "TV, tabletop, handheld"
-      },
-      {
-        "label": "TV connection",
-        "value": "Included dock"
-      }
-    ]
-  },
-  {
-    "name": "Xbox Series S",
-    "description": "Go all-digital with Xbox Series S and enjoy next-gen performance in the smallest Xbox ever, at a great price. Make the most of every gaming minute with Quick Resume, lightning-fast load times, and gameplay of up to 120 FPS—all powered by Xbox Velocity Architecture. Enjoy digital games from four generations of Xbox, with hundreds of optimized titles that look and play better than ever. Get the most out of your Xbox Series S with Xbox Game Pass Ultimate (membership sold separately) and be the first to play new games like Starfield and Forza Motorsport on day one. Plus, enjoy hundreds of games like Minecraft Legends, Halo Infinite, and Forza Horizon 5 with friends on console, PC, and cloud. With games added all the time, there’s always something new to play.",
-    "price": 249.99,
-    "amount_in_stock": 10,
-    "image": "xbox-series-s.png",
-    "review_avg": 4.5,
-    "total_reviews": 128,
-    "category_id": 1,
-    "slug": "xbox-series-s",
-    "brand": "Microsoft",
-    "category": "gaming",
-    "flags": [
-      "sale"
-    ],
-    "compare_at_price": "299.99",
-    "specs": [
-      {
-        "label": "Game format",
-        "value": "Digital"
-      },
-      {
-        "label": "Maximum frame rate",
-        "value": "Up to 120 FPS in supported games"
-      },
-      {
-        "label": "Resume feature",
-        "value": "Quick Resume"
-      }
-    ]
-  },
-  {
-    "name": "iPhone 15",
-    "description": "iPhone 15 features a 6.1-inch OLED display, an A16 Bionic chip, a 48 MP main camera, and USB-C charging.",
-    "price": 899.99,
-    "amount_in_stock": 9,
-    "image": "iphone-15.png",
-    "review_avg": 4.7,
-    "total_reviews": 50,
-    "category_id": 1,
-    "slug": "iphone-15",
-    "brand": "Apple",
-    "category": "phones",
-    "flags": [
-      "sale",
-      "new",
-      "featured",
-      "best-seller"
-    ],
-    "compare_at_price": "999.99",
-    "specs": [
-      {
-        "label": "Chip",
-        "value": "A16 Bionic"
-      },
-      {
-        "label": "Display",
-        "value": "6.1-inch OLED"
-      },
-      {
-        "label": "Main camera",
-        "value": "48 MP"
-      },
-      {
-        "label": "Connector",
-        "value": "USB-C"
-      }
-    ]
-  },
-  {
-    "name": "iPad Air",
-    "description": "The redesigned 11-inch iPad Air is supercharged by the incredibly fast Apple M2 chip. It features a stunning Liquid Retina display, a new landscape camera perfect for FaceTime and video calls, and superfast Wi-Fi 6E. And it works with the new Apple Pencil Pro and Magic Keyboard, so you can multitask, study, work, play, and create from anywhere.",
-    "price": 399.99,
-    "amount_in_stock": 7,
-    "image": "ipad-air.jpg",
-    "review_avg": 4.5,
-    "total_reviews": 81,
-    "category_id": 1,
-    "slug": "ipad-air",
-    "brand": "Apple",
-    "category": "tablets",
-    "flags": [
-      "sale",
-      "new"
-    ],
-    "compare_at_price": "449.99",
-    "specs": [
-      {
-        "label": "Chip",
-        "value": "Apple M2"
-      },
-      {
-        "label": "Display",
-        "value": "11-inch Liquid Retina"
-      },
-      {
-        "label": "Wireless",
-        "value": "Wi-Fi 6E"
-      },
-      {
-        "label": "Stylus compatibility",
-        "value": "Apple Pencil Pro"
-      }
-    ]
-  },
-  {
-    "name": "Samsung Galaxy A15",
-    "description": "Awesome belongs to anyone with Galaxy A15 5G. Built with all the essential features, Galaxy A15 5G makes it easier to embrace cutting edge innovation while providing unmatched value. Immerse yourself in your favorite content, showcased in crisp clarity on a bright display. Capture and cherish precious moments spent with friends and family using a triple lens camera system, and never worry about running out of space with expandable storage. Power through your day with a reliable battery that charges at lightning speed with Super Fast Charging. Plus, with multilayered Knox Security, you can trust that your A15 5G keeps your personal data safe and secure. Experience the awesomeness in every day with Galaxy A15 5G where innovation meets accessibility.",
-    "price": 199.99,
-    "amount_in_stock": 10,
-    "image": "samsung-galaxy-a15.png",
-    "review_avg": 4.2,
-    "total_reviews": 94,
-    "category_id": 1,
-    "slug": "samsung-galaxy-a15",
-    "brand": "Samsung",
-    "category": "phones",
-    "flags": [
-      ""
-    ],
-    "compare_at_price": null,
-    "specs": [
-      {
-        "label": "Network",
-        "value": "5G"
-      },
-      {
-        "label": "Rear cameras",
-        "value": "Triple lens"
-      },
-      {
-        "label": "Storage expansion",
-        "value": "Supported"
-      },
-      {
-        "label": "Charging",
-        "value": "Super Fast Charging"
-      }
-    ]
-  },
-  {
-    "name": "Samsung Galaxy S23 FE",
-    "description": "Galaxy AI is here. Search like never before,¹ get real-time interpretation on a call,² format your notes into a clear summary,³ and effortlessly edit your photos⁴ - all from your smartphone, all with AI. Get more out of your passions with the phone that’s designed to elevate your everyday. Whether you’re binge-watching shows or capturing shots for social, Galaxy S23 FE is jam-packed with features that help you get more out of whatever you’re into including a long-lasting battery, a premium processor, a smooth and strong display, a triple-lens camera and more.",
-    "price": 499.99,
-    "amount_in_stock": 10,
-    "image": "samsung-galaxy-s23-fe.jpg",
-    "review_avg": 4.4,
-    "total_reviews": 129,
-    "category_id": 1,
-    "slug": "samsung-galaxy-s23-fe",
-    "brand": "Samsung",
-    "category": "phones",
-    "flags": [
-      "sale"
-    ],
-    "compare_at_price": "599.99",
-    "specs": [
-      {
-        "label": "Rear cameras",
-        "value": "Triple lens"
-      },
-      {
-        "label": "Software features",
-        "value": "Galaxy AI"
-      }
-    ]
-  },
-  {
-    "name": "MacBook Air 13-inch",
-    "description": "The M3 chip brings even greater capabilities to the superportable 13-inch MacBook Air. With up to 18 hours of battery life, you can take it anywhere and blaze through work and play.",
-    "price": 999.99,
-    "amount_in_stock": 10,
-    "image": "macbook-air-13.jpeg",
-    "review_avg": 4.5,
-    "total_reviews": 171,
-    "category_id": 1,
-    "slug": "macbook-air-13",
-    "brand": "Apple",
-    "category": "laptops",
+    "amount_in_stock": 12,
+    "description": "A Pro iPhone in a deep burgundy finish.",
+    "image": "iphone-18-pro.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-burgundy-202609?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=ODB3TEdtbk8ybkd3clM3dWVML3VCVmtqbnQyNWMvcld5Yy9DTnQyVUlQYWlwUGhxdXZuRTRGejlubW1oYWpjbXR3RGZscXNuaVp1OXZtRWs2bnhpYjVJd0FrWERXS0tNTVd4aXpta0lONjV5ekp5a1pBbktWRTNNdzlWcmNpclhDbTg3SG5iRlRNQkJSOCtkYkZndzBR&traceId=1",
     "flags": [
       "new",
       "featured",
       "best-seller"
     ],
-    "compare_at_price": null,
     "specs": [
       {
-        "label": "Chip",
-        "value": "Apple M3"
-      },
-      {
-        "label": "Display size",
-        "value": "13-inch class"
-      },
-      {
-        "label": "Battery life",
-        "value": "Up to 18 hours"
+        "label": "Finish",
+        "value": "Burgundy"
       }
     ]
   },
   {
-    "name": "Motorola One Ace",
-    "description": "Motorola One 5G Ace features a 6.7-inch display, a Snapdragon 750G processor, and a 5,000 mAh battery.",
-    "price": 89.99,
-    "amount_in_stock": 10,
-    "image": "motorola-one-ace.jpg",
-    "review_avg": 3.7,
-    "total_reviews": 89,
-    "category_id": 1,
-    "slug": "motorola-one-ace",
-    "brand": "Motorola",
-    "category": "phones",
-    "flags": [
-      ""
-    ],
-    "compare_at_price": null,
-    "specs": [
-      {
-        "label": "Chip",
-        "value": "Snapdragon 750G 5G"
-      },
-      {
-        "label": "Display",
-        "value": "6.7-inch"
-      },
-      {
-        "label": "Battery capacity",
-        "value": "5,000 mAh"
-      },
-      {
-        "label": "Main camera",
-        "value": "48 MP"
-      }
-    ]
-  },
-  {
-    "name": "HP Envy 14\"",
-    "description": "Power your every passion. The HP ENVY Laptop is designed to help you power your passions with built-in AI technology that delivers hard-hitting processing power to help you do more faster. This innovative tech comes in a thin and light, versatile 2-in-1 design so you can use it as a tablet or a laptop letting you work however you want, wherever you want.",
-    "price": 489.99,
-    "amount_in_stock": 10,
-    "image": "hp-envy-14.jpg",
-    "review_avg": 4.7,
-    "total_reviews": 190,
-    "category_id": 1,
-    "slug": "hp-envy-14",
-    "brand": "HP",
+    "slug": "macbook-neo",
+    "name": "MacBook Neo",
+    "brand": "Apple",
     "category": "laptops",
-    "flags": [
-      "new"
-    ],
+    "price": "599.00",
     "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A colorful Mac notebook for everyday work and study.",
+    "image": "macbook-neo.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-neo-citrus-cto-hero-202603?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=ZS94WjBVaXYyaDhYaDNHWk9mMHYyVDRHNC9ia01raHJHcTdxWFJxRjZ5R0ZXVUZKZzEyeW5NVUJMN3ByajhBRzBUbUdKTENxVDFxdkp2QVZMd0hDYmFvSHphdyszeHBObUNiNWtRSFBzM2I1WDE2NkgvNHVoc1NrL3ZuVTFMWmM&traceId=1",
+    "flags": [
+      "new",
+      "featured",
+      "best-seller"
+    ],
     "specs": [
       {
-        "label": "Display size",
-        "value": "14-inch class"
-      },
-      {
-        "label": "Form factor",
-        "value": "Convertible 2-in-1"
+        "label": "Finish",
+        "value": "Citrus"
       }
     ]
   },
   {
-    "name": "AirPods Max - Space Gray",
-    "description": "AirPods Max reimagine over-ear headphones. An Apple-designed dynamic driver provides immersive high-fidelity audio. Every detail, from canopy to cushions, has been designed for an exceptional fit. Active Noise Cancellation blocks outside noise, while Transparency mode lets it in. And spatial audio with dynamic head tracking provides theater-like sound that surrounds you.",
-    "price": 449.99,
-    "amount_in_stock": 10,
-    "image": "airpods-max-space-gray.webp",
-    "review_avg": 4.8,
-    "total_reviews": 481,
-    "category_id": 1,
-    "slug": "airpods-max-space-gray",
+    "slug": "airpods-pro-3",
+    "name": "AirPods Pro 3",
     "brand": "Apple",
     "category": "audio",
+    "price": "229.00",
+    "compare_at_price": "249.00",
+    "amount_in_stock": 12,
+    "description": "In-ear wireless earbuds with Active Noise Cancellation and a charging case.",
+    "image": "airpods-pro-3.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-pro-3-hero-select-202509?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=cmp4MmZ6OWxOeHNNTXh4SzlBNUpEb1RucE9zZTI5eEREaWZpY29lSld3eVVtLzE2Q0EySC9CZElXWmlJUStQNGJXc28vclFrMG5TV3RZd2tDdDg3MUF5bnN5eWFQbzJrN0JIMUN0QVFTbUNEdVcrbTJTWmVpYVlxZmpTeDVSRGw&traceId=1",
     "flags": [
-      "featured"
-    ],
-    "compare_at_price": null,
-    "specs": [
-      {
-        "label": "Fit",
-        "value": "Over-ear"
-      },
-      {
-        "label": "Driver",
-        "value": "Apple-designed dynamic driver"
-      },
-      {
-        "label": "Noise control",
-        "value": "Active Noise Cancellation and Transparency mode"
-      },
-      {
-        "label": "Spatial audio",
-        "value": "Dynamic head tracking"
-      }
-    ]
-  },
-  {
-    "name": "LG C3 Series OLED",
-    "description": "The OLED evo C-Series is powered by the α9 AI Processor Gen6—made exclusively for LG OLED—for beautiful picture and performance. The Brightness Booster improves brightness so you get luminous picture and high contrast, even in well-lit rooms.¹ AI-assisted deep learning analyzes what you're watching to choose the best picture and sound setting for your content.",
-    "price": 1449.99,
-    "amount_in_stock": 10,
-    "image": "lg-c3-oled.jpg",
-    "review_avg": 4.8,
-    "total_reviews": 480,
-    "category_id": 1,
-    "slug": "lg-c3-oled",
-    "brand": "LG",
-    "category": "tv",
-    "flags": [
-      "featured"
-    ],
-    "compare_at_price": null,
-    "specs": [
-      {
-        "label": "Display technology",
-        "value": "OLED evo"
-      },
-      {
-        "label": "Processor",
-        "value": "α9 AI Processor Gen6"
-      },
-      {
-        "label": "Brightness feature",
-        "value": "Brightness Booster"
-      }
-    ]
-  },
-  {
-    "name": "Microsoft Surface Pro",
-    "description": "The most flexible laptop, reimagined — Surface Pro helps you get the most out of your day with accelerated performance that unlocks a new AI era to enable Copilot experiences, and battery life₅ to keep you going all-day long.",
-    "price": 979.99,
-    "amount_in_stock": 10,
-    "image": "microsoft-surface-pro.webp",
-    "review_avg": 4.6,
-    "total_reviews": 140,
-    "category_id": 1,
-    "slug": "microsoft-surface-pro",
-    "brand": "Microsoft",
-    "category": "laptops",
-    "flags": [
-      "sale",
+      "new",
+      "featured",
       "best-seller"
     ],
-    "compare_at_price": "1099.99",
     "specs": [
       {
-        "label": "Form factor",
-        "value": "2-in-1"
-      },
-      {
-        "label": "Software features",
-        "value": "Copilot experiences"
+        "label": "Finish",
+        "value": "White"
       }
     ]
   },
   {
-    "name": "Apple Watch Series 10",
-    "description": "Meet Apple Watch Series 10. A bigger display with more screen area and a thinner, lighter design. Get advanced fitness and health features with Sleep Apnea Notifications, plus faster charging.",
-    "price": 399.99,
-    "amount_in_stock": 10,
-    "image": "apple-watch-series-10.png",
-    "review_avg": 4.8,
-    "total_reviews": 121,
-    "category_id": 1,
-    "slug": "apple-watch-series-10",
+    "slug": "apple-watch-series-12",
+    "name": "Apple Watch Series 12",
     "brand": "Apple",
     "category": "wearables",
-    "flags": [
-      "sale",
-      "new",
-      "best-seller"
-    ],
-    "compare_at_price": "429.99",
-    "specs": [
-      {
-        "label": "Display",
-        "value": "Larger display area than the preceding generation"
-      },
-      {
-        "label": "Health features",
-        "value": "Sleep apnea notifications"
-      },
-      {
-        "label": "Charging",
-        "value": "Fast charging"
-      }
-    ]
-  },
-  {
-    "name": "Apple Airpods 4",
-    "description": "AirPods 4 with Active Noise Cancellation-featuring a totally transformed audio experience with Adaptive Audio and Transparency mode, and an updated fit for all-day comfort.",
-    "price": 179.99,
-    "amount_in_stock": 10,
-    "image": "apple-airpods-4.jpg",
-    "review_avg": 4.8,
-    "total_reviews": 30,
-    "category_id": 1,
-    "slug": "apple-airpods-4",
-    "brand": "Apple",
-    "category": "audio",
-    "flags": [
-      "new",
-      "best-seller"
-    ],
+    "price": "699.00",
     "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A titanium Apple Watch paired with a red Sport Band.",
+    "image": "apple-watch-series-12.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/42-cell-titanium-natural-red-sport-band-red-s12?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=aVBRZjFmTEFSNFJPclBVcndrNXNoRnFNSkN1VWNrMDAxVjRNQitQQ2pTSUpRbGxrMTdEUnpSaWlxOTViTm0xMHVzZkh6MTlESmlOK092YXIxeVA4dVlPcFF4RFQwVVRPUVRMNGtETmRDa3ZLeGJtWHFXTHBLQm4zdEZrU0c3T0o3ZlU1Qi9pWnEvdGlkRmpSMWJwZ1VR&traceId=1",
+    "flags": [
+      "new",
+      "featured",
+      "best-seller"
+    ],
     "specs": [
       {
-        "label": "Fit",
-        "value": "Open-ear"
-      },
-      {
-        "label": "Noise control",
-        "value": "Active Noise Cancellation and Transparency mode"
-      },
-      {
-        "label": "Sound modes",
-        "value": "Adaptive Audio"
+        "label": "Finish",
+        "value": "Natural Titanium with Red Sport Band"
       }
     ]
   },
   {
-    "name": "Razer Huntsman TKL",
-    "description": "Embrace a new standard of speed with the Razer Huntsman V3 Pro Tenkeyless. Supercharged by Razer™ Snap Tap and Rapid Trigger Mode, execute more responsive inputs at unfair speeds. Customize further with adjustable actuation to optimize your competitive advantage.",
-    "price": 189.99,
-    "amount_in_stock": 10,
-    "image": "razer-huntsman-tkl.jpg",
-    "review_avg": 4.5,
-    "total_reviews": 210,
-    "category_id": 1,
-    "slug": "razer-huntsman-tkl",
-    "brand": "Razer",
-    "category": "keyboards-mice",
+    "slug": "iphone-17",
+    "name": "iPhone 17",
+    "brand": "Apple",
+    "category": "phones",
+    "price": "749.00",
+    "compare_at_price": "799.00",
+    "amount_in_stock": 12,
+    "description": "The iPhone 17 in a soft blue finish.",
+    "image": "iphone-17.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-mistblue-202509_GEO_US?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=WGdCRlQ0YVlqbTdXTEkxRnVQb0oxaFUrdlByZTJvbHVPZlZpd2VmTDUrYUI4cld1RkdIdHMyNWllZ2FiU0E0cllKS1BRQXFnT0RvKytkVkZwSU9VWGFoOXRrVXJrM1hWWEhlSU9wSDFFaHpmQ0o3a1JZV3A5MG8zZWlBckR2ZCtiRlZWb3kyWllrQ2NmNWZrcHFndHVB&traceId=1",
     "flags": [
-      "sale",
       "new"
     ],
-    "compare_at_price": "219.99",
     "specs": [
       {
-        "label": "Layout",
-        "value": "Tenkeyless"
-      },
-      {
-        "label": "Key features",
-        "value": "Rapid Trigger and Snap Tap"
-      },
-      {
-        "label": "Actuation",
-        "value": "Adjustable"
+        "label": "Finish",
+        "value": "Mist Blue"
       }
     ]
   },
   {
-    "name": "Basilisk V3 Gaming Mouse",
-    "description": "The king returns to raise the game. Enter the Razer Basilisk V3 Pro—the most advanced gaming mouse. Armed to the teeth with industry-leading technology, unlock your maximum potential.",
-    "price": 129.99,
-    "amount_in_stock": 10,
-    "image": "razer-basilisk-v3.jpg",
-    "review_avg": 4.2,
-    "total_reviews": 100,
-    "category_id": 1,
-    "slug": "razer-basilisk-v3",
-    "brand": "Razer",
-    "category": "keyboards-mice",
-    "flags": [
-      "new",
-      "best-seller"
-    ],
+    "slug": "airpods-5",
+    "name": "AirPods 5",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "149.00",
     "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "Wireless earbuds with a pocket-sized charging case.",
+    "image": "airpods-5.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-5-select-202609?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=eFJocjZCNlgzZlpSRHllMEpvT0N5elVldmQvdmUvalcxbEgyMHQ5WnA2ODU2M2VsYzZRZjlyWWVoOG5FOEh0UlMvTzFoYldZUjdReTJKL3ZTRmw2bmEvbjcrSTRtY0xMUjVJalhYYlYvK0orYWpGdS9XeFgvbS9ITnNYOEhYaG4&traceId=1",
+    "flags": [
+      "new"
+    ],
     "specs": [
       {
-        "label": "Device type",
-        "value": "Gaming mouse"
-      },
+        "label": "Finish",
+        "value": "White"
+      }
+    ]
+  },
+  {
+    "slug": "airpods-max-red",
+    "name": "AirPods Max 2",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "499.00",
+    "compare_at_price": "549.00",
+    "amount_in_stock": 12,
+    "description": "Over-ear wireless headphones in red.",
+    "image": "airpods-max-red.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-finish-select-202611-red?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=WHdkUGUySFRRb2YyL096SVh6UFV1R1pwaGg2Nm8yT1NMckpNU3ZGcjRSc3J4VTNaenk2d2tjSHNjWW43Y2E1TmZKYnRUSmpEa0s3S1pLOGZiRjZkQnVEWkg5Rk82YUZTaTdCeVJLbHZicHc3NjBpaWlHeTJ5Uk1HeUQ3SmJwZUg&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
       {
-        "label": "Use case",
-        "value": "PC gaming"
+        "label": "Finish",
+        "value": "Red"
+      }
+    ]
+  },
+  {
+    "slug": "beats-360",
+    "name": "Beats 360",
+    "brand": "Beats",
+    "category": "audio",
+    "price": "249.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "Wireless over-ear headphones in black.",
+    "image": "beats-360.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/beats-360-hero-select-202609-black?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=S1Nwd3BEQnhVdVpSaFZSWUlLeGNTRStkKzd3aGhtUGVGNDgrb09OT1h4SjU3UE1mK0FadnJ2dXU1amNyai9MUTBUbUdKTENxVDFxdkp2QVZMd0hDYmFvSHphdyszeHBObUNiNWtRSFBzM2JGZlVsbHNycXhqVlJJeko0ajZOYWg&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Black"
+      }
+    ]
+  },
+  {
+    "slug": "apple-tv-4k",
+    "name": "Apple TV 4K",
+    "brand": "Apple",
+    "category": "tv",
+    "price": "129.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A compact streaming player for a 4K television.",
+    "image": "apple-tv-4k.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/apple-tv-4k-hero-select-202610?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=a3VoZW85YUhreXN3ZFlSUDc3a0tqakRlVUVpUnluWERpbGJxbmdNakthTmdrbzlBQ3FBNE9qNzUxVVdrZzVSZHFIMjJSU3VUZGRWY2Q0ZzZrZlVTSEZhQStDV0VsSFdsQ0I2RlhjM0JmVXhqaEovU2dyTFJVL3h3N3VwQjlxS3g&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Black"
+      }
+    ]
+  },
+  {
+    "slug": "homepod-mini-red",
+    "name": "HomePod mini",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "89.00",
+    "compare_at_price": "99.00",
+    "amount_in_stock": 12,
+    "description": "A compact smart speaker in a red mesh finish.",
+    "image": "homepod-mini-red.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/homepod-mini-select-red-202611?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=K2c3bEwyaWVDeDZkdHpLbHkwcGVSbW5GL3U1S2JEWWl0ZVhiZkNib1pEcGdrbzlBQ3FBNE9qNzUxVVdrZzVSZHFIMjJSU3VUZGRWY2Q0ZzZrZlVTSEpZcE9PVlVLbnp4Vnpia203NElieHE1dGhVUlcwaENic0xOSzdrdzJYSHY&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Red"
+      }
+    ]
+  },
+  {
+    "slug": "homepod",
+    "name": "HomePod",
+    "brand": "Apple",
+    "category": "audio",
+    "price": "299.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A mesh-covered smart speaker in white.",
+    "image": "homepod.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/homepod-select-white-202610?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=M2ZJQ1JEdTZVMVdoSy9OYURZL0UwS3ZBRmRMV29lU1Y4TlBINTBwcXdxdTNBTitXcXllSm03MitZU1RxZkdKdmtqQUNSY05Zb293eGJHTE9hUWczcmttKzlYbVppQXNXUHpXQUNmYnJ4WUJrM0prcHRyN0dJOGxQTEpKajBhT1Y&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "White"
+      }
+    ]
+  },
+  {
+    "slug": "airtag-4-pack",
+    "name": "AirTag 4-pack",
+    "brand": "Apple",
+    "category": "trackers",
+    "price": "89.00",
+    "compare_at_price": "99.00",
+    "amount_in_stock": 12,
+    "description": "Four Find My trackers for bags, keys, and other belongings.",
+    "image": "airtag-4-pack.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airtag-4pack-select-202601?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=QVI2eUgvdU1qT1VRdEZUOXVUVHgrUWxzZlpFZkFRM3dvVlJXaGRNL1UvSitxb2M5KzA2K253NFZDaHp3TVV2TS9QNXlFS1hSa1R2UkcrWjFiN21qeHFuSlo3Rm9ReFdXb3gwQkFTU20rSEMrWXNhTnE2Z3R3ZFYxQVNUR1VRYWc&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "White"
+      }
+    ]
+  },
+  {
+    "slug": "ipad",
+    "name": "iPad (A16)",
+    "brand": "Apple",
+    "category": "tablets",
+    "price": "349.00",
+    "compare_at_price": null,
+    "amount_in_stock": 12,
+    "description": "A pink iPad for everyday browsing, drawing, and video.",
+    "image": "ipad.png",
+    "image_source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-2022-hero-pink-cell-select?wid=1200&hei=1200&fmt=webp-alpha&qlt=90&.v=K1VRcjAwcUw4UURuam5iaHdRaWlCMFFyUExIeGlpK0J5M1JBWC85MHozKzZ4OGZQWDBNbUkzNDY5cXZYSS95NWc2bERFTlBSUk01Qk12aVFNMTBLUy92UEM3MUpic2NKV0Y4TGw5MzVsNzRMMXNOalRmQUsyNEdsUnhKUW53TU0&traceId=1",
+    "flags": [
+      "new"
+    ],
+    "specs": [
+      {
+        "label": "Finish",
+        "value": "Pink"
       }
     ]
   }

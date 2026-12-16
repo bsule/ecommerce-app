@@ -89,6 +89,7 @@ export function SearchPalette() {
       <button
         type="button"
         aria-label="Search products"
+        className="header-search"
         onClick={() => {
           dialog.current?.showModal()
           setRecent(readRecent())
@@ -96,7 +97,8 @@ export function SearchPalette() {
           input.current?.focus()
         }}
       >
-        <Search size={22} />
+        <Search size={18} />
+        <span>Search products</span>
       </button>
       <dialog
         ref={dialog}

@@ -81,9 +81,7 @@ against the same local database.
 For a large local test catalog, run `cd backend && uv run python manage.py seed
 --bulk 1000` against your chosen development database.
 
-The seed catalog corrects two model descriptions using the
-[Apple iPhone 15 specifications](https://support.apple.com/en-mide/111831)
-and [Motorola One 5G Ace specifications](https://www.videotron.com/en/support/mobile/devices/one-5g-ace).
+The demo catalog uses transparent product renders from the [Apple Store](https://www.apple.com/store). Prices and inventory are sample data. Rerunning the seed archives the previous demo listings and keeps historical orders and reviews attached to their original products.
 
 For sample order and review history, run `cd backend && uv run python manage.py
 seed_history` after catalog setup. Set a local password for the optional

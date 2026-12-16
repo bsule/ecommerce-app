@@ -13,8 +13,8 @@ test('staff can open the dashboard and edit inventory', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Products' })).toBeVisible()
   await page
     .getByRole('searchbox', { name: 'Filter this page' })
-    .fill('Nintendo')
-  const product = page.getByRole('row').filter({ hasText: 'Nintendo Switch' })
+    .fill('MacBook Neo')
+  const product = page.getByRole('row').filter({ hasText: 'MacBook Neo' })
   await product.getByRole('button', { name: 'Edit' }).click()
   await page.getByLabel('Stock', { exact: true }).fill('53')
   await page.getByRole('button', { name: 'Save product' }).click()
@@ -22,7 +22,7 @@ test('staff can open the dashboard and edit inventory', async ({ page }) => {
     product.getByRole('cell', { name: '53', exact: true }),
   ).toBeVisible()
   const select = product.getByRole('checkbox', {
-    name: /Select Nintendo Switch/,
+    name: /Select MacBook Neo/,
   })
   await select.check()
   await page

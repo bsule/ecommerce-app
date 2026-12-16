@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/{id}/stripe-transfer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_stripe_transfer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/brands/": {
         parameters: {
             query?: never;
@@ -626,6 +642,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["provider_listings_partial_update"];
+        trace?: never;
+    };
+    "/api/provider/{slug}/stripe-connect/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_stripe_connect_retrieve"];
+        put?: never;
+        post: operations["provider_stripe_connect_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/provider/{slug}/team/": {
@@ -1201,6 +1233,11 @@ export interface components {
         CheckoutLink: {
             /** Format: uri */
             url: string;
+        };
+        ConnectStatus: {
+            configured: boolean;
+            connected: boolean;
+            transfers_ready: boolean;
         };
         EventSummary: {
             readonly id: number;
@@ -1853,6 +1890,9 @@ export interface components {
          * @enum {string}
          */
         TeamMemberRoleEnum: "owner" | "manager" | "scheduler";
+        TransferDetails: {
+            paid_out_cents: number;
+        };
         User: {
             readonly id: number;
             /** @description Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only. */
@@ -2216,6 +2256,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefundStatus"];
+                };
+            };
+        };
+    };
+    bookings_stripe_transfer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferDetails"];
                 };
             };
         };
@@ -3106,6 +3167,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProviderListingEditor"];
+                };
+            };
+        };
+    };
+    provider_stripe_connect_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectStatus"];
+                };
+            };
+        };
+    };
+    provider_stripe_connect_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutLink"];
                 };
             };
         };

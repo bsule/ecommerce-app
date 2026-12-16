@@ -18,6 +18,14 @@ const updatePayment = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data: { id, processor, ...body } }) => {
     const api = await sessionClient()
+    if (processor && body.action === 'payout') {
+      const transfer = await api.POST('/api/bookings/{id}/stripe-transfer/', {
+        params: { path: { id } },
+      })
+      return transfer.data
+        ? null
+        : 'Stripe could not confirm the transfer. Check provider onboarding, then retry.'
+    }
     if (processor && body.action === 'refund' && body.amount_cents) {
       const refund = await api.POST('/api/bookings/{id}/stripe-refund/', {
         params: { path: { id } },
@@ -177,7 +185,9 @@ export function ServicePaymentPanel({
                     disabled={mutation.isPending}
                     onClick={() => change('payout')}
                   >
-                    Record sandbox payout
+                    {payment.processor_checkout
+                      ? 'Send Stripe test transfer'
+                      : 'Record sandbox payout'}
                   </button>
                 )}
             </>

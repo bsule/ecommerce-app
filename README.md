@@ -129,3 +129,11 @@ if the storefront runs somewhere other than `http://localhost:3000`.
 Test checkout appears under the confirmed customer's appointment. Live keys
 are rejected. Stripe-settled appointments appear in the same local journal,
 while the simulator remains available when no processor is configured.
+
+For test transfers, use a Stripe test platform with Connect enabled. The
+provider owner opens **Stripe test account** in the workspace and completes
+hosted onboarding. Once the account can receive transfers, a staff account
+with access to the provider workspace can transfer a completed appointment's
+remaining balance. This sends funds to the connected **test Stripe balance**.
+It does not initiate or verify a bank payout. Forward refund status events to
+the same webhook to reconcile pending refunds.

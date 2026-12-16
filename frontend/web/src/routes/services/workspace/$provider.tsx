@@ -1,3 +1,4 @@
+import { ProviderProcessorAccount } from '@/components/ProviderProcessorAccount'
 import { ProviderCalendarImport } from '@/components/ProviderCalendarImport'
 import { ProviderTeam } from '@/components/ProviderTeam'
 import { useState } from 'react'
@@ -167,6 +168,7 @@ function Workspace() {
         )}
       </section>
       <ProviderTeam slug={provider} />
+      <ProviderProcessorAccount slug={provider} />
       <section className="market-listings">
         <h2>Appointment requests</h2>
         <ServiceAppointments

@@ -45,7 +45,11 @@ def reserve_refund(actor, booking_id, key, amount_cents):
         if existing.amount_cents == amount_cents:
             return existing
         raise Conflict("Wait for the existing refund to settle.")
-    if payment.paid_out_cents or amount_cents > payment.captured_cents - payment.refunded_cents:
+    if (
+        payment.paid_out_cents
+        or payment.stripe_transfer_pending_cents
+        or amount_cents > payment.captured_cents - payment.refunded_cents
+    ):
         raise Conflict("That amount is no longer refundable.")
     return ProcessorRefund.objects.create(
         payment=payment,

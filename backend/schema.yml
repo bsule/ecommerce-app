@@ -376,6 +376,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/RefundStatus'
           description: ''
+  /api/bookings/{id}/stripe-transfer/:
+    post:
+      operationId: bookings_stripe_transfer_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferDetails'
+          description: ''
   /api/brands/:
     get:
       operationId: brands_list
@@ -1441,6 +1462,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProviderListingEditor'
+          description: ''
+  /api/provider/{slug}/stripe-connect/:
+    get:
+      operationId: provider_stripe_connect_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectStatus'
+          description: ''
+    post:
+      operationId: provider_stripe_connect_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutLink'
           description: ''
   /api/provider/{slug}/team/:
     get:
@@ -2766,6 +2828,19 @@ components:
           format: uri
       required:
       - url
+    ConnectStatus:
+      type: object
+      properties:
+        configured:
+          type: boolean
+        connected:
+          type: boolean
+        transfers_ready:
+          type: boolean
+      required:
+      - configured
+      - connected
+      - transfers_ready
     EventSummary:
       type: object
       properties:
@@ -4534,6 +4609,13 @@ components:
         * `owner` - Owner
         * `manager` - Manager
         * `scheduler` - Scheduler
+    TransferDetails:
+      type: object
+      properties:
+        paid_out_cents:
+          type: integer
+      required:
+      - paid_out_cents
     User:
       type: object
       properties:

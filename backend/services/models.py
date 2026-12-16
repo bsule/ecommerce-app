@@ -243,6 +243,8 @@ class ServicePayment(models.Model):
     captured_cents = models.PositiveIntegerField()
     stripe_session_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
     stripe_intent_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
+    stripe_transfer_pending_cents = models.PositiveIntegerField(default=0)
+    stripe_transfer_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
     checkout_attempt = models.PositiveIntegerField(default=1)
     refunded_cents = models.PositiveIntegerField(default=0)
     paid_out_cents = models.PositiveIntegerField(default=0)
@@ -308,3 +310,10 @@ class ProcessorRefund(models.Model):
     key = models.UUIDField(unique=True)
     stripe_id = models.CharField(max_length=200, unique=True, null=True, blank=True)
     status = models.CharField(max_length=20, default="starting")
+
+
+class ProviderProcessorAccount(models.Model):
+    provider = models.OneToOneField(
+        Provider, on_delete=models.PROTECT, related_name="processor_account"
+    )
+    stripe_id = models.CharField(max_length=200, unique=True)

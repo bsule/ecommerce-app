@@ -132,3 +132,46 @@ def test_test_checkout_signed_settlement_is_idempotent(settings, monkeypatch, dj
     refunds.create.assert_called_once()
     assert ServicePayment.objects.get().refunded_cents == 1200
     assert ServicePaymentEvent.objects.filter(action="refund").count() == 1
+
+    from services.models import ProviderMembership
+
+    ProviderMembership.objects.create(provider=listing.provider, user=staff, role="owner")
+    remote = SimpleNamespace(
+        id="acct_test_fixture",
+        details_submitted=True,
+        capabilities=SimpleNamespace(transfers="active"),
+    )
+    connect = Mock()
+    connect.accounts.create.return_value = remote
+    connect.accounts.retrieve.return_value = remote
+    connect.account_links.create.return_value = SimpleNamespace(
+        url="https://connect.stripe.com/test"
+    )
+    connect.payment_intents.retrieve.return_value = SimpleNamespace(
+        livemode=False, latest_charge="ch_test_fixture"
+    )
+    connect.transfers.create.return_value = SimpleNamespace(
+        id="tr_test_fixture",
+        livemode=False,
+        amount=3300,
+        currency="usd",
+        destination=remote.id,
+    )
+    monkeypatch.setattr("services.stripe_connect.test_client", lambda: connect)
+    connect_path = "/api/provider/spoke-house/stripe-connect/"
+    client.force_authenticate(user=customer)
+    assert client.post(connect_path).status_code == 404
+    client.force_authenticate(user=staff)
+    assert client.post(connect_path).json()["url"] == "https://connect.stripe.com/test"
+    assert client.post(connect_path).status_code == 200
+    connect.accounts.create.assert_called_once()
+    assert client.get(connect_path).json()["transfers_ready"] is True
+
+    transfer_path = f"/api/bookings/{booking.pk}/stripe-transfer/"
+    assert client.post(transfer_path).status_code == 409
+    booking.status = Booking.Status.COMPLETED
+    booking.save(update_fields=["status"])
+    assert client.post(transfer_path).json()["paid_out_cents"] == 3300
+    assert client.post(transfer_path).json()["paid_out_cents"] == 3300
+    connect.transfers.create.assert_called_once()
+    assert ServicePaymentEvent.objects.filter(action="payout").count() == 1

@@ -748,6 +748,7 @@ class ProviderListingEditor(serializers.ModelSerializer):
             "arrival_instructions",
             "cancellation_hours",
             "in_home_cancellation_hours",
+            "travel_minutes",
             "price_cents",
             "duration_minutes",
             "buffer_before",
@@ -766,6 +767,7 @@ class ProviderListingEditor(serializers.ModelSerializer):
             "horizon_days": {"min_value": 1, "max_value": 60},
             "cancellation_hours": {"max_value": 168},
             "in_home_cancellation_hours": {"max_value": 168},
+            "travel_minutes": {"min_value": 15, "max_value": 120},
         }
 
 

@@ -141,6 +141,8 @@ SPECTACULAR_SETTINGS = {
         "StaffReportKind": ["review", "listing"],
         "ProviderApplicationStatus": "services.models.ProviderApplication.Status",
         "BookingStatus": "services.models.Booking.Status",
+        "ServiceJobStatus": ["open", "booked", "closed", "expired"],
+        "ServiceOfferStatus": ["open", "withdrawn", "expired", "accepted", "closed"],
     },
 }
 

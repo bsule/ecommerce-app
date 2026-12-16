@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/api/errors'
 import { createServerFn } from '@tanstack/react-start'
 import { redirect } from '@tanstack/react-router'
 import { z } from 'zod'
@@ -46,7 +47,12 @@ export const postJob = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const api = await sessionClient()
     const result = await api.POST('/api/service-jobs/', { body: data })
-    if (!result.data) throw new Error('Job could not be posted.')
+    return result.data
+      ? null
+      : errorMessage(
+          result.error,
+          'Couldn’t post this job. Check the details and try again.',
+        )
   })
 
 export const acceptOffer = createServerFn({ method: 'POST' })
@@ -66,8 +72,12 @@ export const acceptOffer = createServerFn({ method: 'POST' })
         body: { revision },
       },
     )
-    if (!result.data)
-      throw new Error('This offer changed or is no longer available.')
+    return result.data
+      ? null
+      : errorMessage(
+          result.error,
+          'This offer changed or is no longer available. Review the latest offers.',
+        )
   })
 
 export const sendOffer = createServerFn({ method: 'POST' })
@@ -87,10 +97,12 @@ export const sendOffer = createServerFn({ method: 'POST' })
       params: { path: { id } },
       body,
     })
-    if (!result.data)
-      throw new Error(
-        'Offer could not be saved. Check the listing, price, and time.',
-      )
+    return result.data
+      ? null
+      : errorMessage(
+          result.error,
+          'Offer could not be saved. Check the listing, price, and time.',
+        )
   })
 
 export const closeJob = createServerFn({ method: 'POST' })

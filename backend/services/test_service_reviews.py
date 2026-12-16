@@ -52,10 +52,23 @@ def test_verified_review_requires_customer_and_completed_booking(django_user_mod
             == 200
         )
     assert ServiceReview.objects.count() == 1
-    assert client.get(public).json() == {
+    body = client.get(public).json()
+    created = body["reviews"][0].pop("created_at")
+    assert created
+    assert body == {
         "count": 1,
         "average": 4.0,
-        "reviews": [{"id": ServiceReview.objects.get().pk, "rating": 4, "comment": "Great wash"}],
+        "service_count": 1,
+        "service_average": 4.0,
+        "reviews": [
+            {
+                "rating": 4,
+                "comment": "Great wash",
+                "service": booking.title,
+                "this_service": True,
+                "verified": True,
+            }
+        ],
     }
     report = f"/api/service-reviews/{ServiceReview.objects.get().pk}/report/"
     assert client.post(report, {"reason": "Please review."}).status_code == 404

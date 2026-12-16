@@ -9,6 +9,22 @@ import {
   withdrawOffer,
 } from '@/lib/service-jobs'
 import { servicePrice } from '@/lib/services'
+import { appointmentTime } from '@/lib/appointments'
+
+const jobStatus = {
+  open: 'Open for offers',
+  booked: 'Booked',
+  closed: 'Closed',
+  expired: 'Expired — no offer was accepted',
+} as const
+
+const offerStatus = {
+  open: 'Open',
+  withdrawn: 'Withdrawn by the provider',
+  expired: 'Expired',
+  accepted: 'Accepted',
+  closed: 'Job closed',
+} as const
 
 export const Route = createFileRoute('/services/jobs')({
   loader: () => loadJobs(),
@@ -63,7 +79,7 @@ function Jobs() {
                   scope: String(data.get('scope')),
                 },
               },
-              { onSuccess: () => form.reset() },
+              { onSuccess: (error) => !error && form.reset() },
             )
           }}
         >
@@ -95,6 +111,7 @@ function Jobs() {
           <button className="market-button" disabled={post.isPending}>
             Post job
           </button>
+          {post.data && <p role="alert">{post.data}</p>}
           {post.isError && (
             <p role="alert">
               Couldn’t post this job. Check the details and try again.
@@ -105,9 +122,10 @@ function Jobs() {
       <section className="market-appointments">
         <h2>My job posts</h2>
         {!jobs.length && <p>No job posts yet.</p>}
-        {accept.isError && (
+        {(accept.data || accept.isError) && (
           <p role="alert">
-            This offer may have changed. Review the latest offers and try again.
+            {accept.data ??
+              'This offer may have changed. Review the latest offers and try again.'}
           </p>
         )}
         {jobs.map((job) => (
@@ -115,9 +133,14 @@ function Jobs() {
             <h3>
               {job.category} · {job.zip_code}
             </h3>
+            <p className="market-provider">
+              {jobStatus[job.status]}
+              {job.status === 'open' &&
+                ` · offers accepted until ${appointmentTime(job.expires_at, 'America/Los_Angeles')}`}
+            </p>
             <p>{job.scope}</p>
             {job.in_home && <p>In-home service</p>}
-            {!job.closed && (
+            {job.status === 'open' && (
               <button
                 className="market-button"
                 disabled={close.isPending}
@@ -137,9 +160,17 @@ function Jobs() {
                     {quote.provider_name} ·{' '}
                     {servicePrice.format(quote.price_cents / 100)}
                   </strong>
+                  <p className="market-card-detail">
+                    {offerStatus[quote.status]} · version {quote.revision}
+                    {quote.status === 'open' &&
+                      ` · valid until ${appointmentTime(quote.expires_at, quote.timezone)}`}
+                  </p>
                   <p>{quote.scope}</p>
-                  <p>{quote.start}</p>
-                  {!job.closed && !quote.withdrawn && (
+                  <p>
+                    {appointmentTime(quote.start, quote.timezone)} ·{' '}
+                    {quote.timezone}
+                  </p>
+                  {quote.status === 'open' && (
                     <button
                       className="market-button"
                       disabled={accept.isPending}
@@ -167,12 +198,13 @@ function Jobs() {
       {matching.length > 0 && (
         <section className="market-appointments">
           <h2>Jobs you can quote</h2>
-          {offer.isError && (
+          {(offer.data || offer.isError) && (
             <p role="alert">
-              Couldn’t save the offer. Check the listing, price, and time.
+              {offer.data ??
+                'Couldn’t save the offer. Check the listing, price, and time.'}
             </p>
           )}
-          {offer.isSuccess && <p role="status">Offer saved.</p>}
+          {offer.isSuccess && !offer.data && <p role="status">Offer saved.</p>}
           {matching.map((job) => (
             <article className="market-card" key={job.id}>
               <h3>
@@ -188,6 +220,7 @@ function Jobs() {
                   <div key={item.id} className="market-actions">
                     <span>
                       {servicePrice.format(item.price_cents / 100)} · Offer sent
+                      (version {item.revision}) · {offerStatus[item.status]}
                     </span>
                     <button
                       type="button"

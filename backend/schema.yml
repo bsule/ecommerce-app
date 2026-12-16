@@ -3933,6 +3933,10 @@ components:
         in_home:
           type: boolean
           readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ServiceJobStatus'
+          readOnly: true
       required:
       - booking
       - category
@@ -3941,6 +3945,7 @@ components:
       - id
       - in_home
       - scope
+      - status
       - zip_code
     JobDetailsRequest:
       type: object
@@ -4052,6 +4057,10 @@ components:
         in_home:
           type: boolean
           readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ServiceJobStatus'
+          readOnly: true
         listings:
           type: array
           items:
@@ -4066,6 +4075,7 @@ components:
       - in_home
       - listings
       - scope
+      - status
       - zip_code
     MergeRequest:
       type: object
@@ -4115,6 +4125,9 @@ components:
         provider_name:
           type: string
           readOnly: true
+        timezone:
+          type: string
+          readOnly: true
         price_cents:
           type: integer
           maximum: 10000000
@@ -4134,6 +4147,10 @@ components:
         revision:
           type: integer
           readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ServiceOfferStatus'
+          readOnly: true
       required:
       - expires_at
       - id
@@ -4143,6 +4160,8 @@ components:
       - revision
       - scope
       - start
+      - status
+      - timezone
     OfferDetailsRequest:
       type: object
       properties:
@@ -4576,6 +4595,11 @@ components:
           type: integer
           maximum: 168
           minimum: 0
+        travel_minutes:
+          type: integer
+          maximum: 120
+          minimum: 15
+          description: Reserved before and after each in-home visit for travel.
         price_cents:
           type: integer
           maximum: 10000000
@@ -4874,6 +4898,11 @@ components:
           type: integer
           maximum: 168
           minimum: 0
+        travel_minutes:
+          type: integer
+          maximum: 120
+          minimum: 15
+          description: Reserved before and after each in-home visit for travel.
         price_cents:
           type: integer
           maximum: 10000000
@@ -4950,6 +4979,11 @@ components:
           type: integer
           maximum: 168
           minimum: 0
+        travel_minutes:
+          type: integer
+          maximum: 120
+          minimum: 15
+          description: Reserved before and after each in-home visit for travel.
         price_cents:
           type: integer
           maximum: 10000000
@@ -5007,23 +5041,62 @@ components:
       - name
       - role
       - slug
+    PublicReview:
+      type: object
+      description: A verified review. Booking identifiers, notes and contact details
+        never appear here.
+      properties:
+        rating:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        comment:
+          type: string
+          maxLength: 1500
+        service:
+          type: string
+        this_service:
+          type: boolean
+          readOnly: true
+        verified:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - rating
+      - service
+      - this_service
+      - verified
     PublicReviews:
       type: object
       properties:
         count:
           type: integer
+          description: Verified reviews for the whole workshop.
         average:
+          type: number
+          format: double
+          nullable: true
+        service_count:
+          type: integer
+          description: Verified reviews for this service only.
+        service_average:
           type: number
           format: double
           nullable: true
         reviews:
           type: array
           items:
-            $ref: '#/components/schemas/ReviewDetails'
+            $ref: '#/components/schemas/PublicReview'
       required:
       - average
       - count
       - reviews
+      - service_average
+      - service_count
     Quote:
       type: object
       properties:
@@ -5309,6 +5382,18 @@ components:
       - histogram
       - rating_avg
       - review_count
+    ServiceJobStatus:
+      enum:
+      - open
+      - booked
+      - closed
+      - expired
+      type: string
+      description: |-
+        * `open` - open
+        * `booked` - booked
+        * `closed` - closed
+        * `expired` - expired
     ServiceListing:
       type: object
       description: Public listing fields. Instructions, contact details and schedules
@@ -5384,6 +5469,20 @@ components:
       - slug
       - timezone
       - title
+    ServiceOfferStatus:
+      enum:
+      - open
+      - withdrawn
+      - expired
+      - accepted
+      - closed
+      type: string
+      description: |-
+        * `open` - open
+        * `withdrawn` - withdrawn
+        * `expired` - expired
+        * `accepted` - accepted
+        * `closed` - closed
     ShipOrderStatusEnum:
       enum:
       - shipped

@@ -48,10 +48,30 @@ class VerifyReviewView(APIView):
         return Response(status=204)
 
 
+class PublicReview(serializers.ModelSerializer):
+    """A verified review. Booking identifiers, notes and contact details never appear here."""
+
+    service = serializers.CharField(source="booking.title")
+    this_service = serializers.SerializerMethodField()
+    verified = serializers.SerializerMethodField()
+
+    def get_this_service(self, review) -> bool:
+        return review.booking.listing_id == self.context["listing"].pk
+
+    def get_verified(self, review) -> bool:
+        return True
+
+    class Meta:
+        model = ServiceReview
+        fields = ("rating", "comment", "service", "this_service", "verified", "created_at")
+
+
 class PublicReviews(serializers.Serializer):
-    count = serializers.IntegerField()
+    count = serializers.IntegerField(help_text="Verified reviews for the whole workshop.")
     average = serializers.FloatField(allow_null=True)
-    reviews = ReviewDetails(many=True)
+    service_count = serializers.IntegerField(help_text="Verified reviews for this service only.")
+    service_average = serializers.FloatField(allow_null=True)
+    reviews = PublicReview(many=True)
 
 
 class PublicReviewsView(APIView):
@@ -69,8 +89,14 @@ class PublicReviewsView(APIView):
             removed=False,
         )
         stats = reviews.aggregate(count=Count("pk"), average=Avg("rating"))
+        service = reviews.filter(booking__listing=listing).aggregate(
+            service_count=Count("pk"), service_average=Avg("rating")
+        )
+        recent = reviews.select_related("booking").order_by("-created_at", "-pk")[:12]
         return Response(
-            PublicReviews({**stats, "reviews": reviews.order_by("-updated_at", "-pk")[:12]}).data
+            PublicReviews(
+                {**stats, **service, "reviews": recent}, context={"listing": listing}
+            ).data
         )
 
 

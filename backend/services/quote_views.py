@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 
 from .availability import occupied_interval
 from .booking_views import Conflict, snapshot_terms, validate_slot
-from .models import Booking, Listing, Provider, ServiceJob, ServiceOffer
+from .models import Booking, Listing, Provider, ProviderMembership, ServiceJob, ServiceOffer
 from .notifications import record_event
 
 
@@ -29,6 +29,33 @@ class JobDetails(serializers.ModelSerializer):
 
     zip_code = serializers.RegexField(r"^[0-9]{5}$")
     id = serializers.IntegerField(read_only=True)
+    status = serializers.SerializerMethodField()
+
+    @extend_schema_field(serializers.ChoiceField(choices=("open", "booked", "closed", "expired")))
+    def get_status(self, job):
+        if job.booking_id:
+            return "booked"
+        if job.closed:
+            return "closed"
+        return "expired" if job.expires_at <= timezone.now() else "open"
+
+    def validate(self, attrs):
+        listings = Listing.objects.filter(
+            published=True,
+            provider__approved=True,
+            provider__coverage__zip_code=attrs["zip_code"],
+            category__iexact=attrs["category"],
+        )
+        if attrs.get("service_address"):
+            listings = listings.filter(offers_in_home=True)
+        if not listings.exists():
+            raise ValidationError(
+                {
+                    "zip_code": "No providers offer this service in that ZIP code yet. "
+                    "Try a nearby ZIP code or another category."
+                }
+            )
+        return attrs
 
     class Meta:
         model = ServiceJob
@@ -42,6 +69,7 @@ class JobDetails(serializers.ModelSerializer):
             "booking",
             "service_address",
             "in_home",
+            "status",
         )
         read_only_fields = ("expires_at", "closed", "booking")
 
@@ -50,7 +78,22 @@ class OfferDetails(serializers.ModelSerializer):
     id = serializers.IntegerField(read_only=True)
     revision = serializers.IntegerField(read_only=True)
     provider_name = serializers.CharField(source="listing.provider.name", read_only=True)
+    timezone = serializers.CharField(source="listing.provider.timezone", read_only=True)
     price_cents = serializers.IntegerField(min_value=1, max_value=10000000)
+    status = serializers.SerializerMethodField()
+
+    @extend_schema_field(
+        serializers.ChoiceField(choices=("open", "withdrawn", "expired", "accepted", "closed"))
+    )
+    def get_status(self, offer):
+        job = offer.job
+        if job.accepted_offer_id == offer.pk:
+            return "accepted"
+        if offer.withdrawn:
+            return "withdrawn"
+        if job.closed:
+            return "closed"
+        return "expired" if min(offer.expires_at, job.expires_at) <= timezone.now() else "open"
 
     class Meta:
         model = ServiceOffer
@@ -58,12 +101,14 @@ class OfferDetails(serializers.ModelSerializer):
             "id",
             "listing",
             "provider_name",
+            "timezone",
             "price_cents",
             "scope",
             "start",
             "expires_at",
             "withdrawn",
             "revision",
+            "status",
         )
         read_only_fields = ("expires_at",)
 
@@ -145,9 +190,10 @@ class MatchingJobsView(APIView):
 
 
 def add_travel_buffers(listing, job):
+    """In-home visits reserve the listing's travel time on both sides."""
     if job.service_address:
-        listing.buffer_before = max(15, listing.buffer_before)
-        listing.buffer_after = max(15, listing.buffer_after)
+        listing.buffer_before = max(listing.travel_minutes, listing.buffer_before)
+        listing.buffer_after = max(listing.travel_minutes, listing.buffer_after)
 
 
 class JobOffersView(APIView):
@@ -156,7 +202,7 @@ class JobOffersView(APIView):
     @extend_schema(responses=OfferDetails(many=True))
     def get(self, request, pk):
         job = get_object_or_404(ServiceJob, pk=pk)
-        offers = job.offers.select_related("listing__provider").order_by("price_cents", "pk")
+        offers = job.offers.select_related("listing__provider", "job").order_by("price_cents", "pk")
         if job.customer_id != request.user.pk:
             offers = offers.filter(listing__in=eligible(request.user, job))
         return Response(OfferDetails(offers, many=True).data)
@@ -216,10 +262,28 @@ class AcceptOfferView(APIView):
         offer = get_object_or_404(job.offers.select_related("listing"), pk=offer_id)
         if job.accepted_offer_id == offer.pk and offer.revision == form.validated_data["revision"]:
             return Response(JobDetails(job).data)
-        if job.closed or offer.withdrawn or min(job.expires_at, offer.expires_at) <= timezone.now():
-            raise Conflict("This offer is no longer open.")
+        now = timezone.now()
+        still_open = [
+            other.pk
+            for other in job.offers.filter(withdrawn=False, expires_at__gt=now).exclude(pk=offer.pk)
+        ]
+        if job.closed or offer.withdrawn or min(job.expires_at, offer.expires_at) <= now:
+            raise Conflict(
+                "This offer is no longer open."
+                + (
+                    f" {len(still_open)} other offer(s) are still open."
+                    if still_open and not job.closed
+                    else ""
+                ),
+                details={"open_offers": [] if job.closed else still_open},
+            )
         if offer.revision != form.validated_data["revision"]:
-            raise Conflict("This offer changed. Review the latest quote.", "stale_version")
+            raise Conflict(
+                "The provider changed this offer after you opened it. Review the latest "
+                "version before accepting.",
+                "stale_version",
+                {"open_offers": [offer.pk, *still_open]},
+            )
         listing = offer.listing
         listing.provider = Provider.objects.select_for_update().get(pk=listing.provider_id)
         listing.refresh_from_db()
@@ -287,7 +351,11 @@ class WithdrawOfferView(APIView):
     def post(self, request, pk, offer_id):
         job = get_object_or_404(ServiceJob.objects.select_for_update(), pk=pk)
         offer = get_object_or_404(
-            job.offers.filter(listing__provider__memberships__user=request.user), pk=offer_id
+            job.offers.filter(
+                listing__provider__memberships__user=request.user,
+                listing__provider__memberships__role__in=ProviderMembership.LISTING_ROLES,
+            ),
+            pk=offer_id,
         )
         form = OfferAcceptance(data=request.data)
         form.is_valid(raise_exception=True)

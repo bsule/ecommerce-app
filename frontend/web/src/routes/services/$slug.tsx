@@ -116,14 +116,21 @@ function ServiceDetail() {
         {reviews?.count ? (
           <>
             <p>
-              {reviews.average?.toFixed(1)} out of 5 · {reviews.count} verified
-              reviews
+              Workshop: {reviews.average?.toFixed(1)} out of 5 from{' '}
+              {reviews.count} verified{' '}
+              {reviews.count === 1 ? 'review' : 'reviews'}.{' '}
+              {reviews.service_count
+                ? `This service: ${reviews.service_average?.toFixed(1)} out of 5 from ${reviews.service_count}.`
+                : 'No reviews for this specific service yet.'}
             </p>
             <div className="market-grid">
               {reviews.reviews.map((review, index) => (
                 <article key={index} className="market-card">
                   <strong>{review.rating} / 5</strong>
-                  <p>Verified appointment</p>
+                  <p className="market-card-detail">
+                    Verified appointment ·{' '}
+                    {review.this_service ? 'This service' : review.service}
+                  </p>
                   {review.comment && <p>{review.comment}</p>}
                 </article>
               ))}

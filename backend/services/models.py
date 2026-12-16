@@ -50,6 +50,9 @@ class Listing(models.Model):
     )
     cancellation_hours = models.PositiveSmallIntegerField(default=12)
     in_home_cancellation_hours = models.PositiveSmallIntegerField(default=24)
+    travel_minutes = models.PositiveSmallIntegerField(
+        default=15, help_text="Reserved before and after each in-home visit for travel."
+    )
     version = models.PositiveIntegerField(default=1)
     buffer_before = models.PositiveSmallIntegerField(default=0)
     buffer_after = models.PositiveSmallIntegerField(default=0)
@@ -249,6 +252,7 @@ class ServiceReview(models.Model):
     removed = models.BooleanField(default=False)
     hidden = models.BooleanField(default=False)
     moderation_reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

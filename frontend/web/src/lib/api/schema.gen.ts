@@ -1665,6 +1665,7 @@ export interface components {
             readonly closed: boolean;
             readonly booking: number | null;
             readonly in_home: boolean;
+            readonly status: components["schemas"]["ServiceJobStatus"];
         };
         JobDetailsRequest: {
             zip_code: string;
@@ -1701,6 +1702,7 @@ export interface components {
             readonly closed: boolean;
             readonly booking: number | null;
             readonly in_home: boolean;
+            readonly status: components["schemas"]["ServiceJobStatus"];
             readonly listings: components["schemas"]["OfferableListing"][];
         };
         MergeRequest: {
@@ -1723,6 +1725,7 @@ export interface components {
             readonly id: number;
             listing: number;
             readonly provider_name: string;
+            readonly timezone: string;
             price_cents: number;
             scope: string;
             /** Format: date-time */
@@ -1731,6 +1734,7 @@ export interface components {
             readonly expires_at: string;
             withdrawn?: boolean;
             readonly revision: number;
+            readonly status: components["schemas"]["ServiceOfferStatus"];
         };
         OfferDetailsRequest: {
             listing: number;
@@ -1925,6 +1929,8 @@ export interface components {
             arrival_instructions?: string;
             cancellation_hours?: number;
             in_home_cancellation_hours?: number;
+            /** @description Reserved before and after each in-home visit for travel. */
+            travel_minutes?: number;
             price_cents?: number;
             duration_minutes?: number;
             buffer_before?: number;
@@ -2054,6 +2060,8 @@ export interface components {
             arrival_instructions?: string;
             cancellation_hours?: number;
             in_home_cancellation_hours?: number;
+            /** @description Reserved before and after each in-home visit for travel. */
+            travel_minutes?: number;
             price_cents: number;
             duration_minutes: number;
             buffer_before?: number;
@@ -2080,6 +2088,8 @@ export interface components {
             arrival_instructions?: string;
             cancellation_hours?: number;
             in_home_cancellation_hours?: number;
+            /** @description Reserved before and after each in-home visit for travel. */
+            travel_minutes?: number;
             price_cents: number;
             duration_minutes: number;
             buffer_before?: number;
@@ -2097,11 +2107,27 @@ export interface components {
             name: string;
             readonly role: string;
         };
+        /** @description A verified review. Booking identifiers, notes and contact details never appear here. */
+        PublicReview: {
+            /** Format: int64 */
+            rating: number;
+            comment?: string;
+            service: string;
+            readonly this_service: boolean;
+            readonly verified: boolean;
+            /** Format: date-time */
+            created_at?: string;
+        };
         PublicReviews: {
+            /** @description Verified reviews for the whole workshop. */
             count: number;
             /** Format: double */
             average: number | null;
-            reviews: components["schemas"]["ReviewDetails"][];
+            /** @description Verified reviews for this service only. */
+            service_count: number;
+            /** Format: double */
+            service_average: number | null;
+            reviews: components["schemas"]["PublicReview"][];
         };
         Quote: {
             /** Format: decimal */
@@ -2213,6 +2239,14 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /**
+         * @description * `open` - open
+         *     * `booked` - booked
+         *     * `closed` - closed
+         *     * `expired` - expired
+         * @enum {string}
+         */
+        ServiceJobStatus: "open" | "booked" | "closed" | "expired";
         /** @description Public listing fields. Instructions, contact details and schedules stay private. */
         ServiceListing: {
             slug: string;
@@ -2239,6 +2273,15 @@ export interface components {
             readonly rating_count: number;
             readonly earliest_start: string | null;
         };
+        /**
+         * @description * `open` - open
+         *     * `withdrawn` - withdrawn
+         *     * `expired` - expired
+         *     * `accepted` - accepted
+         *     * `closed` - closed
+         * @enum {string}
+         */
+        ServiceOfferStatus: "open" | "withdrawn" | "expired" | "accepted" | "closed";
         /**
          * @description * `shipped` - shipped
          * @enum {string}

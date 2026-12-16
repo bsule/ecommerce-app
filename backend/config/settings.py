@@ -134,6 +134,7 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
+        "WorkerStateEnum": "services.worker_status.WORKER_STATES",
         "OrderStatus": "orders.models.Order.Status",
         "HealthStatus": ["ok", "unavailable"],
         "DiscoveryStatus": ["ok", "no_coverage", "no_match", "no_availability"],
@@ -219,3 +220,20 @@ SERVICE_STRIPE_WEBHOOK_SECRET = env("SERVICE_STRIPE_WEBHOOK_SECRET", default="")
 # Localstead keeps this share of each appointment, in basis points, when paying providers.
 SERVICE_PLATFORM_FEE_BPS = env.int("SERVICE_PLATFORM_FEE_BPS", default=1000)
 SERVICE_WEB_ORIGIN = env("SERVICE_WEB_ORIGIN", default="http://localhost:3000")
+
+# Structured enough to grep; ids only, never addresses, notes or payment details.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+    },
+    "loggers": {
+        "services": {"handlers": ["console"], "level": env("SERVICE_LOG_LEVEL", default="INFO")},
+    },
+}
+# A worker that has not checked in for this long is reported as stale.
+SERVICE_WORKER_STALE_MINUTES = env.int("SERVICE_WORKER_STALE_MINUTES", default=10)

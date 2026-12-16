@@ -37,8 +37,10 @@ import { Route as ServicesIndexRouteImport } from './routes/services/index'
 import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
 import { Route as ServicesApplyRouteImport } from './routes/services/apply'
 import { Route as ServicesAppointmentsRouteImport } from './routes/services/appointments'
+import { Route as ServicesForgotPasswordRouteImport } from './routes/services/forgot-password'
 import { Route as ServicesJobsRouteImport } from './routes/services/jobs'
 import { Route as ServicesLoginRouteImport } from './routes/services/login'
+import { Route as ServicesResetPasswordRouteImport } from './routes/services/reset-password'
 import { Route as ServicesSignupRouteImport } from './routes/services/signup'
 import { Route as ServicesStaffRouteImport } from './routes/services/staff'
 import { Route as ServicesSlugBookRouteImport } from './routes/services/$slug.book'
@@ -187,6 +189,11 @@ const ServicesAppointmentsRoute = ServicesAppointmentsRouteImport.update({
   path: '/appointments',
   getParentRoute: () => ServicesRoute,
 } as any)
+const ServicesForgotPasswordRoute = ServicesForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => ServicesRoute,
+} as any)
 const ServicesJobsRoute = ServicesJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
@@ -195,6 +202,11 @@ const ServicesJobsRoute = ServicesJobsRouteImport.update({
 const ServicesLoginRoute = ServicesLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesResetPasswordRoute = ServicesResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => ServicesRoute,
 } as any)
 const ServicesSignupRoute = ServicesSignupRouteImport.update({
@@ -263,8 +275,10 @@ export interface FileRoutesByFullPath {
   '/services/$slug': typeof ServicesSlugRouteWithChildren
   '/services/apply': typeof ServicesApplyRoute
   '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/forgot-password': typeof ServicesForgotPasswordRoute
   '/services/jobs': typeof ServicesJobsRoute
   '/services/login': typeof ServicesLoginRoute
+  '/services/reset-password': typeof ServicesResetPasswordRoute
   '/services/signup': typeof ServicesSignupRoute
   '/services/staff': typeof ServicesStaffRoute
   '/admin/': typeof AdminIndexRoute
@@ -300,8 +314,10 @@ export interface FileRoutesByTo {
   '/services/$slug': typeof ServicesSlugRouteWithChildren
   '/services/apply': typeof ServicesApplyRoute
   '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/forgot-password': typeof ServicesForgotPasswordRoute
   '/services/jobs': typeof ServicesJobsRoute
   '/services/login': typeof ServicesLoginRoute
+  '/services/reset-password': typeof ServicesResetPasswordRoute
   '/services/signup': typeof ServicesSignupRoute
   '/services/staff': typeof ServicesStaffRoute
   '/admin': typeof AdminIndexRoute
@@ -340,8 +356,10 @@ export interface FileRoutesById {
   '/services/$slug': typeof ServicesSlugRouteWithChildren
   '/services/apply': typeof ServicesApplyRoute
   '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/forgot-password': typeof ServicesForgotPasswordRoute
   '/services/jobs': typeof ServicesJobsRoute
   '/services/login': typeof ServicesLoginRoute
+  '/services/reset-password': typeof ServicesResetPasswordRoute
   '/services/signup': typeof ServicesSignupRoute
   '/services/staff': typeof ServicesStaffRoute
   '/admin/': typeof AdminIndexRoute
@@ -381,8 +399,10 @@ export interface FileRouteTypes {
     | '/services/$slug'
     | '/services/apply'
     | '/services/appointments'
+    | '/services/forgot-password'
     | '/services/jobs'
     | '/services/login'
+    | '/services/reset-password'
     | '/services/signup'
     | '/services/staff'
     | '/admin/'
@@ -418,8 +438,10 @@ export interface FileRouteTypes {
     | '/services/$slug'
     | '/services/apply'
     | '/services/appointments'
+    | '/services/forgot-password'
     | '/services/jobs'
     | '/services/login'
+    | '/services/reset-password'
     | '/services/signup'
     | '/services/staff'
     | '/admin'
@@ -457,8 +479,10 @@ export interface FileRouteTypes {
     | '/services/$slug'
     | '/services/apply'
     | '/services/appointments'
+    | '/services/forgot-password'
     | '/services/jobs'
     | '/services/login'
+    | '/services/reset-password'
     | '/services/signup'
     | '/services/staff'
     | '/admin/'
@@ -692,6 +716,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesAppointmentsRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/services/forgot-password': {
+      id: '/services/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/services/forgot-password'
+      preLoaderRoute: typeof ServicesForgotPasswordRouteImport
+      parentRoute: typeof ServicesRoute
+    }
     '/services/jobs': {
       id: '/services/jobs'
       path: '/jobs'
@@ -704,6 +735,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/services/login'
       preLoaderRoute: typeof ServicesLoginRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/reset-password': {
+      id: '/services/reset-password'
+      path: '/reset-password'
+      fullPath: '/services/reset-password'
+      preLoaderRoute: typeof ServicesResetPasswordRouteImport
       parentRoute: typeof ServicesRoute
     }
     '/services/signup': {
@@ -803,8 +841,10 @@ interface ServicesRouteChildren {
   ServicesSlugRoute: typeof ServicesSlugRouteWithChildren
   ServicesApplyRoute: typeof ServicesApplyRoute
   ServicesAppointmentsRoute: typeof ServicesAppointmentsRoute
+  ServicesForgotPasswordRoute: typeof ServicesForgotPasswordRoute
   ServicesJobsRoute: typeof ServicesJobsRoute
   ServicesLoginRoute: typeof ServicesLoginRoute
+  ServicesResetPasswordRoute: typeof ServicesResetPasswordRoute
   ServicesSignupRoute: typeof ServicesSignupRoute
   ServicesStaffRoute: typeof ServicesStaffRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
@@ -817,8 +857,10 @@ const ServicesRouteChildren: ServicesRouteChildren = {
   ServicesSlugRoute: ServicesSlugRouteWithChildren,
   ServicesApplyRoute: ServicesApplyRoute,
   ServicesAppointmentsRoute: ServicesAppointmentsRoute,
+  ServicesForgotPasswordRoute: ServicesForgotPasswordRoute,
   ServicesJobsRoute: ServicesJobsRoute,
   ServicesLoginRoute: ServicesLoginRoute,
+  ServicesResetPasswordRoute: ServicesResetPasswordRoute,
   ServicesSignupRoute: ServicesSignupRoute,
   ServicesStaffRoute: ServicesStaffRoute,
   ServicesIndexRoute: ServicesIndexRoute,

@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { ServiceAppointments } from '@/components/ServiceAppointments'
 import { customerBookings } from '@/lib/appointments'
 import { MarketplaceError } from '@/components/MarketplaceError'
+import { NotificationSettings } from '@/components/NotificationSettings'
 
 export const Route = createFileRoute('/services/appointments')({
   loader: async () => {
@@ -22,6 +23,7 @@ function Appointments() {
   return (
     <main className="market-main market-detail">
       <h1>My appointments</h1>
+      <NotificationSettings />
       <ServiceAppointments bookings={bookings} now={now} />
     </main>
   )

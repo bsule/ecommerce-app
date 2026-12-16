@@ -15,7 +15,15 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .availability import occupied_interval, resource_slots, slots
-from .models import Booking, BookingEvent, CalendarDay, Listing, Provider, ProviderMembership
+from .models import (
+    Booking,
+    BookingEvent,
+    BookingNotification,
+    CalendarDay,
+    Listing,
+    Provider,
+    ProviderMembership,
+)
 from .notifications import record_event
 from .permissions import can_view
 from .views import PublicListingView
@@ -175,16 +183,23 @@ def _local_minutes(instant, zone):
     return local.date(), local.hour * 60 + local.minute
 
 
-def affected_appointments(provider, key, windows):
-    """Confirmed future appointments on ``key`` that the new hours no longer cover."""
+def affected_appointments(provider, key, windows, staff_calendar=None):
+    """Confirmed future appointments on ``key`` that the new hours no longer cover.
+
+    Without ``staff_calendar`` this checks the shared workshop calendar; with one it checks
+    appointments assigned to that team member.
+    """
     zone = ZoneInfo(provider.timezone)
+    # A date override wins over the weekday template, so weekday edits skip those dates.
     overrides = set(
         provider.calendar_days.exclude(key__in=list("0123456")).values_list("key", flat=True)
     )
+    if staff_calendar is not None:
+        overrides |= {day for day in staff_calendar.windows if len(day) == 10}
     affected = []
     upcoming = Booking.objects.filter(
         provider=provider,
-        staff_calendar__isnull=True,
+        staff_calendar=staff_calendar,
         status=Booking.Status.CONFIRMED,
         start__gt=timezone.now(),
     ).order_by("start")
@@ -252,10 +267,26 @@ class CalendarView(APIView):
 
 class EventSummary(serializers.ModelSerializer):
     id = serializers.IntegerField(read_only=True)
+    delivery = serializers.SerializerMethodField(
+        help_text="Email status of this update for the viewer, or null when they were not "
+        "notified (for example, they made the change)."
+    )
 
     class Meta:
         model = BookingEvent
-        fields = ("id", "action", "created_at")
+        fields = ("id", "action", "created_at", "delivery")
+
+    @extend_schema_field(
+        serializers.ChoiceField(choices=BookingNotification.Status.choices, allow_null=True)
+    )
+    def get_delivery(self, event):
+        user = self.context.get("user")
+        if user is None or not user.is_authenticated:
+            return None
+        for notification in event.bookingnotification_set.all():
+            if notification.recipient_id == user.pk:
+                return notification.status
+        return None
 
 
 class AppointmentReview(serializers.Serializer):
@@ -517,7 +548,7 @@ class BookingsView(APIView):
                 .select_related(
                     "provider", "listing", "review", "payment", "staff_calendar__membership__user"
                 )
-                .prefetch_related("events")
+                .prefetch_related("events__bookingnotification_set")
                 .order_by("-start"),
                 many=True,
                 context={"user": request.user},
@@ -589,7 +620,7 @@ class ProviderBookingsView(APIView):
                 .select_related(
                     "provider", "listing", "review", "payment", "staff_calendar__membership__user"
                 )
-                .prefetch_related("events")
+                .prefetch_related("events__bookingnotification_set")
                 .order_by("deadline"),
                 many=True,
                 context={"user": request.user, "roles": {provider.pk: role}},

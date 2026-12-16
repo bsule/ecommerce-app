@@ -135,12 +135,17 @@ export function AuthForm({
                 Already have an account? Sign in
               </Link>
             ) : (
-              <Link
-                to={marketplace ? '/services/signup' : '/signup'}
-                search={{ redirect: destination }}
-              >
-                Create an account
-              </Link>
+              <>
+                <Link
+                  to={marketplace ? '/services/signup' : '/signup'}
+                  search={{ redirect: destination }}
+                >
+                  Create an account
+                </Link>
+                {marketplace && (
+                  <Link to="/services/forgot-password">Forgot password?</Link>
+                )}
+              </>
             )}
           </form>
         </ClientOnly>

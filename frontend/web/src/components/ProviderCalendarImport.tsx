@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
@@ -22,6 +22,27 @@ const replaceBusyTimes = createServerFn({ method: 'POST' })
     return result.data
   })
 
+const syncStatus = createServerFn()
+  .validator(z.string().min(1))
+  .handler(async ({ data: slug }) => {
+    const result = await (
+      await sessionClient()
+    ).GET('/api/provider/{slug}/calendar/import/', {
+      params: { path: { slug } },
+    })
+    if (result.response.status === 204) return null
+    if (!result.data) throw new Error('Calendar sync status is unavailable.')
+    return result.data
+  })
+
+const when = (value: string | null | undefined) =>
+  value
+    ? new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(value))
+    : 'never'
+
 export function ProviderCalendarImport({
   slug,
   version,
@@ -30,9 +51,13 @@ export function ProviderCalendarImport({
   version: number
 }) {
   const router = useRouter()
+  const status = useQuery({
+    queryKey: ['calendar-sync', slug],
+    queryFn: () => syncStatus({ data: slug }),
+  })
   const update = useMutation({
     mutationFn: replaceBusyTimes,
-    onSuccess: () => router.invalidate(),
+    onSuccess: () => Promise.all([router.invalidate(), status.refetch()]),
   })
   return (
     <details className="market-listing-editor">
@@ -41,6 +66,17 @@ export function ProviderCalendarImport({
         Upload a new .ics export to replace previously imported busy times.
         Existing appointments stay confirmed.
       </p>
+      {status.data && (
+        <p role={status.data.last_error ? 'alert' : 'status'}>
+          Last {status.data.source === 'feed' ? 'automatic refresh' : 'upload'}:{' '}
+          {when(status.data.last_attempt_at)}. Last success:{' '}
+          {when(status.data.last_success_at)}. {status.data.busy_count} busy
+          times.
+          {status.data.last_error && ` ${status.data.last_error}`}
+          {status.data.conflicts.length > 0 &&
+            ` Overlapping confirmed appointments: ${status.data.conflicts.join(', ')}.`}
+        </p>
+      )}
       <form
         className="market-actions"
         onSubmit={async (event) => {

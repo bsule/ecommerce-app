@@ -29,6 +29,7 @@ from .notifications import record_event
 from .onboarding import review_application
 from .permissions import MarketplaceStaff
 from .reconciliation import problems, refund_due, with_journal
+from .worker_status import WORKER_STATES, worker_status
 
 LIMIT = 100
 
@@ -501,7 +502,17 @@ class StaffPaymentsView(StaffQueue):
         return Response(StaffPayment(rows[:LIMIT], many=True).data)
 
 
+class WorkerState(serializers.Serializer):
+    state = serializers.ChoiceField(choices=WORKER_STATES)
+    last_run_at = serializers.DateTimeField(allow_null=True)
+    last_success_at = serializers.DateTimeField(allow_null=True)
+    last_error = serializers.CharField(allow_blank=True)
+    queued_notifications = serializers.IntegerField()
+    failed_notifications = serializers.IntegerField()
+
+
 class StaffSummary(serializers.Serializer):
+    worker = WorkerState()
     applications = serializers.IntegerField()
     reports = serializers.IntegerField()
     issues = serializers.IntegerField()
@@ -527,5 +538,6 @@ class StaffSummaryView(StaffQueue):
                     1 for payment in payments if refund_due(payment) or problems(payment)
                 ),
                 "can_manage": can_manage(request.user),
+                "worker": worker_status(),
             }
         )

@@ -244,3 +244,43 @@ export const resumeStripePayment = createServerFn({ method: 'POST' })
     if (!result.data) throw new Error('Unable to load payment details.')
     return result.data
   })
+
+export const requestPasswordReset = createServerFn({ method: 'POST' })
+  .validator(z.object({ email: z.email() }))
+  .handler(async ({ data }) => {
+    const result = await authenticatedClient().POST(
+      '/api/users/password-reset/',
+      { body: data },
+    )
+    if (result.response.status !== 204)
+      return {
+        error: errorMessage(
+          result.error,
+          'The reset email could not be requested. Try again shortly.',
+        ),
+      }
+    return { error: null }
+  })
+
+export const confirmPasswordReset = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      uid: z.string().min(1).max(64),
+      token: z.string().min(1).max(128),
+      new_password: z.string().min(1),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const result = await authenticatedClient().POST(
+      '/api/users/password-reset/confirm/',
+      { body: data },
+    )
+    if (result.response.status !== 204)
+      return {
+        error: errorMessage(
+          result.error,
+          'The password could not be changed. Ask for a new link.',
+        ),
+      }
+    return { error: null }
+  })

@@ -2,7 +2,9 @@ import type { components } from '@/lib/api/schema.gen'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { useState } from 'react'
 import { sessionClient } from '@/server/session.server'
+import { errorMessage } from '@/lib/api/errors'
 
 const getTeam = createServerFn()
   .validator(z.string().min(1))
@@ -28,6 +30,7 @@ const changeTeam = createServerFn({ method: 'POST' })
         action: z.literal('remove'),
         slug: z.string(),
         id: z.number().int(),
+        keep_appointments: z.boolean(),
       }),
     ]),
   )
@@ -36,14 +39,25 @@ const changeTeam = createServerFn({ method: 'POST' })
     const result =
       data.action === 'remove'
         ? await api.DELETE('/api/provider/{slug}/team/{id}/', {
-            params: { path: { slug: data.slug, id: data.id } },
+            params: {
+              path: { slug: data.slug, id: data.id },
+              query: data.keep_appointments ? { keep_appointments: true } : {},
+            },
           })
         : await api.PUT('/api/provider/{slug}/team/', {
             params: { path: { slug: data.slug } },
             body: { username: data.username, role: data.role },
           })
+    if (result.response.status === 409 && data.action === 'remove')
+      return {
+        affected: errorMessage(
+          result.error,
+          'This person has upcoming appointments.',
+        ),
+      }
     if (!result.response.ok)
       throw new Error('The team change could not be saved.')
+    return { affected: null }
   })
 
 export function ProviderTeam({ slug }: { slug: string }) {
@@ -51,9 +65,18 @@ export function ProviderTeam({ slug }: { slug: string }) {
     queryKey: ['provider-team', slug],
     queryFn: () => getTeam({ data: slug }),
   })
+  const [removing, setRemoving] = useState<{
+    id: number
+    message: string
+  } | null>(null)
   const change = useMutation({
     mutationFn: changeTeam,
-    onSuccess: () => team.refetch(),
+    onSuccess: (result, variables) => {
+      if (result.affected && variables.data.action === 'remove')
+        setRemoving({ id: variables.data.id, message: result.affected })
+      else setRemoving(null)
+      return team.refetch()
+    },
   })
   if (team.isError) return <p role="alert">Team members could not be loaded.</p>
   if (!team.data) return null
@@ -75,12 +98,42 @@ export function ProviderTeam({ slug }: { slug: string }) {
               disabled={change.isPending}
               onClick={() =>
                 change.mutate({
-                  data: { action: 'remove', slug, id: member.id },
+                  data: {
+                    action: 'remove',
+                    slug,
+                    id: member.id,
+                    keep_appointments: false,
+                  },
                 })
               }
             >
               Remove access
             </button>
+          )}
+          {removing?.id === member.id && (
+            <div role="alert" className="market-next-step">
+              <p>{removing.message}</p>
+              <button
+                type="button"
+                className="market-button"
+                disabled={change.isPending}
+                onClick={() =>
+                  change.mutate({
+                    data: {
+                      action: 'remove',
+                      slug,
+                      id: member.id,
+                      keep_appointments: true,
+                    },
+                  })
+                }
+              >
+                Remove and keep appointments
+              </button>
+              <button type="button" onClick={() => setRemoving(null)}>
+                Cancel
+              </button>
+            </div>
           )}
         </div>
       ))}
@@ -141,6 +194,7 @@ const saveStaffHours = createServerFn({ method: 'POST' })
       enabled: z.boolean(),
       inherit: z.boolean(),
       windows: z.array(z.array(z.number())),
+      keep_affected: z.boolean(),
     }),
   )
   .handler(async ({ data: { slug, id, ...body } }) => {
@@ -148,9 +202,24 @@ const saveStaffHours = createServerFn({ method: 'POST' })
       await sessionClient()
     ).PUT('/api/provider/{slug}/team/{id}/calendar/', {
       params: { path: { slug, id } },
-      body: { ...body, keep_affected: false },
+      body,
     })
+    if (result.response.status === 409) {
+      const problem: unknown = result.error
+      const code =
+        problem && typeof problem === 'object' && 'code' in problem
+          ? String(problem.code)
+          : ''
+      return {
+        affected:
+          code === 'affects_appointments'
+            ? errorMessage(problem, 'Appointments fall outside these hours.')
+            : null,
+        stale: code !== 'affects_appointments',
+      }
+    }
     if (!result.data) throw new Error('Staff hours could not be saved.')
+    return { affected: null, stale: false }
   })
 
 function StaffHours({
@@ -162,7 +231,13 @@ function StaffHours({
   member: components['schemas']['TeamMember']
   refresh: () => Promise<unknown>
 }) {
-  const save = useMutation({ mutationFn: saveStaffHours, onSuccess: refresh })
+  const save = useMutation({
+    mutationFn: saveStaffHours,
+    onSuccess: (result) => {
+      if (!result.affected && !result.stale) return refresh()
+    },
+  })
+  const pending = save.data?.affected ? save.variables?.data : undefined
   return (
     <details className="market-listing-editor">
       <summary>{member.username}’s calendar</summary>
@@ -203,6 +278,7 @@ function StaffHours({
               inherit: mode === 'inherit',
               windows:
                 mode === 'hours' ? [[minutes('start'), minutes('end')]] : [],
+              keep_affected: false,
             },
           })
         }}
@@ -254,7 +330,29 @@ function StaffHours({
             latest calendar.
           </p>
         )}
-        {save.isSuccess && <p role="status">Staff hours saved.</p>}
+        {save.data?.stale && (
+          <p role="alert">
+            The calendar changed since this page loaded. Reload and try again.
+          </p>
+        )}
+        {pending && (
+          <div role="alert" className="market-next-step">
+            <p>{save.data?.affected}</p>
+            <button
+              type="button"
+              className="market-button"
+              disabled={save.isPending}
+              onClick={() =>
+                save.mutate({ data: { ...pending, keep_affected: true } })
+              }
+            >
+              Save and keep these appointments
+            </button>
+          </div>
+        )}
+        {save.isSuccess && !save.data.affected && !save.data.stale && (
+          <p role="status">Staff hours saved.</p>
+        )}
       </form>
     </details>
   )

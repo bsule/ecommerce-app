@@ -182,11 +182,22 @@ class BookingEvent(models.Model):
 
 
 class BookingNotification(models.Model):
+    class Status(models.TextChoices):
+        QUEUED = "queued"
+        RETRYING = "retrying"
+        SENT = "sent"
+        SKIPPED = "skipped"
+        FAILED = "failed"
+
+    MAX_ATTEMPTS = 8
+
     event = models.ForeignKey(BookingEvent, on_delete=models.CASCADE)
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     attempts = models.PositiveSmallIntegerField(default=0)
     next_attempt = models.DateTimeField(db_index=True)
     sent_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.QUEUED)
+    last_error = models.CharField(max_length=200, blank=True)
 
     class Meta:
         constraints = [
@@ -449,3 +460,36 @@ class ProcessorEvent(models.Model):
     stripe_id = models.CharField(max_length=200, unique=True)
     type = models.CharField(max_length=80)
     received_at = models.DateTimeField(auto_now_add=True)
+
+
+class NotificationPreference(models.Model):
+    """How a person wants appointment updates. In-app history is always kept."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="service_notifications"
+    )
+    email_updates = models.BooleanField(default=True)
+
+
+class WorkerHeartbeat(models.Model):
+    """Last run of a background job, shown to staff and the health check."""
+
+    name = models.CharField(max_length=40, unique=True)
+    last_run_at = models.DateTimeField()
+    last_success_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=200, blank=True)
+    details = models.JSONField(default=dict, blank=True)
+
+
+class CalendarSyncStatus(models.Model):
+    """Outcome of the last external calendar refresh for a provider."""
+
+    provider = models.OneToOneField(
+        Provider, on_delete=models.CASCADE, related_name="calendar_sync"
+    )
+    source = models.CharField(max_length=16)
+    last_attempt_at = models.DateTimeField()
+    last_success_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=200, blank=True)
+    busy_count = models.PositiveIntegerField(default=0)
+    conflicts = models.JSONField(default=list, blank=True)

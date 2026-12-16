@@ -1,14 +1,23 @@
+from datetime import date
+
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema
+from django.utils import timezone
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .booking_views import CalendarWindow, CalendarWrite, Conflict, provider_for
-from .models import ProviderMembership, StaffCalendar
+from .booking_views import (
+    CalendarWindow,
+    CalendarWrite,
+    Conflict,
+    affected_appointments,
+    provider_for,
+)
+from .models import Booking, ProviderMembership, StaffCalendar
 
 
 class StaffCalendarDetails(serializers.Serializer):
@@ -66,14 +75,49 @@ class TeamView(APIView):
 class RemoveTeamMemberView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses={204: None})
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "keep_appointments",
+                bool,
+                description="Move this person's upcoming appointments to the shared "
+                "workshop calendar instead of refusing the removal.",
+            )
+        ],
+        responses={204: None},
+    )
     @transaction.atomic
     def delete(self, request, slug, pk):
         provider = provider_for(request.user, slug, lock=True, roles=("owner",))
         member = get_object_or_404(
             provider.memberships.exclude(role=ProviderMembership.Role.OWNER), pk=pk
         )
+        calendar = StaffCalendar.objects.filter(membership=member).first()
+        upcoming = (
+            Booking.objects.filter(
+                staff_calendar=calendar,
+                status__in=(Booking.Status.CONFIRMED, Booking.Status.REQUESTED),
+                start__gt=timezone.now(),
+            )
+            if calendar
+            else Booking.objects.none()
+        )
+        if upcoming.exists():
+            if request.query_params.get("keep_appointments") != "true":
+                raise Conflict(
+                    f"{upcoming.count()} upcoming appointment(s) are assigned to this person. "
+                    "Remove them anyway to move those appointments to the shared workshop "
+                    "calendar.",
+                    "affects_appointments",
+                    {"bookings": list(upcoming.values_list("pk", flat=True))},
+                )
+            # Unassigned confirmed appointments block every staff calendar, so the
+            # workshop stays protected until someone else is assigned.
+            upcoming.update(staff_calendar=None)
+        # Their past actions stay in appointment history; the user account is untouched.
         member.delete()
+        provider.calendar_version += 1
+        provider.save(update_fields=["calendar_version"])
         return Response(status=204)
 
 
@@ -95,6 +139,31 @@ class StaffCalendarView(APIView):
         if values["version"] != provider.calendar_version:
             raise Conflict()
         calendar, _ = StaffCalendar.objects.get_or_create(provider=provider, membership=member)
+        if values["inherit"]:
+            # Inheriting falls back to the workshop hours for that day.
+            keys = [values["key"]]
+            if len(values["key"]) == 10:
+                keys.append(str(date.fromisoformat(values["key"]).weekday()))
+            days = {day.key: day.windows for day in provider.calendar_days.filter(key__in=keys)}
+            new_windows = next((days[key] for key in keys if key in days), [])
+        else:
+            new_windows = values["windows"]
+        affected = affected_appointments(provider, values["key"], new_windows, calendar)
+        if not values["enabled"]:
+            affected = list(
+                Booking.objects.filter(
+                    staff_calendar=calendar,
+                    status=Booking.Status.CONFIRMED,
+                    start__gt=timezone.now(),
+                ).values_list("pk", flat=True)
+            )
+        if affected and not values["keep_affected"]:
+            raise Conflict(
+                f"{len(affected)} confirmed appointment(s) assigned to this person fall outside "
+                "these hours. Save anyway to keep them booked.",
+                "affects_appointments",
+                {"bookings": affected},
+            )
         calendar.enabled = values["enabled"]
         if values["inherit"]:
             calendar.windows.pop(values["key"], None)

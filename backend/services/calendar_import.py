@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .booking_views import Conflict, provider_for
-from .models import Booking, ExternalBusyTime
+from .models import Booking, CalendarSyncStatus, ExternalBusyTime
 
 
 class CalendarImportWrite(serializers.Serializer):
@@ -95,8 +95,55 @@ def replace_busy_times(provider, ranges, now, *, source):
     return conflicts
 
 
+def record_sync(provider, source, *, busy_count=0, conflicts=(), error=""):
+    """Remember the latest refresh so providers and staff can see failures."""
+    now = timezone.now()
+    CalendarSyncStatus.objects.update_or_create(
+        provider=provider,
+        defaults={
+            "source": source,
+            "last_attempt_at": now,
+            "last_error": error[:200],
+            **(
+                {}
+                if error
+                else {
+                    "last_success_at": now,
+                    "busy_count": busy_count,
+                    "conflicts": list(conflicts),
+                }
+            ),
+        },
+    )
+
+
+class CalendarSyncDetails(serializers.ModelSerializer):
+    source = serializers.ChoiceField(choices=("upload", "feed"))
+    last_success_at = serializers.DateTimeField(allow_null=True)
+    last_error = serializers.CharField(allow_blank=True)
+    busy_count = serializers.IntegerField()
+    conflicts = serializers.ListField(child=serializers.IntegerField())
+
+    class Meta:
+        model = CalendarSyncStatus
+        fields = (
+            "source",
+            "last_attempt_at",
+            "last_success_at",
+            "last_error",
+            "busy_count",
+            "conflicts",
+        )
+
+
 class CalendarImportView(APIView):
     permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: CalendarSyncDetails, 204: None})
+    def get(self, request, slug):
+        provider = provider_for(request.user, slug)
+        status = CalendarSyncStatus.objects.filter(provider=provider).first()
+        return Response(CalendarSyncDetails(status).data) if status else Response(status=204)
 
     @extend_schema(request=CalendarImportWrite, responses=CalendarImportResult)
     @transaction.atomic
@@ -109,6 +156,7 @@ class CalendarImportView(APIView):
         now = timezone.now()
         ranges = busy_intervals(form.validated_data["calendar"], ZoneInfo(provider.timezone), now)
         conflicts = replace_busy_times(provider, ranges, now, source="upload")
+        record_sync(provider, "upload", busy_count=len(ranges), conflicts=conflicts)
         return Response(
             CalendarImportResult(
                 {

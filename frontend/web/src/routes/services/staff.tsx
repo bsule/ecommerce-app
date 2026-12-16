@@ -74,6 +74,7 @@ function StaffPage() {
           ? 'You can review and act on every queue. Each decision records your name and reason.'
           : 'Read-only access. Ask an operations teammate to act on these items.'}
       </p>
+      <WorkerHealth worker={summary.worker} />
       <nav className="market-actions" aria-label="Staff queues">
         {staffQueues.map((queue) => (
           <Link
@@ -550,5 +551,35 @@ function PaymentRow({
           </button>
         )}
     </article>
+  )
+}
+
+const workerLabels = {
+  ok: 'Background jobs are running.',
+  stale:
+    'Background jobs have stopped checking in. Restart the service worker.',
+  failing: 'The last background job run failed. Check the worker logs.',
+  missing:
+    'The background worker has never run. Start it with run_service_jobs.',
+} as const
+
+function WorkerHealth({
+  worker,
+}: {
+  worker: {
+    state: keyof typeof workerLabels
+    last_run_at: string | null
+    queued_notifications: number
+    failed_notifications: number
+  }
+}) {
+  return (
+    <p role={worker.state === 'ok' ? 'status' : 'alert'}>
+      {workerLabels[worker.state]}{' '}
+      {worker.last_run_at &&
+        `Last run ${new Date(worker.last_run_at).toLocaleString()}. `}
+      {worker.queued_notifications} emails waiting,{' '}
+      {worker.failed_notifications} undeliverable.
+    </p>
   )
 }

@@ -191,6 +191,8 @@ export function ServiceAppointments({
                     <li key={event.id}>
                       {event.action.replaceAll('_', ' ')} ·{' '}
                       {appointmentTime(event.created_at, booking.timezone)}
+                      {event.delivery &&
+                        ` · email ${deliveryLabel[event.delivery]}`}
                     </li>
                   ))}
                 </ul>
@@ -497,3 +499,11 @@ function AppointmentHelp({ id }: { id: number }) {
     </details>
   )
 }
+
+const deliveryLabel = {
+  queued: 'queued',
+  retrying: 'retrying',
+  sent: 'sent',
+  skipped: 'off in your settings',
+  failed: 'could not be delivered',
+} as const

@@ -1,11 +1,12 @@
 import re
 from datetime import timedelta
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -163,7 +164,21 @@ class EventSummary(serializers.ModelSerializer):
         fields = ("id", "action", "created_at")
 
 
+class AppointmentReview(serializers.Serializer):
+    rating = serializers.IntegerField()
+    comment = serializers.CharField(allow_blank=True)
+
+
 class BookingSummary(serializers.ModelSerializer):
+    review = serializers.SerializerMethodField()
+
+    @extend_schema_field(AppointmentReview(allow_null=True))
+    def get_review(self, booking):
+        review = getattr(booking, "review", None)
+        if review and not review.removed:
+            return AppointmentReview(review).data
+        return None
+
     events = EventSummary(many=True, read_only=True)
     id = serializers.IntegerField(read_only=True)
     version = serializers.IntegerField(read_only=True)
@@ -188,6 +203,7 @@ class BookingSummary(serializers.ModelSerializer):
             "proposed_start",
             "proposed_deadline",
             "events",
+            "review",
         )
 
 
@@ -216,7 +232,7 @@ class BookingsView(APIView):
         return Response(
             BookingSummary(
                 Booking.objects.filter(customer=request.user)
-                .select_related("provider")
+                .select_related("provider", "review")
                 .prefetch_related("events")
                 .order_by("-start"),
                 many=True,
@@ -299,7 +315,7 @@ class ProviderBookingsView(APIView):
         return Response(
             BookingSummary(
                 Booking.objects.filter(provider=provider)
-                .select_related("provider")
+                .select_related("provider", "review")
                 .prefetch_related("events")
                 .order_by("deadline"),
                 many=True,
@@ -410,6 +426,7 @@ class ProviderListingEditor(serializers.ModelSerializer):
         fields = (
             "slug",
             "title",
+            "category",
             "description",
             "scope",
             "price_cents",
@@ -437,6 +454,15 @@ class ProviderListingsView(APIView):
         provider = provider_for(request.user, slug)
         return Response(ProviderListingEditor(provider.listings.order_by("title"), many=True).data)
 
+    @extend_schema(request=ProviderListingEditor, responses={201: ProviderListingEditor})
+    @transaction.atomic
+    def post(self, request, slug):
+        provider = provider_for(request.user, slug, lock=True)
+        form = ProviderListingEditor(data=request.data)
+        form.is_valid(raise_exception=True)
+        form.save(provider=provider, slug=f"service-{uuid4().hex}", published=False)
+        return Response(form.data, status=201)
+
 
 class ProviderListingView(APIView):
     permission_classes = [IsAuthenticated]
@@ -448,5 +474,14 @@ class ProviderListingView(APIView):
         listing = get_object_or_404(provider.listings, slug=listing_slug)
         form = ProviderListingEditor(listing, data=request.data, partial=True)
         form.is_valid(raise_exception=True)
+        if form.validated_data.get("published", listing.published):
+            if not provider.approved or not provider.coverage.exists():
+                raise ValidationError("Approval and ZIP coverage are required to publish.")
+            if not any(
+                provider.calendar_days.filter(key__in=list("0123456")).values_list(
+                    "windows", flat=True
+                )
+            ):
+                raise ValidationError("Set weekly hours before publishing.")
         form.save()
         return Response(form.data)

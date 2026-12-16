@@ -34,7 +34,9 @@ function WorkspaceList() {
           ))}
         </div>
       ) : (
-        <p>No approved provider workspaces are linked to your account.</p>
+        <Link className="market-button" to="/services/apply">
+          Offer a service
+        </Link>
       )}
     </main>
   )

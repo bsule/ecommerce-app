@@ -23,6 +23,7 @@ function ServicesLayout() {
           <MapPin size={23} aria-hidden="true" /> Localstead
         </Link>
         <nav aria-label="Marketplace">
+          <Link to="/services/jobs">Jobs and quotes</Link>
           <Link to="/services/appointments">My appointments</Link>
           <Link to="/services/workspace">Provider workspace</Link>
           <Link to="/services" hash="listings">

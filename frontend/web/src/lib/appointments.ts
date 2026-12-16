@@ -162,7 +162,8 @@ export const saveListing = createServerFn({ method: 'POST' })
   .validator(
     z.object({
       provider: slug,
-      listing: slug,
+      listing: slug.optional(),
+      category: z.string().trim().min(1).max(60),
       title: z.string().trim().min(1).max(120),
       description: z.string().trim().min(1),
       scope: z.string().trim().min(1),
@@ -173,12 +174,16 @@ export const saveListing = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data: { provider, listing, ...body } }) => {
     const api = await sessionClient()
-    const result = await api.PATCH(
-      '/api/provider/{slug}/listings/{listing_slug}/',
-      {
-        params: { path: { slug: provider, listing_slug: listing } },
-        body,
-      },
-    )
-    return result.data ? null : 'The listing could not be saved.'
+    const result = listing
+      ? await api.PATCH('/api/provider/{slug}/listings/{listing_slug}/', {
+          params: { path: { slug: provider, listing_slug: listing } },
+          body,
+        })
+      : await api.POST('/api/provider/{slug}/listings/', {
+          params: { path: { slug: provider } },
+          body,
+        })
+    return result.data
+      ? null
+      : 'The listing could not be saved. Set weekly hours before publishing.'
   })

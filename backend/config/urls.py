@@ -12,6 +12,7 @@ from core.views import health
 from items.views import BrandsView, CategoriesView, CategoryDetailView
 from orders.stripe_checkout import PaymentConfig, ResumeStripePayment, StripePayment, StripeWebhook
 from reviews.views import DeleteReviewView
+from services.application_views import ApplicationView
 from services.booking_views import (
     AvailabilityView,
     BookingActionView,
@@ -22,9 +23,18 @@ from services.booking_views import (
     ProviderListingView,
     ProvidersView,
 )
+from services.quote_views import AcceptOfferView, JobOffersView, JobsView, MatchingJobsView
+from services.review_views import PublicReviewsView, VerifyReviewView
 from services.views import ServiceDetail, ServiceList
 
 urlpatterns = [
+    path("api/service-jobs/", JobsView.as_view()),
+    path("api/service-jobs/matching/", MatchingJobsView.as_view()),
+    path("api/service-jobs/<int:pk>/offers/", JobOffersView.as_view()),
+    path("api/service-jobs/<int:pk>/offers/<int:offer_id>/accept/", AcceptOfferView.as_view()),
+    path("api/bookings/<int:pk>/review/", VerifyReviewView.as_view()),
+    path("api/services/<slug:slug>/reviews/", PublicReviewsView.as_view()),
+    path("api/provider/application/", ApplicationView.as_view()),
     path("api/reviews/<int:pk>/", DeleteReviewView.as_view(), name="review-delete"),
     path("api/health/", health),
     path("api/admin/stats/", StaffStats.as_view()),

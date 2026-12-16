@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/{id}/review/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["bookings_review_update"];
+        post?: never;
+        delete: operations["bookings_review_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/brands/": {
         parameters: {
             query?: never;
@@ -509,7 +525,7 @@ export interface paths {
         };
         get: operations["provider_listings_list"];
         put?: never;
-        post?: never;
+        post: operations["provider_listings_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -532,6 +548,22 @@ export interface paths {
         patch: operations["provider_listings_partial_update"];
         trace?: never;
     };
+    "/api/provider/application/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_application_retrieve"];
+        put: operations["provider_application_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviews/{id}/": {
         parameters: {
             query?: never;
@@ -543,6 +575,70 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["reviews_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["service_jobs_list"];
+        put?: never;
+        post: operations["service_jobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/{id}/offers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["service_jobs_offers_list"];
+        put: operations["service_jobs_offers_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/{id}/offers/{offer_id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["service_jobs_offers_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/matching/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["service_jobs_matching_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -588,6 +684,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["services_availability_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/{slug}/reviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["services_reviews_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -750,6 +862,28 @@ export interface components {
             postal_code: string;
             country: string;
         };
+        ApplicationDetails: {
+            name: string;
+            neighborhood: string;
+            /** Format: email */
+            contact_email: string;
+            category: string;
+            zip_codes: string[];
+            readonly status: string;
+            readonly reason: string;
+        };
+        ApplicationDetailsRequest: {
+            name: string;
+            neighborhood: string;
+            /** Format: email */
+            contact_email: string;
+            category: string;
+            zip_codes: string[];
+        };
+        AppointmentReview: {
+            rating: number;
+            comment: string;
+        };
         BookingSummary: {
             readonly id: number;
             title: string;
@@ -772,6 +906,7 @@ export interface components {
             /** Format: date-time */
             proposed_deadline?: string | null;
             readonly events: components["schemas"]["EventSummary"][];
+            readonly review: components["schemas"]["AppointmentReview"] | null;
         };
         /**
          * @description * `requested` - Requested
@@ -961,6 +1096,21 @@ export interface components {
             is_featured?: boolean;
             specs?: components["schemas"]["ProductSpecRequest"][];
         };
+        JobDetails: {
+            readonly id: number;
+            zip_code: string;
+            category: string;
+            scope: string;
+            /** Format: date-time */
+            readonly expires_at: string;
+            readonly closed: boolean;
+            readonly booking: number | null;
+        };
+        JobDetailsRequest: {
+            zip_code: string;
+            category: string;
+            scope: string;
+        };
         LoginRequest: {
             username: string;
             password: string;
@@ -969,6 +1119,17 @@ export interface components {
             user: components["schemas"]["User"];
             access: string;
             refresh: string;
+        };
+        MatchingJob: {
+            readonly id: number;
+            zip_code: string;
+            category: string;
+            scope: string;
+            /** Format: date-time */
+            readonly expires_at: string;
+            readonly closed: boolean;
+            readonly booking: number | null;
+            readonly listings: components["schemas"]["OfferableListing"][];
         };
         MergeRequest: {
             /** Format: uuid */
@@ -982,6 +1143,34 @@ export interface components {
             notes: string;
             /** Format: uuid */
             request_key: string;
+        };
+        OfferAcceptanceRequest: {
+            revision: number;
+        };
+        OfferDetails: {
+            readonly id: number;
+            listing: number;
+            readonly provider_name: string;
+            price_cents: number;
+            scope: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            readonly expires_at: string;
+            withdrawn?: boolean;
+            readonly revision: number;
+        };
+        OfferDetailsRequest: {
+            listing: number;
+            price_cents: number;
+            scope: string;
+            /** Format: date-time */
+            start: string;
+            withdrawn?: boolean;
+        };
+        OfferableListing: {
+            id: number;
+            title: string;
         };
         Order: {
             number: string;
@@ -1145,6 +1334,7 @@ export interface components {
         };
         PatchedProviderListingEditorRequest: {
             title?: string;
+            category?: string;
             description?: string;
             /** @description One inclusion per line. */
             scope?: string;
@@ -1225,6 +1415,23 @@ export interface components {
         ProviderListingEditor: {
             readonly slug: string;
             title: string;
+            category: string;
+            description: string;
+            /** @description One inclusion per line. */
+            scope: string;
+            /** Format: int64 */
+            price_cents: number;
+            duration_minutes: number;
+            buffer_before?: number;
+            buffer_after?: number;
+            /** Format: int64 */
+            notice_minutes?: number;
+            horizon_days?: number;
+            published?: boolean;
+        };
+        ProviderListingEditorRequest: {
+            title: string;
+            category: string;
             description: string;
             /** @description One inclusion per line. */
             scope: string;
@@ -1241,6 +1448,12 @@ export interface components {
         ProviderSummary: {
             slug: string;
             name: string;
+        };
+        PublicReviews: {
+            count: number;
+            /** Format: double */
+            average: number | null;
+            reviews: components["schemas"]["ReviewDetails"][];
         };
         Quote: {
             /** Format: decimal */
@@ -1293,6 +1506,14 @@ export interface components {
         };
         ReviewAuthor: {
             display_name: string;
+        };
+        ReviewDetails: {
+            rating: number;
+            comment?: string;
+        };
+        ReviewDetailsRequest: {
+            rating: number;
+            comment?: string;
         };
         ReviewRequest: {
             rating: number;
@@ -1594,6 +1815,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BookingSummary"];
                 };
+            };
+        };
+    };
+    bookings_review_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewDetailsRequest"];
+                "multipart/form-data": components["schemas"]["ReviewDetailsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDetails"];
+                };
+            };
+        };
+    };
+    bookings_review_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2384,6 +2652,33 @@ export interface operations {
             };
         };
     };
+    provider_listings_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderListingEditorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProviderListingEditorRequest"];
+                "multipart/form-data": components["schemas"]["ProviderListingEditorRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderListingEditor"];
+                };
+            };
+        };
+    };
     provider_listings_partial_update: {
         parameters: {
             query?: never;
@@ -2412,6 +2707,57 @@ export interface operations {
             };
         };
     };
+    provider_application_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetails"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    provider_application_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationDetailsRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationDetailsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetails"];
+                };
+            };
+        };
+    };
     reviews_destroy: {
         parameters: {
             query?: never;
@@ -2429,6 +2775,145 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    service_jobs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetails"][];
+                };
+            };
+        };
+    };
+    service_jobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JobDetailsRequest"];
+                "multipart/form-data": components["schemas"]["JobDetailsRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_offers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferDetails"][];
+                };
+            };
+        };
+    };
+    service_jobs_offers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfferDetailsRequest"];
+                "multipart/form-data": components["schemas"]["OfferDetailsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_offers_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferAcceptanceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfferAcceptanceRequest"];
+                "multipart/form-data": components["schemas"]["OfferAcceptanceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_matching_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingJob"][];
+                };
             };
         };
     };
@@ -2496,6 +2981,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SlotResponse"];
+                };
+            };
+        };
+    };
+    services_reviews_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReviews"];
                 };
             };
         };

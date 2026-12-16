@@ -141,3 +141,74 @@ class DiscoveryMetrics(models.Model):
     day = models.DateField(unique=True)
     searches = models.PositiveIntegerField(default=0)
     available_searches = models.PositiveIntegerField(default=0)
+
+
+class ProviderApplication(models.Model):
+    class Status(models.TextChoices):
+        SUBMITTED = "submitted"
+        RETURNED = "returned"
+        APPROVED = "approved"
+        REJECTED = "rejected"
+
+    applicant = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    provider = models.OneToOneField(Provider, null=True, blank=True, on_delete=models.PROTECT)
+    name = models.CharField(max_length=100)
+    neighborhood = models.CharField(max_length=100)
+    contact_email = models.EmailField()
+    category = models.CharField(max_length=60)
+    zip_codes = models.JSONField(default=list)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.SUBMITTED)
+    reason = models.TextField(blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class ApplicationEvent(models.Model):
+    application = models.ForeignKey(ProviderApplication, on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    status = models.CharField(max_length=10, choices=ProviderApplication.Status.choices)
+    reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class ServiceReview(models.Model):
+    booking = models.OneToOneField(Booking, on_delete=models.PROTECT, related_name="review")
+    rating = models.PositiveSmallIntegerField()
+    comment = models.TextField(blank=True, max_length=1500)
+    removed = models.BooleanField(default=False)
+    hidden = models.BooleanField(default=False)
+    moderation_reason = models.TextField(blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(rating__gte=1, rating__lte=5),
+                name="services_review_rating_range",
+            )
+        ]
+
+
+class ServiceJob(models.Model):
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    zip_code = models.CharField(max_length=5)
+    category = models.CharField(max_length=60)
+    scope = models.TextField(max_length=2000)
+    expires_at = models.DateTimeField()
+    closed = models.BooleanField(default=False)
+    booking = models.OneToOneField(Booking, null=True, blank=True, on_delete=models.PROTECT)
+
+
+class ServiceOffer(models.Model):
+    job = models.ForeignKey(ServiceJob, on_delete=models.PROTECT, related_name="offers")
+    listing = models.ForeignKey(Listing, on_delete=models.PROTECT)
+    price_cents = models.PositiveIntegerField()
+    scope = models.TextField(max_length=2000)
+    start = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    withdrawn = models.BooleanField(default=False)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["job", "listing"], name="services_job_listing_offer"),
+        ]

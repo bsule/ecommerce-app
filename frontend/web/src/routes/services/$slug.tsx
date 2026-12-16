@@ -1,11 +1,17 @@
+import { publicServiceReviews } from '@/lib/service-reviews'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import { ArrowLeft, Check, Clock3, MapPin } from 'lucide-react'
 import { servicePrice, serviceQuery } from '@/lib/services'
 
 export const Route = createFileRoute('/services/$slug')({
-  loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(serviceQuery(params.slug)),
+  loader: async ({ context, params }) => {
+    const service = await context.queryClient.ensureQueryData(
+      serviceQuery(params.slug),
+    )
+    const reviews = await publicServiceReviews({ data: params.slug })
+    return { title: service.title, reviews }
+  },
   head: ({ loaderData }) => ({
     meta: [{ title: `${loaderData?.title ?? 'Service'} | Localstead` }],
   }),
@@ -13,6 +19,7 @@ export const Route = createFileRoute('/services/$slug')({
 })
 
 function ServiceDetail() {
+  const { reviews } = Route.useLoaderData()
   const { slug } = Route.useParams()
   const { data } = useSuspenseQuery(serviceQuery(slug))
   return (
@@ -60,6 +67,32 @@ function ServiceDetail() {
         </aside>
       </div>
       <Outlet />
+      <section className="market-listings">
+        <h2>Workshop reviews</h2>
+        {reviews?.count ? (
+          <>
+            <p>
+              {reviews.average?.toFixed(1)} out of 5 · {reviews.count} verified
+              reviews
+            </p>
+            <div className="market-grid">
+              {reviews.reviews.map((review, index) => (
+                <article key={index} className="market-card">
+                  <strong>{review.rating} / 5</strong>
+                  <p>Verified appointment</p>
+                  {review.comment && <p>{review.comment}</p>}
+                </article>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p>
+            {reviews
+              ? 'No verified reviews yet.'
+              : 'Reviews are temporarily unavailable.'}
+          </p>
+        )}
+      </section>
     </main>
   )
 }

@@ -240,6 +240,55 @@ paths:
               schema:
                 $ref: '#/components/schemas/BookingSummary'
           description: ''
+  /api/bookings/{id}/review/:
+    put:
+      operationId: bookings_review_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewDetailsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDetails'
+          description: ''
+    delete:
+      operationId: bookings_review_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/brands/:
     get:
       operationId: brands_list
@@ -1183,6 +1232,38 @@ paths:
                 items:
                   $ref: '#/components/schemas/ProviderListingEditor'
           description: ''
+    post:
+      operationId: provider_listings_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderListingEditorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProviderListingEditorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProviderListingEditorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderListingEditor'
+          description: ''
   /api/provider/{slug}/listings/{listing_slug}/:
     patch:
       operationId: provider_listings_partial_update
@@ -1220,6 +1301,49 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProviderListingEditor'
           description: ''
+  /api/provider/application/:
+    get:
+      operationId: provider_application_retrieve
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationDetails'
+          description: ''
+        '404':
+          description: No response body
+    put:
+      operationId: provider_application_update
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationDetailsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationDetails'
+          description: ''
   /api/reviews/{id}/:
     delete:
       operationId: reviews_destroy
@@ -1237,6 +1361,159 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/service-jobs/:
+    get:
+      operationId: service_jobs_list
+      tags:
+      - service-jobs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobDetails'
+          description: ''
+    post:
+      operationId: service_jobs_create
+      tags:
+      - service-jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobDetailsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetails'
+          description: ''
+  /api/service-jobs/{id}/offers/:
+    get:
+      operationId: service_jobs_offers_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OfferDetails'
+          description: ''
+    put:
+      operationId: service_jobs_offers_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OfferDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfferDetailsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferDetails'
+          description: ''
+  /api/service-jobs/{id}/offers/{offer_id}/accept/:
+    post:
+      operationId: service_jobs_offers_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: offer_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetails'
+          description: ''
+  /api/service-jobs/matching/:
+    get:
+      operationId: service_jobs_matching_list
+      tags:
+      - service-jobs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MatchingJob'
+          description: ''
   /api/services/:
     get:
       operationId: services_list
@@ -1327,6 +1604,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SlotResponse'
+          description: ''
+  /api/services/{slug}/reviews/:
+    get:
+      operationId: services_reviews_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - services
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicReviews'
           description: ''
   /api/users/login/:
     post:
@@ -1622,6 +1921,87 @@ components:
       - line1
       - postal_code
       - region
+    ApplicationDetails:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        neighborhood:
+          type: string
+          maxLength: 100
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        category:
+          type: string
+          maxLength: 60
+        zip_codes:
+          type: array
+          items:
+            type: string
+            pattern: ^[0-9]{5}$
+          maxItems: 30
+          minItems: 1
+        status:
+          type: string
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+      required:
+      - category
+      - contact_email
+      - name
+      - neighborhood
+      - reason
+      - status
+      - zip_codes
+    ApplicationDetailsRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        neighborhood:
+          type: string
+          minLength: 1
+          maxLength: 100
+        contact_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        zip_codes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            pattern: ^[0-9]{5}$
+          maxItems: 30
+          minItems: 1
+      required:
+      - category
+      - contact_email
+      - name
+      - neighborhood
+      - zip_codes
+    AppointmentReview:
+      type: object
+      properties:
+        rating:
+          type: integer
+        comment:
+          type: string
+      required:
+      - comment
+      - rating
     BookingSummary:
       type: object
       properties:
@@ -1671,6 +2051,11 @@ components:
           items:
             $ref: '#/components/schemas/EventSummary'
           readOnly: true
+        review:
+          allOf:
+          - $ref: '#/components/schemas/AppointmentReview'
+          nullable: true
+          readOnly: true
       required:
       - deadline
       - end
@@ -1678,6 +2063,7 @@ components:
       - id
       - price_cents
       - provider_name
+      - review
       - scope
       - start
       - timezone
@@ -2273,6 +2659,59 @@ components:
       - category
       - name
       - price
+    JobDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        zip_code:
+          type: string
+          pattern: ^[0-9]{5}$
+        category:
+          type: string
+          maxLength: 60
+        scope:
+          type: string
+          maxLength: 2000
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed:
+          type: boolean
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+      required:
+      - booking
+      - category
+      - closed
+      - expires_at
+      - id
+      - scope
+      - zip_code
+    JobDetailsRequest:
+      type: object
+      properties:
+        zip_code:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{5}$
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        scope:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - category
+      - scope
+      - zip_code
     LoginRequest:
       type: object
       properties:
@@ -2300,6 +2739,46 @@ components:
       - access
       - refresh
       - user
+    MatchingJob:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        zip_code:
+          type: string
+          pattern: ^[0-9]{5}$
+        category:
+          type: string
+          maxLength: 60
+        scope:
+          type: string
+          maxLength: 2000
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed:
+          type: boolean
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+        listings:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferableListing'
+          readOnly: true
+      required:
+      - booking
+      - category
+      - closed
+      - expires_at
+      - id
+      - listings
+      - scope
+      - zip_code
     MergeRequest:
       type: object
       properties:
@@ -2329,6 +2808,86 @@ components:
       - request_key
       - slug
       - start
+    OfferAcceptanceRequest:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+      required:
+      - revision
+    OfferDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        listing:
+          type: integer
+        provider_name:
+          type: string
+          readOnly: true
+        price_cents:
+          type: integer
+          maximum: 10000000
+          minimum: 1
+        scope:
+          type: string
+          maxLength: 2000
+        start:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        withdrawn:
+          type: boolean
+        revision:
+          type: integer
+          readOnly: true
+      required:
+      - expires_at
+      - id
+      - listing
+      - price_cents
+      - provider_name
+      - revision
+      - scope
+      - start
+    OfferDetailsRequest:
+      type: object
+      properties:
+        listing:
+          type: integer
+        price_cents:
+          type: integer
+          maximum: 10000000
+          minimum: 1
+        scope:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        start:
+          type: string
+          format: date-time
+        withdrawn:
+          type: boolean
+      required:
+      - listing
+      - price_cents
+      - scope
+      - start
+    OfferableListing:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+      required:
+      - id
+      - title
     Order:
       type: object
       properties:
@@ -2691,6 +3250,10 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
         description:
           type: string
           minLength: 1
@@ -2895,6 +3458,9 @@ components:
         title:
           type: string
           maxLength: 120
+        category:
+          type: string
+          maxLength: 60
         description:
           type: string
         scope:
@@ -2929,11 +3495,65 @@ components:
         published:
           type: boolean
       required:
+      - category
       - description
       - duration_minutes
       - price_cents
       - scope
       - slug
+      - title
+    ProviderListingEditorRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        description:
+          type: string
+          minLength: 1
+        scope:
+          type: string
+          minLength: 1
+          description: One inclusion per line.
+        price_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        duration_minutes:
+          type: integer
+          maximum: 720
+          minimum: 15
+        buffer_before:
+          type: integer
+          maximum: 180
+          minimum: 0
+        buffer_after:
+          type: integer
+          maximum: 180
+          minimum: 0
+        notice_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        horizon_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        published:
+          type: boolean
+      required:
+      - category
+      - description
+      - duration_minutes
+      - price_cents
+      - scope
       - title
     ProviderSummary:
       type: object
@@ -2948,6 +3568,23 @@ components:
       required:
       - name
       - slug
+    PublicReviews:
+      type: object
+      properties:
+        count:
+          type: integer
+        average:
+          type: number
+          format: double
+          nullable: true
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewDetails'
+      required:
+      - average
+      - count
+      - reviews
     Quote:
       type: object
       properties:
@@ -3089,6 +3726,30 @@ components:
           type: string
       required:
       - display_name
+    ReviewDetails:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 1500
+      required:
+      - rating
+    ReviewDetailsRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 1500
+      required:
+      - rating
     ReviewRequest:
       type: object
       properties:

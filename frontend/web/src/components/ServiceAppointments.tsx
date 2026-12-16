@@ -1,3 +1,4 @@
+import { ServiceReviewForm } from '@/components/ServiceReviewForm'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { appointmentTime, bookingAction } from '@/lib/appointments'
@@ -61,6 +62,12 @@ export function ServiceAppointments({
               {appointmentTime(booking.start, booking.timezone)} ·{' '}
               {booking.timezone}
             </p>
+            {!provider && booking.status === 'completed' && (
+              <ServiceReviewForm
+                key={booking.review ? 'existing' : 'new'}
+                booking={booking}
+              />
+            )}
             {booking.notes && <p>{booking.notes}</p>}
             {booking.proposed_start && (
               <p>

@@ -55,6 +55,7 @@ function Workspace() {
       <h1>Provider workspace</h1>
       <section className="market-card">
         <h2>Listings</h2>
+        <ListingEditor provider={provider} />
         {listings.map((listing) => (
           <ListingEditor
             key={listing.slug}
@@ -256,7 +257,7 @@ function ListingEditor({
   listing,
   provider,
 }: {
-  listing: components['schemas']['ProviderListingEditor']
+  listing?: components['schemas']['ProviderListingEditor']
   provider: string
 }) {
   const router = useRouter()
@@ -266,7 +267,7 @@ function ListingEditor({
   })
   return (
     <details className="market-listing-editor">
-      <summary>{listing.title}</summary>
+      <summary>{listing?.title ?? 'Create a service draft'}</summary>
       <form
         className="market-book-panel"
         onSubmit={(event) => {
@@ -275,7 +276,8 @@ function ListingEditor({
           save.mutate({
             data: {
               provider,
-              listing: listing.slug,
+              listing: listing?.slug,
+              category: String(values.get('category')),
               title: String(values.get('title')),
               description: String(values.get('description')),
               scope: String(values.get('scope')),
@@ -291,8 +293,17 @@ function ListingEditor({
           <input
             required
             name="title"
-            defaultValue={listing.title}
+            defaultValue={listing?.title}
             maxLength={120}
+          />
+        </label>
+        <label>
+          Category
+          <input
+            name="category"
+            required
+            maxLength={60}
+            defaultValue={listing?.category}
           />
         </label>
         <label>
@@ -300,12 +311,12 @@ function ListingEditor({
           <textarea
             required
             name="description"
-            defaultValue={listing.description}
+            defaultValue={listing?.description}
           />
         </label>
         <label>
           Included work (one item per line)
-          <textarea required name="scope" defaultValue={listing.scope} />
+          <textarea required name="scope" defaultValue={listing?.scope} />
         </label>
         <label>
           Price (USD)
@@ -315,7 +326,7 @@ function ListingEditor({
             type="number"
             min="0"
             step="0.01"
-            defaultValue={listing.price_cents / 100}
+            defaultValue={listing ? listing.price_cents / 100 : undefined}
           />
         </label>
         <label>
@@ -326,17 +337,19 @@ function ListingEditor({
             type="number"
             min="15"
             max="720"
-            defaultValue={listing.duration_minutes}
+            defaultValue={listing?.duration_minutes}
           />
         </label>
-        <label>
-          Published
-          <input
-            name="published"
-            type="checkbox"
-            defaultChecked={listing.published}
-          />
-        </label>
+        {listing && (
+          <label>
+            Published
+            <input
+              name="published"
+              type="checkbox"
+              defaultChecked={listing?.published}
+            />
+          </label>
+        )}
         <button className="market-button" disabled={save.isPending}>
           Save listing
         </button>

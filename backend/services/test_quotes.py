@@ -9,7 +9,7 @@ from .models import Booking, Listing, ProviderMembership
 
 
 @pytest.mark.django_db
-def test_customer_accepts_only_the_current_offer(django_user_model):
+def test_customer_accepts_only_the_current_offer(django_user_model, monkeypatch):
     call_command("seed_services")
     listing = Listing.objects.get(slug="spoke-house-cleaning")
     customer = django_user_model.objects.create_user(username="quote-customer")
@@ -95,8 +95,11 @@ def test_customer_accepts_only_the_current_offer(django_user_model):
     assert client.post(payment, refund).json()["refunded_cents"] == 1200
     payout = {"action": "payout", "key": str(uuid4())}
     assert client.post(payment, payout).status_code == 409
-    booking.status = Booking.Status.COMPLETED
-    booking.save(update_fields=["status"])
+    action = f"/api/bookings/{booking.id}/action/"
+    assert client.post(action, {"action": "complete", "version": 1}).status_code == 409
+    with monkeypatch.context() as clock:
+        clock.setattr(timezone, "now", lambda: booking.end + timedelta(minutes=1))
+        assert client.post(action, {"action": "complete", "version": 1}).status_code == 200
     assert client.post(payment, payout).json()["paid_out_cents"] == 4800
     assert (
         client.post(
@@ -107,3 +110,10 @@ def test_customer_accepts_only_the_current_offer(django_user_model):
     result = StringIO()
     call_command("reconcile_service_payments", stdout=result)
     assert "Reconciled 1 sandbox payments." in result.getvalue()
+
+    client.force_authenticate(user=customer)
+    assert (
+        client.put(f"/api/bookings/{booking.id}/review/", {"rating": 5}, format="json").status_code
+        == 200
+    )
+    assert client.get("/api/services/spoke-house-cleaning/reviews/").json()["average"] == 5.0

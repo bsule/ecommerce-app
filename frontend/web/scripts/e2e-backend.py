@@ -61,6 +61,10 @@ with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
                 "username='e2e-staff', password='E2E-Staff-451!', is_staff=True)"
             )],
             ["seed_services", "--provider-user", "e2e-staff"],
+            ["shell", "-c", (
+                "from services.models import Listing; "
+                "Listing.objects.filter(slug='spoke-house-cleaning').update(offers_in_home=True)"
+            )],
             ["runserver", "127.0.0.1:8001", "--noreload"],
         ):
             subprocess.run(

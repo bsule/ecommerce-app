@@ -73,3 +73,96 @@ test('customer requests a service and the provider confirms it', async ({
       .getByText(/confirmed ·/),
   ).toBeVisible()
 })
+
+test('customer accepts a private in-home quote and pays in the local sandbox', async ({
+  page,
+  browser,
+  browserName,
+}) => {
+  const username = `quote-${crypto.randomUUID().slice(0, 8)}`
+  const scope = `Home bike wash for ${username}`
+  const address = `123 Test Workshop Lane ${username}`
+  await page.goto('/services/signup?redirect=%2Fservices%2Fjobs')
+  await page.getByLabel('Username', { exact: true }).fill(username)
+  await page
+    .getByLabel('Email', { exact: true })
+    .fill(`${username}@example.test`)
+  await page
+    .getByLabel('Password', { exact: true })
+    .fill('Demo-test-Wheel-122!')
+  await page
+    .getByLabel('Confirm password', { exact: true })
+    .fill('Demo-test-Wheel-122!')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page).toHaveURL(/\/services\/jobs/)
+  await page.getByLabel('Service category').fill('Bike cleaning')
+  await page.getByLabel('ZIP code', { exact: true }).fill('94110')
+  await page.getByLabel('In-home service address (optional)').fill(address)
+  await page.getByLabel('What do you need done?').fill(scope)
+  await page.getByRole('button', { name: 'Post job' }).click()
+  await expect(page.getByText(scope)).toBeVisible()
+
+  const provider = await browser.newContext({
+    timezoneId: 'America/Los_Angeles',
+  })
+  try {
+    const dashboard = await provider.newPage()
+    await dashboard.goto(
+      new URL('/services/login?redirect=%2Fservices%2Fjobs', page.url()).href,
+    )
+    await dashboard.getByLabel('Username', { exact: true }).fill('e2e-staff')
+    await dashboard
+      .getByLabel('Password', { exact: true })
+      .fill('E2E-Staff-451!')
+    await dashboard
+      .getByRole('button', { name: 'Sign in', exact: true })
+      .click()
+    const job = dashboard.locator('article').filter({ hasText: scope })
+    await expect(job).toBeVisible()
+    await expect(dashboard.getByText(address)).toHaveCount(0)
+    await job.getByLabel('What’s included').fill(scope)
+    await job.getByLabel('Price (USD)').fill('60')
+    const date = new Date(
+      Date.now() + (browserName === 'webkit' ? 9 : 8) * 86_400_000,
+    )
+    await job
+      .getByLabel('Start in your device time zone')
+      .fill(`${date.toISOString().slice(0, 10)}T11:00`)
+    await job.getByRole('button', { name: 'Send offer' }).click()
+    await expect(
+      dashboard.getByText('Offer saved.', { exact: true }),
+    ).toBeVisible()
+    await page.reload()
+    await page.getByRole('button', { name: 'Accept offer' }).click()
+    await page.getByRole('link', { name: 'View confirmed appointment' }).click()
+    await expect(page.getByText(address, { exact: false })).toBeVisible()
+    await page.getByText('Sandbox payment · $60', { exact: true }).click()
+    await page.getByRole('button', { name: 'Pay in sandbox' }).click()
+    await expect(page.getByText(/Paid \$60 · Refunded \$0/)).toBeVisible()
+
+    await dashboard.goto(
+      new URL('/services/workspace/spoke-house', page.url()).href,
+    )
+    const appointment = dashboard
+      .locator('article')
+      .filter({ hasText: address })
+      .filter({ hasText: /confirmed/ })
+    const payment = appointment
+      .getByText('Sandbox payment · $60', { exact: true })
+      .first()
+    await payment.click()
+    await appointment.getByLabel('Refund amount (USD)').first().fill('12')
+    await appointment
+      .getByRole('button', { name: 'Refund', exact: true })
+      .first()
+      .click()
+    await expect(
+      appointment.getByText(/Paid \$60 · Refunded \$12/),
+    ).toBeVisible()
+    await page.reload()
+    await page.getByText('Sandbox payment · $60', { exact: true }).click()
+    await expect(page.getByText(/Paid \$60 · Refunded \$12/)).toBeVisible()
+  } finally {
+    await provider.close()
+  }
+})

@@ -1,10 +1,11 @@
+import { CatalogPagination } from '@/components/CatalogPagination'
 import { CatalogFilters } from '@/components/CatalogFilters'
 import { Suspense, useEffect, useRef } from 'react'
 import { AddToCart } from '@/components/AddToCart'
 import { Price } from '@/components/ProductCard'
 import { productQuery } from '@/lib/catalog'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { ClientOnly, createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { CompareTray, SaveControls } from '@/components/SavedProducts'
 import { ProductCard } from '@/components/ProductCard'
 import { catalogParams, catalogSearch, itemsQuery } from '@/lib/catalog'
@@ -49,22 +50,20 @@ function Catalog() {
             <ProductCard item={item} />
             <SaveControls item={item} />
             {item.slug && (
-              <ClientOnly>
-                <Link
-                  className="quick-link"
-                  data-quick-view={item.slug}
-                  to="/search"
-                  search={{ ...filters, quickView: item.slug }}
-                  mask={{
-                    to: '/products/$slug',
-                    params: { slug: item.slug },
-                    unmaskOnReload: true,
-                  }}
-                  resetScroll={false}
-                >
-                  Quick view
-                </Link>
-              </ClientOnly>
+              <Link
+                className="quick-link"
+                data-quick-view={item.slug}
+                to="/search"
+                search={{ ...filters, quickView: item.slug }}
+                mask={{
+                  to: '/products/$slug',
+                  params: { slug: item.slug },
+                  unmaskOnReload: true,
+                }}
+                resetScroll={false}
+              >
+                Quick view
+              </Link>
             )}
           </div>
         ))}
@@ -77,22 +76,20 @@ function Catalog() {
           </Link>
         </p>
       )}
-      {data.total_pages > 1 && (
-        <nav aria-label="Product pages" className="pages">
-          {Array.from({ length: data.total_pages }, (_, i) => i + 1).map(
-            (page) => (
-              <Link
-                key={page}
-                to="/search"
-                search={{ ...search, page: page === 1 ? undefined : page }}
-                aria-current={page === data.page ? 'page' : undefined}
-              >
-                {page}
-              </Link>
-            ),
-          )}
-        </nav>
-      )}
+      <CatalogPagination
+        page={data.page}
+        total={data.total_pages}
+        link={(page, label) => (
+          <Link
+            to="/search"
+
+            search={{ ...filters, page: page === 1 ? undefined : page }}
+            aria-current={label === data.page ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        )}
+      />
       <CompareTray />
       {quickView && (
         <QuickView

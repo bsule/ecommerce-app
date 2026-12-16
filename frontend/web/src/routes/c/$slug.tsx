@@ -1,3 +1,4 @@
+import { CatalogPagination } from '@/components/CatalogPagination'
 import { CatalogFilters } from '@/components/CatalogFilters'
 import { BreadcrumbData } from '@/components/BreadcrumbData'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -79,23 +80,20 @@ function Category() {
           </div>
         ))}
       </div>
-      {data.total_pages > 1 && (
-        <nav aria-label="Product pages" className="pages">
-          {Array.from({ length: data.total_pages }, (_, i) => i + 1).map(
-            (page) => (
-              <Link
-                key={page}
-                to="/c/$slug"
-                params={{ slug }}
-                search={{ ...search, page }}
-                aria-current={page === data.page ? 'page' : undefined}
-              >
-                {page}
-              </Link>
-            ),
-          )}
-        </nav>
-      )}
+      <CatalogPagination
+        page={data.page}
+        total={data.total_pages}
+        link={(page, label) => (
+          <Link
+            to="/c/$slug"
+            params={{ slug }}
+            search={{ ...search, page }}
+            aria-current={label === data.page ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        )}
+      />
     </main>
   )
 }

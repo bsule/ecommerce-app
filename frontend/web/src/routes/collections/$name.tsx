@@ -1,3 +1,4 @@
+import { CatalogPagination } from '@/components/CatalogPagination'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { z } from 'zod'
@@ -70,24 +71,20 @@ function Collection() {
           </div>
         ))}
       </div>
-      {data.total_pages > 1 && (
-        <nav className="pages" aria-label="Product pages">
-          {Array.from(
-            { length: data.total_pages },
-            (_, index) => index + 1,
-          ).map((page) => (
-            <Link
-              key={page}
-              to="/collections/$name"
-              params={{ name }}
-              search={{ page: page === 1 ? undefined : page }}
-              aria-current={page === data.page ? 'page' : undefined}
-            >
-              {page}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <CatalogPagination
+        page={data.page}
+        total={data.total_pages}
+        link={(page, label) => (
+          <Link
+            to="/collections/$name"
+            params={{ name }}
+            search={{ page: page === 1 ? undefined : page }}
+            aria-current={label === data.page ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        )}
+      />
       <CompareTray />
     </main>
   )

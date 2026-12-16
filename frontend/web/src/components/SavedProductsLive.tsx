@@ -1,41 +1,7 @@
 import { useEffect } from 'react'
-import { ClientOnly, Link } from '@tanstack/react-router'
-import { Heart } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { ProductCard } from './ProductCard'
 import { flushViewedQueue, toggleSaved, useSaved } from '@/lib/saved'
-import type { components } from '@/lib/api/schema.gen'
-
-type Product = components['schemas']['ItemSummary']
-
-export function SaveControls({ item }: { item: Product }) {
-  const wishlist = useSaved('wishlist')
-  const compare = useSaved('compare')
-  const wanted = wishlist.some((product) => product.id === item.id)
-  const comparing = compare.some((product) => product.id === item.id)
-  return (
-    <ClientOnly fallback={<div className="save-controls" aria-hidden="true" />}>
-      <div className="save-controls">
-        <button
-          type="button"
-          aria-label={`Save ${item.name}`}
-          aria-pressed={wanted}
-          onClick={() => toggleSaved('wishlist', item)}
-        >
-          <Heart size={18} fill={wanted ? 'currentColor' : 'none'} />
-        </button>
-        <label>
-          <input
-            type="checkbox"
-            checked={comparing}
-            disabled={!comparing && compare.length >= 4}
-            onChange={() => toggleSaved('compare', item)}
-          />{' '}
-          Compare
-        </label>
-      </div>
-    </ClientOnly>
-  )
-}
 
 export function CompareTray() {
   const products = useSaved('compare')

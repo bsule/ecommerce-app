@@ -1,14 +1,11 @@
-import { ClientOnly } from '@tanstack/react-router'
+import { toggleSaved, useSaved } from '@/lib/saved'
 import { Heart } from 'lucide-react'
-import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useSyncExternalStore } from 'react'
 import type { components } from '@/lib/api/schema.gen'
 import { readViewedQueue } from '@/lib/viewed-queue'
 
 type Product = components['schemas']['ItemSummary']
 const loadComponents = () => import('./SavedProductsLive')
-const SaveLive = lazy(() =>
-  loadComponents().then((module) => ({ default: module.SaveControls })),
-)
 const CompareLive = lazy(() =>
   loadComponents().then((module) => ({ default: module.CompareTray })),
 )
@@ -41,56 +38,31 @@ function hasSaved(key: string) {
   }
 }
 
-const blankControls = <div className="save-controls" aria-hidden="true" />
-
 export function SaveControls({ item }: { item: Product }) {
-  const [loaded, setLoaded] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const active = useSyncExternalStore(
-    subscribe,
-    () => hasSaved('wishlist') || hasSaved('compare'),
-    server,
-  )
-  async function activate(name: 'wishlist' | 'compare') {
-    setBusy(true)
-    try {
-      const saved = await import('@/lib/saved')
-      await saved.toggleSaved(name, item)
-      setLoaded(true)
-      window.dispatchEvent(new Event('ecom-saved-change'))
-    } finally {
-      setBusy(false)
-    }
-  }
-  if (active || loaded)
-    return (
-      <Suspense fallback={blankControls}>
-        <SaveLive item={item} />
-      </Suspense>
-    )
+  const wishlist = useSaved('wishlist')
+  const compare = useSaved('compare')
+  const wanted = wishlist.some((product) => product.id === item.id)
+  const comparing = compare.some((product) => product.id === item.id)
   return (
-    <ClientOnly fallback={blankControls}>
-      <div className="save-controls">
-        <button
-          type="button"
-          aria-label={`Save ${item.name}`}
-          aria-pressed={false}
-          disabled={busy}
-          onClick={() => void activate('wishlist')}
-        >
-          <Heart size={18} />
-        </button>
-        <label>
-          <input
-            type="checkbox"
-            checked={false}
-            disabled={busy}
-            onChange={() => void activate('compare')}
-          />{' '}
-          Compare
-        </label>
-      </div>
-    </ClientOnly>
+    <div className="save-controls">
+      <button
+        type="button"
+        aria-label={`Save ${item.name}`}
+        aria-pressed={wanted}
+        onClick={() => toggleSaved('wishlist', item)}
+      >
+        <Heart size={18} fill={wanted ? 'currentColor' : 'none'} />
+      </button>
+      <label>
+        <input
+          type="checkbox"
+          checked={comparing}
+          disabled={!comparing && compare.length >= 4}
+          onChange={() => toggleSaved('compare', item)}
+        />{' '}
+        Compare
+      </label>
+    </div>
   )
 }
 

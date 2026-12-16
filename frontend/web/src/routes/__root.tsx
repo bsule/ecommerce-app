@@ -4,7 +4,6 @@ import { CartLauncher } from '@/components/CartLauncher'
 import { getPreferences } from '@/lib/theme'
 import { SearchPalette } from '@/components/SearchPalette'
 import {
-  ClientOnly,
   createRootRouteWithContext,
   HeadContent,
   Link,
@@ -13,7 +12,6 @@ import {
 import type { QueryClient } from '@tanstack/react-query'
 import { Heart } from 'lucide-react'
 import type { ReactNode } from 'react'
-import '@fontsource-variable/geist'
 import style from '@/styles/app.css?url'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
@@ -51,26 +49,18 @@ function RootDocument({ children }: { children: ReactNode }) {
               Ecom<span>.</span>
             </Link>
             <div className="header-search-slot">
-              <ClientOnly>
-                <SearchPalette />
-              </ClientOnly>
+              <SearchPalette />
             </div>
             <div className="header-tools">
               <Link aria-label="Wishlist" to="/wishlist" title="Wishlist">
                 <Heart size={20} />
               </Link>
-              <ClientOnly>
-                <CartLauncher />
-              </ClientOnly>
-              <ClientOnly>
-                <ProfileMenu theme={theme} />
-              </ClientOnly>
+              <CartLauncher />
+              <ProfileMenu theme={theme} />
             </div>
           </div>
           <nav className="content shop-nav" aria-label="Shop">
-            <ClientOnly>
-              <DepartmentMenu />
-            </ClientOnly>
+            <DepartmentMenu />
             <Link
               to="/search"
               search={{}}

@@ -1,3 +1,4 @@
+import { CatalogPagination } from '@/components/CatalogPagination'
 import { CatalogFilters } from '@/components/CatalogFilters'
 import { BreadcrumbData } from '@/components/BreadcrumbData'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -67,10 +68,10 @@ function Category() {
           void navigate({ search: next })
         }}
       />
-      <p>
+      <p className="catalog-count muted">
         {data.count} {data.count === 1 ? 'product' : 'products'}
       </p>
-      <h2>Products</h2>
+      {data.count === 0 && <p>No products match these filters.</p>}
       <div className="products">
         {data.results.map((item) => (
           <div key={item.id}>
@@ -79,23 +80,22 @@ function Category() {
           </div>
         ))}
       </div>
-      {data.total_pages > 1 && (
-        <nav aria-label="Product pages" className="pages">
-          {Array.from({ length: data.total_pages }, (_, i) => i + 1).map(
-            (page) => (
-              <Link
-                key={page}
-                to="/c/$slug"
-                params={{ slug }}
-                search={{ ...search, page }}
-                aria-current={page === data.page ? 'page' : undefined}
-              >
-                {page}
-              </Link>
-            ),
-          )}
-        </nav>
-      )}
+      <CatalogPagination
+        page={data.page}
+        total={data.total_pages}
+        link={(page, label) => (
+          <Link
+            to="/c/$slug"
+            params={{ slug }}
+            search={{ ...search, page }}
+            viewTransition
+            activeOptions={{ exact: true, explicitUndefined: true }}
+            aria-current={label === data.page ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        )}
+      />
     </main>
   )
 }

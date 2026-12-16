@@ -11,6 +11,14 @@ export function getRouter() {
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
+    defaultViewTransition: true,
+    defaultPendingComponent: () => (
+      <main className="content collection">
+        <p className="route-loading" role="status">
+          Loading page…
+        </p>
+      </main>
+    ),
     defaultNotFoundComponent: () => (
       <main className="content">
         <h1>Page not found</h1>

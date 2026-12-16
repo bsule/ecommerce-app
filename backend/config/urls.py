@@ -2,6 +2,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django.views.decorators.cache import cache_control
+from django.views.static import serve
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import AllowAny
 
@@ -42,4 +44,8 @@ if settings.DEBUG:
             SpectacularSwaggerView.as_view(url_name="schema", permission_classes=[AllowAny]),
         ),
     ]
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        view=cache_control(public=True, max_age=300)(serve),
+        document_root=settings.MEDIA_ROOT,
+    )

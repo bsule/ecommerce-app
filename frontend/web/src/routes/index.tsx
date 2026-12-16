@@ -7,22 +7,27 @@ import { RecentlyViewed } from '@/components/SavedProducts'
 import { ProductCard } from '@/components/ProductCard'
 import { itemsQuery } from '@/lib/catalog'
 
-const featured = itemsQuery({ featured: true })
+const shelfSize = 5
+const featured = itemsQuery({ sort: 'featured', page_size: shelfSize })
 const rails = [
   {
     title: 'Shop the deals',
     collection: 'deals',
-    query: itemsQuery({ on_sale: true, sort: 'discount' }),
+    query: itemsQuery({
+      on_sale: true,
+      sort: 'discount',
+      page_size: shelfSize,
+    }),
   },
   {
     title: 'New arrivals',
     collection: 'new-arrivals',
-    query: itemsQuery({ new: true, sort: 'newest' }),
+    query: itemsQuery({ new: true, sort: 'newest', page_size: shelfSize }),
   },
   {
     title: 'Best sellers',
     collection: 'best-sellers',
-    query: itemsQuery({ sort: 'best_selling' }),
+    query: itemsQuery({ sort: 'best_selling', page_size: shelfSize }),
   },
 ] as const
 
@@ -62,7 +67,11 @@ function Home() {
             </Link>
           </div>
           {hero?.image && hero.slug && (
-            <Link to="/products/$slug" params={{ slug: hero.slug }}>
+            <Link
+              className="hero-media"
+              to="/products/$slug"
+              params={{ slug: hero.slug }}
+            >
               <img
                 src={hero.image}
                 alt={hero.name}
@@ -118,8 +127,8 @@ function Home() {
           </Link>
         </div>
         <div className="products">
-          {data.results.slice(0, 8).map((item) => (
-            <ProductCard key={item.id} item={item} />
+          {data.results.map((item) => (
+            <ProductCard key={item.id} item={item} eagerImage />
           ))}
         </div>
       </section>
@@ -148,7 +157,7 @@ function MerchandisingRail({ rail }: { rail: (typeof rails)[number] }) {
         </Link>
       </div>
       <div className="products">
-        {data.results.slice(0, 4).map((item) => (
+        {data.results.map((item) => (
           <ProductCard key={item.id} item={item} />
         ))}
       </div>

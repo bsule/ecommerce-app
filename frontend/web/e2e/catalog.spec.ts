@@ -68,6 +68,7 @@ test('preserves a wishlist and server-renders a shareable comparison', async ({
   page,
   browser,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/search?q=iPhone%2018')
   const save = page.getByRole('button', { name: 'Save iPhone 18 Pro' })
   await save.click()
@@ -89,6 +90,12 @@ test('preserves a wishlist and server-renders a shareable comparison', async ({
   await expect(
     page.getByRole('heading', { name: 'iPhone 18 Pro' }),
   ).toBeVisible()
+  const grid = page.locator('main .products')
+  const card = grid.locator('.product')
+  await expect(card).toHaveCount(1)
+  expect((await card.boundingBox())!.width).toBeLessThan(
+    (await grid.boundingBox())!.width / 2,
+  )
   await page.reload()
   await expect(
     page.getByRole('heading', { name: 'iPhone 18 Pro' }),
@@ -233,6 +240,11 @@ test('walks from the mobile catalog to the next page with keyboard controls', as
   await pageTwo.focus()
   await pageTwo.press('Enter')
   await expect(page).toHaveURL(/page=2/)
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Product pages' })
+      .locator('[aria-current="page"]'),
+  ).toHaveCount(1)
   await expect(
     page
       .getByRole('navigation', { name: 'Product pages' })

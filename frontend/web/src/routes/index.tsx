@@ -55,10 +55,10 @@ function Home() {
       <div className="bento">
         <section className="hero">
           <div>
-            <h1>Find your next upgrade.</h1>
-            <p>Shop phones, computers, audio and more.</p>
+            <h1>Tech for every day.</h1>
+            <p>Discover phones, laptops, and audio you’ll use every day.</p>
             <Link className="button" to="/search" search={{}}>
-              Explore the catalog <ArrowUpRight size={17} />
+              Browse products <ArrowUpRight size={17} />
             </Link>
           </div>
           {hero?.image && hero.slug && (
@@ -78,7 +78,10 @@ function Home() {
           to="/collections/$name"
           params={{ name: 'deals' }}
         >
-          <h2>Deals</h2>
+          <div>
+            <h2>Deals</h2>
+            <p>Save on select tech</p>
+          </div>
           <ArrowUpRight />
         </Link>
         <Link
@@ -86,7 +89,10 @@ function Home() {
           to="/collections/$name"
           params={{ name: 'new-arrivals' }}
         >
-          <h2>New arrivals</h2>
+          <div>
+            <h2>New arrivals</h2>
+            <p>See what just landed</p>
+          </div>
           <ArrowUpRight />
         </Link>
       </div>
@@ -106,7 +112,7 @@ function Home() {
       </nav>
       <section className="collection">
         <div className="section-heading">
-          <h2>Featured products</h2>
+          <h2>Featured picks</h2>
           <Link to="/search" search={{}}>
             Shop all <ArrowUpRight size={16} />
           </Link>

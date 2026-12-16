@@ -5,9 +5,9 @@ test('navigates from the home page to a product through catalog search', async (
 }) => {
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { name: 'Find your next upgrade.' }),
+    page.getByRole('heading', { name: 'Tech for every day.' }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Explore the catalog' }).click()
+  await page.getByRole('link', { name: 'Browse products' }).click()
   await page
     .getByRole('searchbox', { name: 'Search products' })
     .fill('iPhone 18')
@@ -99,6 +99,10 @@ test('persists the selected theme in server-rendered HTML', async ({
   page,
 }) => {
   await page.goto('/')
+  await expect(
+    page.getByRole('radio', { name: 'Dark', exact: true }),
+  ).toHaveCount(0)
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await page.getByRole('radio', { name: 'Dark', exact: true }).press('Space')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   const response = await page.request.get('/')

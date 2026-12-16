@@ -67,6 +67,7 @@ test('keeps a guest cart across reload, then merges it and checks out', async ({
   await expect(
     page.getByRole('main').getByText('Your cart is empty.'),
   ).toBeVisible()
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await page.getByRole('link', { name: 'Your account', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'Your account' }),
@@ -74,8 +75,9 @@ test('keeps a guest cart across reload, then merges it and checks out', async ({
   await expect(page.getByRole('link', { name: /^EC-/ })).toBeVisible()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(
-    page.getByRole('heading', { name: 'Find your next upgrade.' }),
+    page.getByRole('heading', { name: 'Tech for every day.' }),
   ).toBeVisible()
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await page.getByRole('link', { name: 'Your account', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
   await page.getByLabel('Username').fill(username)

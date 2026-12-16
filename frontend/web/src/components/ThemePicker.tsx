@@ -40,11 +40,12 @@ export function ThemePicker({ theme }: { theme: Theme }) {
             className="sr-only"
             type="radio"
             name="store-color-theme"
+            aria-label={label}
             checked={(pending ?? theme) === value}
             onChange={() => void change(value)}
           />
           <Icon size={16} aria-hidden="true" />
-          <span className="sr-only">{label}</span>
+          <span>{value === 'system' ? 'Auto' : label}</span>
         </label>
       ))}
       {failed && (

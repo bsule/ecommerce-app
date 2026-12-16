@@ -1,4 +1,4 @@
-import { ThemePicker } from '@/components/ThemePicker'
+import { ProfileMenu } from '@/components/ProfileMenu'
 import { DepartmentMenu } from '@/components/DepartmentMenu'
 import { CartLauncher } from '@/components/CartLauncher'
 import { getPreferences } from '@/lib/theme'
@@ -11,7 +11,7 @@ import {
   Scripts,
 } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
-import { Heart, UserRound } from 'lucide-react'
+import { Heart } from 'lucide-react'
 import type { ReactNode } from 'react'
 import '@fontsource-variable/geist'
 import style from '@/styles/app.css?url'
@@ -47,25 +47,20 @@ function RootDocument({ children }: { children: ReactNode }) {
             <Link className="logo" to="/">
               Ecom<span>.</span>
             </Link>
-            <div className="header-tools">
+            <div className="header-search-slot">
               <ClientOnly>
                 <SearchPalette />
               </ClientOnly>
+            </div>
+            <div className="header-tools">
               <Link aria-label="Wishlist" to="/wishlist" title="Wishlist">
                 <Heart size={20} />
-              </Link>
-              <Link
-                aria-label="Your account"
-                to="/account"
-                title="Your account"
-              >
-                <UserRound size={20} />
               </Link>
               <ClientOnly>
                 <CartLauncher />
               </ClientOnly>
               <ClientOnly>
-                <ThemePicker theme={theme} />
+                <ProfileMenu theme={theme} />
               </ClientOnly>
             </div>
           </div>

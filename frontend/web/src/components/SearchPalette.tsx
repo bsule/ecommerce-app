@@ -99,6 +99,7 @@ export function SearchPalette() {
       >
         <Search size={18} />
         <span>Search products</span>
+        <kbd aria-hidden="true">/</kbd>
       </button>
       <dialog
         ref={dialog}

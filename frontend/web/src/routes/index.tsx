@@ -62,7 +62,11 @@ function Home() {
             </Link>
           </div>
           {hero?.image && hero.slug && (
-            <Link to="/products/$slug" params={{ slug: hero.slug }}>
+            <Link
+              className="hero-media"
+              to="/products/$slug"
+              params={{ slug: hero.slug }}
+            >
               <img
                 src={hero.image}
                 alt={hero.name}

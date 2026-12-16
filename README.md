@@ -13,6 +13,15 @@ make dev
 
 The storefront runs on [localhost:3000](http://localhost:3000). Django serves [admin](http://127.0.0.1:8000/admin/) and [API docs](http://127.0.0.1:8000/api/docs/) on port 8000.
 
+For the [local services pilot](http://localhost:3000/services), apply migrations and seed the fictional workshops using the same database configuration as the dev server.
+
+```sh
+uv run --project backend python backend/manage.py migrate
+uv run --project backend python backend/manage.py seed_services
+```
+
+Try ZIP `94110` or `94103` to browse the demo listings. The [marketplace plan](docs/service-marketplace-plan.md) covers availability and booking work.
+
 The example environment files in `backend` and `frontend/web` document optional local settings. To create a Django admin account, run `cd backend && uv run python manage.py createsuperuser`.
 
 Checkout uses test card `4242 4242 4242 4242` for approval and `4000 0000 0000 0002` for decline. Use any future expiration date and any three-digit security code.

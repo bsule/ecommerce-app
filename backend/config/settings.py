@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "orders",
     "users.apps.UsersConfig",
     "items.apps.ItemsConfig",
+    "services",
     "cart.apps.CartConfig",
 ]
 

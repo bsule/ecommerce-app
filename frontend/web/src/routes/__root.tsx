@@ -8,6 +8,7 @@ import {
   HeadContent,
   Link,
   Scripts,
+  useRouterState,
 } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 import { Heart } from 'lucide-react'
@@ -34,6 +35,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootDocument({ children }: { children: ReactNode }) {
   const { theme } = Route.useLoaderData()
+  const marketplace = useRouterState({
+    select: (state) =>
+      state.matches.some((match) => match.routeId === '/services'),
+  })
   return (
     <html lang="en" data-theme={theme}>
       <head>
@@ -43,53 +48,58 @@ function RootDocument({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <header className="top">
-          <div className="content top-inner">
+        {!marketplace && (
+          <header className="top">
+            <div className="content top-inner">
+              <Link className="logo" to="/">
+                Ecom<span>.</span>
+              </Link>
+              <div className="header-search-slot">
+                <SearchPalette />
+              </div>
+              <div className="header-tools">
+                <Link aria-label="Wishlist" to="/wishlist" title="Wishlist">
+                  <Heart size={20} />
+                </Link>
+                <CartLauncher />
+                <ProfileMenu theme={theme} />
+              </div>
+            </div>
+            <nav className="content shop-nav" aria-label="Shop">
+              <DepartmentMenu />
+              <Link
+                to="/search"
+                search={{}}
+                activeOptions={{ exact: true, includeSearch: false }}
+              >
+                Shop all
+              </Link>
+              <Link to="/collections/$name" params={{ name: 'new-arrivals' }}>
+                New arrivals
+              </Link>
+              <Link to="/collections/$name" params={{ name: 'best-sellers' }}>
+                Best sellers
+              </Link>
+              <Link
+                className="nav-deals"
+                to="/collections/$name"
+                params={{ name: 'deals' }}
+              >
+                Deals
+              </Link>
+              <Link to="/services">Local services</Link>
+            </nav>
+          </header>
+        )}
+        <div id="main">{children}</div>
+        {!marketplace && (
+          <footer className="content footer">
             <Link className="logo" to="/">
               Ecom<span>.</span>
             </Link>
-            <div className="header-search-slot">
-              <SearchPalette />
-            </div>
-            <div className="header-tools">
-              <Link aria-label="Wishlist" to="/wishlist" title="Wishlist">
-                <Heart size={20} />
-              </Link>
-              <CartLauncher />
-              <ProfileMenu theme={theme} />
-            </div>
-          </div>
-          <nav className="content shop-nav" aria-label="Shop">
-            <DepartmentMenu />
-            <Link
-              to="/search"
-              search={{}}
-              activeOptions={{ exact: true, includeSearch: false }}
-            >
-              Shop all
-            </Link>
-            <Link to="/collections/$name" params={{ name: 'new-arrivals' }}>
-              New arrivals
-            </Link>
-            <Link to="/collections/$name" params={{ name: 'best-sellers' }}>
-              Best sellers
-            </Link>
-            <Link
-              className="nav-deals"
-              to="/collections/$name"
-              params={{ name: 'deals' }}
-            >
-              Deals
-            </Link>
-          </nav>
-        </header>
-        <div id="main">{children}</div>
-        <footer className="content footer">
-          <Link className="logo" to="/">
-            Ecom<span>.</span>
-          </Link>
-          <small>Free shipping on orders over $100</small>
-        </footer>
+            <small>Free shipping on orders over $100</small>
+          </footer>
+        )}
         <Scripts />
       </body>
     </html>

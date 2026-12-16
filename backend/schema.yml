@@ -1008,6 +1008,58 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/services/:
+    get:
+      operationId: services_list
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: zip
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{5}$
+      tags:
+      - services
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceListing'
+          description: ''
+  /api/services/{slug}/:
+    get:
+      operationId: services_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - services
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceListing'
+          description: ''
   /api/users/login/:
     post:
       operationId: users_login_create
@@ -2492,6 +2544,48 @@ components:
       - histogram
       - rating_avg
       - review_count
+    ServiceListing:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+        scope:
+          type: string
+          description: One inclusion per line.
+        price_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        duration_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        provider:
+          type: string
+        neighborhood:
+          type: string
+      required:
+      - category
+      - description
+      - duration_minutes
+      - neighborhood
+      - price_cents
+      - provider
+      - scope
+      - slug
+      - title
     ShipOrderStatusEnum:
       enum:
       - shipped

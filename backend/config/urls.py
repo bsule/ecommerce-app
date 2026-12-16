@@ -12,6 +12,7 @@ from core.views import health
 from items.views import BrandsView, CategoriesView, CategoryDetailView
 from orders.stripe_checkout import PaymentConfig, ResumeStripePayment, StripePayment, StripeWebhook
 from reviews.views import DeleteReviewView
+from services.views import ServiceDetail, ServiceList
 
 urlpatterns = [
     path("api/reviews/<int:pk>/", DeleteReviewView.as_view(), name="review-delete"),
@@ -26,6 +27,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/users/", include("users.urls")),
     path("api/items/", include("items.urls")),
+    path("api/services/", ServiceList.as_view()),
+    path("api/services/<slug:slug>/", ServiceDetail.as_view()),
     path("api/brands/", BrandsView.as_view(), name="brands"),
     path("api/categories/", CategoriesView.as_view(), name="categories"),
     path("api/categories/<slug:slug>/", CategoryDetailView.as_view(), name="category-detail"),

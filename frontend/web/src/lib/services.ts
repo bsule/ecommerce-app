@@ -1,0 +1,58 @@
+import { queryOptions } from '@tanstack/react-query'
+import { notFound } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
+import { django } from '@/server/django.server'
+
+export const discoverySearch = z.object({
+  zip: z
+    .union([z.string(), z.number()])
+    .transform(String)
+    .pipe(z.string().regex(/^\d{5}$/))
+    .optional()
+    .catch(undefined),
+  q: z.string().trim().max(100).optional().catch(undefined),
+})
+export type DiscoverySearch = z.infer<typeof discoverySearch>
+
+const list = createServerFn()
+  .validator(discoverySearch)
+  .handler(async ({ data }) => {
+    const result = await django().GET('/api/services/', {
+      params: { query: { q: data.q, zip: data.zip } },
+    })
+    if (!result.data) throw new Error('Services could not be loaded.')
+    return result.data
+  })
+
+const detail = createServerFn()
+  .validator(z.string().min(1))
+  .handler(async ({ data }) => {
+    const result = await django().GET('/api/services/{slug}/', {
+      params: { path: { slug: data } },
+    })
+    if (result.response.status === 404) throw notFound()
+    if (!result.data) throw new Error('Service could not be loaded.')
+    return result.data
+  })
+
+export const servicesQuery = (search: DiscoverySearch) =>
+  queryOptions({
+    queryKey: ['services', search],
+    queryFn: () => list({ data: search }),
+    staleTime: 30_000,
+  })
+
+export const serviceQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ['service', slug],
+    queryFn: () => detail({ data: slug }),
+    staleTime: 30_000,
+  })
+
+export const servicePrice = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+})

@@ -12,8 +12,6 @@ import {
 import type { QueryClient } from '@tanstack/react-query'
 import { Heart } from 'lucide-react'
 import type { ReactNode } from 'react'
-import '@fontsource-variable/geist'
-import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import style from '@/styles/app.css?url'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
@@ -26,13 +24,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { title: 'Ecom' },
       ],
       links: [
-        {
-          rel: 'preload',
-          href: geistLatin,
-          as: 'font',
-          type: 'font/woff2',
-          crossOrigin: 'anonymous',
-        },
         { rel: 'stylesheet', href: style },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       ],

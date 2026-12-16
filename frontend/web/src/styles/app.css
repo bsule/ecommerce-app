@@ -2,7 +2,7 @@
 
 :root {
   scrollbar-gutter: stable;
-  font-family: 'Geist Variable', sans-serif;
+  font-family: system-ui, sans-serif;
   color-scheme: light dark;
   background: light-dark(#f8f7f4, #18191e);
   color: light-dark(#17191d, #f8f7f4);
@@ -792,7 +792,6 @@ button:disabled {
 }
 .top .shop-nav {
   display: flex;
-  font-family: system-ui, sans-serif;
   align-items: center;
   flex-wrap: wrap;
   column-gap: clamp(0.6rem, 2vw, 1.8rem);

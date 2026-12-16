@@ -142,7 +142,7 @@ Pilot operations now include queued status emails, a retrying worker that also e
 
 ## Completion checklist
 
-The release target is a complete, locally runnable fixed-price booking marketplace. A new customer and a new provider must be able to finish the entire flow through the web interface, with an explicit staff approval step. The demo must work from a clean database without manual SQL or pre-existing accounts. Real-world provider recruitment, SMTP credentials, and public rollout are external pilot milestones. Quotes, marketplace payments, and in-home scheduling stay on the expansion roadmap above.
+The checklist below completes fixed-price booking. Full site completion also requires the work and acceptance gates in the final section. A new customer and a new provider must be able to finish the entire flow through the web interface, with an explicit staff approval step. The demo must work from a clean database without manual SQL or pre-existing accounts. Real-world provider recruitment, SMTP credentials, and public rollout are external pilot milestones. Quotes, marketplace payments, and in-home scheduling are required for full site completion.
 
 | Order | Deliverable and ownership | Acceptance criteria |
 | --- | --- | --- |
@@ -153,3 +153,19 @@ The release target is a complete, locally runnable fixed-price booking marketpla
 | 5 | **Exercise cutover and finish the handoff.** Integration owner verifies a fresh setup with local PostgreSQL, updates the runbook, and checks both homepage modes. | Schema generation, migrations, backend and frontend checks, build, and browser tests pass. The locally enabled services homepage works, the retail entry point remains available, and rolling back the homepage switch preserves bookings. The runbook explains setup, demo roles, staff review, worker startup, and reports. |
 
 Merge the application and approval contract first. Booking polish can proceed in parallel with provider publishing after that contract is stable. Integrate on one branch, then run the full acceptance suite against the combined result. Record each criterion as verified or explicitly outstanding before calling the release complete. Keep public rollout separate until providers, policy, sender configuration, and a real booking are confirmed.
+
+## Full site completion
+
+Complete the fixed-price booking checklist and every workstream below before calling the site done. The entire marketplace must run locally with seeded data and sandbox integrations. Validate external integrations in their test environments. Public launch also requires real provider approvals, operational policies, sender configuration, and verified payment accounts.
+
+| Workstream | Deliverable | Acceptance gate |
+| --- | --- | --- |
+| Job posts and quotes | Structured job requests, matching by coverage and category, private provider offers, expiry, withdrawal, and acceptance. | A customer can compare offers and accept exactly one. Concurrent acceptance cannot create two bookings. Contact details and exact addresses stay private until the intended parties are authorized. |
+| In-home services | Address collection, service-area validation, custom scope, travel buffers, and clear arrival instructions. | A customer can book an eligible address. Providers cannot confirm overlapping jobs or jobs without enough travel time. Unauthorized users cannot read private address details. |
+| Payments and payouts | Provider onboarding, customer charges, receipts, fees, payout status, refunds, and reconciliation. Finalize the funds flow and cancellation policy before implementation. | Sandbox tests cover failed and successful charges, repeated and out-of-order events, partial and full refunds, and payout failures. Staff can audit any payment against its booking. |
+| Reviews and repeat bookings | Verified reviews after completed appointments, reporting and moderation, and rebooking with current terms. | Only the customer on a completed booking can review it. Rebooking uses current pricing, scope, and available times. |
+| Provider operations | Team membership and permissions, individual calendars, recurring availability and closures, and documented external calendar sync. | Changes respect existing reservations. Staffing changes, overlapping schedules, and integration failures have recoverable outcomes. |
+| Marketplace operations | Staff queues for provider approval, listing and review moderation, booking exceptions, disputes, refunds, and support history. Customer and provider notification preferences and delivery status. | Staff actions are permission-checked and audited. Both parties can tell what happened and what they need to do next. |
+| Cutover and release quality | Localstead as the primary site, branded account and recovery screens, responsive and keyboard-accessible workflows, migration and rollback instructions, and operational monitoring. | Run complete direct booking and quoted in-home booking journeys from a clean database through payment, completion, review, and reconciliation. Test Chromium and WebKit. Verify rollback preserves appointments and payment history. |
+
+Order the work so onboarding and publish controls land first, then finish the booking lifecycle. Build quotes and in-home eligibility against that booking contract. Integrate payments after booking and cancellation rules are stable. Run the combined release checks after operations and moderation are wired. Document remaining product decisions before their dependent work begins, including fees, refund rules, provider verification, service categories, and calendar integrations.

@@ -5,8 +5,8 @@ const password = 'Demo-test-Wheel-122!'
 
 async function signUp(page: Page, username: string) {
   await expect(
-    page.getByRole('heading', { name: 'Create your account' }),
-  ).toBeVisible()
+    page.getByRole('button', { name: 'Create account' }),
+  ).toBeEnabled()
   // The form mounts on the client; refill if a re-render cleared a field.
   await expect(async () => {
     await page.getByLabel('Username', { exact: true }).fill(username)

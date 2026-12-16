@@ -10,11 +10,9 @@ import { signIn, signUp } from '@/lib/commerce'
 export function AuthForm({
   signup,
   destination,
-  marketplace = false,
 }: {
   signup?: boolean
   destination?: string
-  marketplace?: boolean
 }) {
   const router = useRouter()
   const navigate = useNavigate()
@@ -43,19 +41,12 @@ export function AuthForm({
       await client.resetQueries({ queryKey: ['cart'] })
       await router.invalidate()
       if (destination) await navigate({ href: destination })
-      else
-        await navigate({
-          to: marketplace ? '/services/appointments' : '/account',
-        })
+      else await navigate({ to: '/account' })
     },
   })
   return (
-    <main
-      className={
-        marketplace ? 'market-main market-error' : 'content collection'
-      }
-    >
-      <section className={marketplace ? 'market-card' : undefined}>
+    <main className="content collection">
+      <section>
         <h1>{signup ? 'Create your account' : 'Sign in'}</h1>
         <ClientOnly>
           <form
@@ -122,30 +113,19 @@ export function AuthForm({
             )}
             <button
               type="submit"
-              className={marketplace ? 'market-button' : 'button'}
+              className="button"
               disabled={mutation.isPending}
             >
               {signup ? 'Create account' : 'Sign in'}
             </button>
             {signup ? (
-              <Link
-                to={marketplace ? '/services/login' : '/login'}
-                search={{ redirect: destination }}
-              >
+              <Link to="/login" search={{ redirect: destination }}>
                 Already have an account? Sign in
               </Link>
             ) : (
-              <>
-                <Link
-                  to={marketplace ? '/services/signup' : '/signup'}
-                  search={{ redirect: destination }}
-                >
-                  Create an account
-                </Link>
-                {marketplace && (
-                  <Link to="/services/forgot-password">Forgot password?</Link>
-                )}
-              </>
+              <Link to="/signup" search={{ redirect: destination }}>
+                Create an account
+              </Link>
             )}
           </form>
         </ClientOnly>

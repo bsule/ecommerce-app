@@ -12,6 +12,8 @@ dependencies = [
     "pillow",
     "psycopg[binary]>=3.3.10",
     "stripe>=17.1.0",
+    "icalendar>=6,<8",
+    "recurring-ical-events>=3,<4",
 ]
 
 [dependency-groups]

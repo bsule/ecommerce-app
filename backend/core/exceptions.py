@@ -19,6 +19,11 @@ def exception_handler(exc, context):
         code = "token_invalid"
     if isinstance(exc, StoreError):
         code = exc.default_code
+    elif response.status_code == 409 and isinstance(exc, exceptions.APIException):
+        detail_code = exc.get_codes()
+        code = (
+            detail_code if isinstance(detail_code, str) and detail_code != "error" else "conflict"
+        )
     data = response.data
     message = data.get("detail") if isinstance(data, dict) else None
     error = {"code": code, "message": str(message or "The request could not be completed.")}
@@ -32,6 +37,8 @@ def exception_handler(exc, context):
     elif isinstance(exc, exceptions.Throttled) and exc.wait is not None:
         error["details"] = {"retry_after": exc.wait}
     if isinstance(exc, StoreError) and exc.details:
+        error["details"] = exc.details
+    elif getattr(exc, "details", None):
         error["details"] = exc.details
     response.data = error
     return response

@@ -100,6 +100,153 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bookings_list"];
+        put?: never;
+        post: operations["bookings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/alternatives/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Starts a provider can propose for an appointment, on the same grid customers see. */
+        get: operations["bookings_alternatives_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/issues/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Either party can ask staff for help with an appointment. */
+        get: operations["bookings_issues_list"];
+        put?: never;
+        /** @description Either party can ask staff for help with an appointment. */
+        post: operations["bookings_issues_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/payment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_payment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/review/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["bookings_review_update"];
+        post?: never;
+        delete: operations["bookings_review_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/stripe-checkout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_stripe_checkout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/stripe-refund/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_stripe_refund_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/stripe-transfer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["bookings_stripe_transfer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/brands/": {
         parameters: {
             query?: never;
@@ -324,6 +471,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notification-preferences/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notification_preferences_retrieve"];
+        put: operations["notification_preferences_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders/": {
         parameters: {
             query?: never;
@@ -420,6 +583,233 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/provider/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/bookings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_bookings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/calendar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_calendar_retrieve"];
+        put: operations["provider_calendar_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/calendar/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_calendar_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/calendar/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_calendar_import_retrieve"];
+        put: operations["provider_calendar_import_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/coverage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ZIP codes a provider serves. Removing one never changes existing appointments. */
+        get: operations["provider_coverage_retrieve"];
+        /** @description ZIP codes a provider serves. Removing one never changes existing appointments. */
+        put: operations["provider_coverage_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/listings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_listings_list"];
+        put?: never;
+        post: operations["provider_listings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/listings/{listing_slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["provider_listings_partial_update"];
+        trace?: never;
+    };
+    "/api/provider/{slug}/listings/{listing_slug}/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The customer view of a listing, including drafts, with the times customers would see. */
+        get: operations["provider_listings_preview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/stripe-connect/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_stripe_connect_retrieve"];
+        put?: never;
+        post: operations["provider_stripe_connect_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/team/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_team_list"];
+        put: operations["provider_team_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/team/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["provider_team_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/{slug}/team/{id}/calendar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["provider_team_calendar_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/provider/application/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["provider_application_retrieve"];
+        put: operations["provider_application_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviews/{id}/": {
         parameters: {
             query?: never;
@@ -431,6 +821,326 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["reviews_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["service_jobs_list"];
+        put?: never;
+        post: operations["service_jobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/{id}/close/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["service_jobs_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/{id}/offers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["service_jobs_offers_list"];
+        put: operations["service_jobs_offers_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/{id}/offers/{offer_id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["service_jobs_offers_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/{id}/offers/{offer_id}/withdraw/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["service_jobs_offers_withdraw_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-jobs/matching/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["service_jobs_matching_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/service-reviews/{id}/report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["service_reviews_report_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["services_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["services_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/{slug}/availability/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["services_availability_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/{slug}/report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["services_report_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/{slug}/reviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["services_reviews_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/marketplace/applications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff_marketplace_applications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/marketplace/applications/{id}/decision/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staff_marketplace_applications_decision_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/marketplace/bookings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff_marketplace_bookings_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/marketplace/bookings/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staff_marketplace_bookings_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/marketplace/payments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff_marketplace_payments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/marketplace/reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff_marketplace_reports_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/marketplace/reports/{kind}/{id}/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staff_marketplace_reports_resolve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/marketplace/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff_marketplace_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -504,6 +1214,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/password-reset/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Email a reset link. The response is the same whether or not the address exists. */
+        post: operations["users_password_reset_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/password-reset/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["users_password_reset_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/register/": {
         parameters: {
             query?: never;
@@ -547,6 +1290,29 @@ export interface components {
         AccessResponse: {
             access: string;
         };
+        /**
+         * @description * `confirm` - confirm
+         *     * `decline` - decline
+         *     * `cancel` - cancel
+         *     * `propose` - propose
+         *     * `accept` - accept
+         *     * `reject` - reject
+         *     * `complete` - complete
+         * @enum {string}
+         */
+        ActionWriteActionEnum: "confirm" | "decline" | "cancel" | "propose" | "accept" | "reject" | "complete";
+        ActionWriteRequest: {
+            action: components["schemas"]["ActionWriteActionEnum"];
+            version: number;
+            /** Format: date-time */
+            start?: string;
+            reason?: components["schemas"]["ReasonEnum"];
+            /**
+             * Format: uuid
+             * @description Idempotency key. Retrying the same action with the same key returns the current appointment instead of failing.
+             */
+            key?: string;
+        };
         AddLineRequest: {
             item_id: number;
             /** @default 1 */
@@ -572,6 +1338,120 @@ export interface components {
             postal_code: string;
             country: string;
         };
+        ApplicationDecisionRequest: {
+            decision: components["schemas"]["DecisionEnum"];
+            /** @default  */
+            reason: string;
+        };
+        ApplicationDetails: {
+            name: string;
+            neighborhood: string;
+            /** Format: email */
+            contact_email: string;
+            /** @description Primary category. */
+            category: string;
+            categories?: string[];
+            operating_mode?: components["schemas"]["OperatingModeEnum"];
+            zip_codes: string[];
+            readonly status: string;
+            readonly reason: string;
+            readonly revision: number;
+        };
+        ApplicationDetailsRequest: {
+            name: string;
+            neighborhood: string;
+            /** Format: email */
+            contact_email: string;
+            /** @description Primary category. */
+            category: string;
+            categories?: string[];
+            operating_mode?: components["schemas"]["OperatingModeEnum"];
+            zip_codes: string[];
+            /**
+             * @description False saves a draft without sending it to staff.
+             * @default true
+             */
+            submit: boolean;
+        };
+        AppointmentReview: {
+            id: number;
+            rating: number;
+            comment: string;
+        };
+        /**
+         * @description * `no_show` - No Show
+         *     * `quality` - Quality
+         *     * `payment` - Payment
+         *     * `wrong_status` - Wrong Status
+         *     * `other` - Other
+         * @enum {string}
+         */
+        BookingIssueKind: "no_show" | "quality" | "payment" | "wrong_status" | "other";
+        BookingPayment: {
+            readonly processor_checkout: boolean;
+            readonly latest_refund_status: string | null;
+            captured_cents: number;
+            refunded_cents: number;
+            platform_fee_cents: number;
+            paid_out_cents: number;
+            payout_status: string;
+            charge_failure: string;
+        };
+        /**
+         * @description * `requested` - Requested
+         *     * `confirmed` - Confirmed
+         *     * `declined` - Declined
+         *     * `cancelled` - Cancelled
+         *     * `completed` - Completed
+         *     * `expired` - Expired
+         * @enum {string}
+         */
+        BookingStatus: "requested" | "confirmed" | "declined" | "cancelled" | "completed" | "expired";
+        /**
+         * @description One appointment as seen by ``context["user"]``.
+         *
+         *     Pass ``context={"user": ..., "roles": {provider_id: role}}``. Payment amounts are only
+         *     shown to the customer and to finance roles. The service address and instructions are only
+         *     shown to the customer and, once the appointment is confirmed, to the provider team.
+         */
+        BookingSummary: {
+            readonly id: number;
+            title: string;
+            scope: string;
+            exclusions?: string;
+            provider_name: string;
+            readonly rebook: components["schemas"]["RebookOption"] | null;
+            readonly staff_name: string | null;
+            timezone: string;
+            /** Format: int64 */
+            price_cents: number;
+            status?: components["schemas"]["BookingStatus"];
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            /** Format: date-time */
+            deadline: string;
+            /** Format: int64 */
+            cancellation_hours?: number;
+            /** Format: date-time */
+            readonly cancel_by: string;
+            notes?: string;
+            readonly version: number;
+            /** Format: date-time */
+            proposed_start?: string | null;
+            /** Format: date-time */
+            proposed_deadline?: string | null;
+            readonly payment: components["schemas"]["BookingPayment"] | null;
+            readonly stripe_checkout_enabled: boolean;
+            readonly service_address: string;
+            readonly in_home: boolean;
+            readonly instructions: string;
+            readonly events: components["schemas"]["EventSummary"][];
+            readonly review: components["schemas"]["AppointmentReview"] | null;
+            readonly allowed_actions: string[];
+            readonly viewer: components["schemas"]["ViewerEnum"];
+        };
         BrandCount: {
             slug: string | null;
             name: string;
@@ -579,6 +1459,44 @@ export interface components {
         };
         BulkVisibilityResult: {
             updated: number;
+        };
+        CalendarImportResult: {
+            busy_count: number;
+            conflicts: number[];
+            version: number;
+        };
+        CalendarImportWriteRequest: {
+            calendar: string;
+            version: number;
+        };
+        CalendarSnapshot: {
+            timezone: string;
+            version: number;
+            days: {
+                [key: string]: number[][];
+            };
+        };
+        CalendarSyncDetails: {
+            source: components["schemas"]["SourceEnum"];
+            /** Format: date-time */
+            last_attempt_at: string;
+            /** Format: date-time */
+            last_success_at: string | null;
+            last_error: string;
+            busy_count: number;
+            conflicts: number[];
+        };
+        CalendarWriteRequest: {
+            key: string;
+            windows: number[][];
+            version: number;
+            /** @default false */
+            inherit: boolean;
+            /**
+             * @description Save even though confirmed appointments fall outside the new hours. Those appointments stay booked.
+             * @default false
+             */
+            keep_affected: boolean;
         };
         Cart: {
             /** Format: uuid */
@@ -640,6 +1558,62 @@ export interface components {
             email: string;
             shipping_address: components["schemas"]["AddressRequest"];
         };
+        CheckoutLink: {
+            /** Format: uri */
+            url: string;
+        };
+        ConnectStatus: {
+            configured: boolean;
+            connected: boolean;
+            transfers_ready: boolean;
+        };
+        CoverageWrite: {
+            zip_codes: string[];
+        };
+        CoverageWriteRequest: {
+            zip_codes: string[];
+        };
+        /**
+         * @description * `approved` - approved
+         *     * `returned` - returned
+         *     * `rejected` - rejected
+         * @enum {string}
+         */
+        DecisionEnum: "approved" | "returned" | "rejected";
+        /** @enum {string} */
+        DeliveryEnum: "queued" | "retrying" | "sent" | "skipped" | "failed";
+        DiscoveryPage: {
+            /**
+             * @description Why the results are empty, so the UI can suggest the right next step.
+             *
+             *     * `ok` - ok
+             *     * `no_coverage` - no_coverage
+             *     * `no_match` - no_match
+             *     * `no_availability` - no_availability
+             */
+            status: components["schemas"]["DiscoveryStatus"];
+            count: number;
+            page: number;
+            pages: number;
+            categories: string[];
+            results: components["schemas"]["ServiceListing"][];
+        };
+        /**
+         * @description * `ok` - ok
+         *     * `no_coverage` - no_coverage
+         *     * `no_match` - no_match
+         *     * `no_availability` - no_availability
+         * @enum {string}
+         */
+        DiscoveryStatus: "ok" | "no_coverage" | "no_match" | "no_availability";
+        EventSummary: {
+            readonly id: number;
+            action: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** @description Email status of this update for the viewer, or null when they were not notified (for example, they made the change). */
+            readonly delivery: (components["schemas"]["DeliveryEnum"] | components["schemas"]["NullEnum"]) | null;
+        };
         FacetCount: {
             slug: string | null;
             name: string;
@@ -657,6 +1631,15 @@ export interface components {
         };
         Health: {
             status: components["schemas"]["HealthStatus"];
+            /**
+             * @description Marketplace background worker. Reported, but does not fail the check.
+             *
+             *     * `ok` - ok
+             *     * `stale` - stale
+             *     * `failing` - failing
+             *     * `missing` - missing
+             */
+            worker?: components["schemas"]["WorkerStateEnum"];
         };
         /**
          * @description * `ok` - ok
@@ -664,6 +1647,20 @@ export interface components {
          * @enum {string}
          */
         HealthStatus: "ok" | "unavailable";
+        IssueWrite: {
+            readonly id: number;
+            kind: components["schemas"]["BookingIssueKind"];
+            description: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly resolved_at: string | null;
+            readonly resolution: string;
+        };
+        IssueWriteRequest: {
+            kind: components["schemas"]["BookingIssueKind"];
+            description: string;
+        };
         ItemDetail: {
             readonly id: number;
             slug?: (string) | null;
@@ -730,6 +1727,34 @@ export interface components {
             is_featured?: boolean;
             specs?: components["schemas"]["ProductSpecRequest"][];
         };
+        JobDetails: {
+            readonly id: number;
+            zip_code: string;
+            category: string;
+            scope: string;
+            /** Format: date-time */
+            readonly expires_at: string;
+            readonly closed: boolean;
+            readonly booking: number | null;
+            readonly in_home: boolean;
+            readonly status: components["schemas"]["ServiceJobStatus"];
+        };
+        JobDetailsRequest: {
+            zip_code: string;
+            category: string;
+            scope: string;
+            service_address?: string;
+        };
+        ListingPreview: {
+            listing: components["schemas"]["ServiceListing"];
+            timezone: string;
+            starts: string[];
+            /** @description What must be fixed before publishing. */
+            problems: string[];
+        };
+        ListingReportWriteRequest: {
+            reason: string;
+        };
         LoginRequest: {
             username: string;
             password: string;
@@ -739,10 +1764,79 @@ export interface components {
             access: string;
             refresh: string;
         };
+        MatchingJob: {
+            readonly id: number;
+            zip_code: string;
+            category: string;
+            scope: string;
+            /** Format: date-time */
+            readonly expires_at: string;
+            readonly closed: boolean;
+            readonly booking: number | null;
+            readonly in_home: boolean;
+            readonly status: components["schemas"]["ServiceJobStatus"];
+            readonly listings: components["schemas"]["OfferableListing"][];
+        };
         MergeRequest: {
             /** Format: uuid */
             token: string;
         };
+        NewBookingRequest: {
+            slug: string;
+            /** Format: date-time */
+            start: string;
+            /** @default  */
+            notes: string;
+            /** Format: uuid */
+            request_key: string;
+        };
+        NotificationSettings: {
+            /** @description Email appointment updates. Updates always stay in appointment history. */
+            email_updates: boolean;
+        };
+        NotificationSettingsRequest: {
+            /** @description Email appointment updates. Updates always stay in appointment history. */
+            email_updates: boolean;
+        };
+        /** @enum {unknown} */
+        NullEnum: null;
+        OfferAcceptanceRequest: {
+            revision: number;
+        };
+        OfferDetails: {
+            readonly id: number;
+            listing: number;
+            readonly provider_name: string;
+            readonly timezone: string;
+            price_cents: number;
+            scope: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            readonly expires_at: string;
+            withdrawn?: boolean;
+            readonly revision: number;
+            readonly status: components["schemas"]["ServiceOfferStatus"];
+        };
+        OfferDetailsRequest: {
+            listing: number;
+            price_cents: number;
+            scope: string;
+            /** Format: date-time */
+            start: string;
+            withdrawn?: boolean;
+        };
+        OfferableListing: {
+            id: number;
+            title: string;
+        };
+        /**
+         * @description * `drop_off` - Drop Off
+         *     * `in_home` - In Home
+         *     * `both` - Both
+         * @enum {string}
+         */
+        OperatingModeEnum: "drop_off" | "in_home" | "both";
         Order: {
             number: string;
             status?: components["schemas"]["OrderStatus"];
@@ -883,6 +1977,15 @@ export interface components {
             page_size: number;
             total_pages: number;
         };
+        PasswordResetConfirmRequest: {
+            uid: string;
+            token: string;
+            new_password: string;
+        };
+        PasswordResetRequestRequest: {
+            /** Format: email */
+            email: string;
+        };
         PatchedBulkVisibilityRequest: {
             ids?: number[];
             is_active?: boolean;
@@ -903,6 +2006,34 @@ export interface components {
             is_featured?: boolean;
             specs?: components["schemas"]["ProductSpecRequest"][];
         };
+        PatchedProviderListingEditorRequest: {
+            title?: string;
+            category?: string;
+            description?: string;
+            /** @description One inclusion per line. */
+            scope?: string;
+            /** @description One exclusion per line. */
+            exclusions?: string;
+            /** @description Shared with the customer once a drop-off is confirmed. */
+            dropoff_instructions?: string;
+            /** @description Shared with the customer once an in-home visit is confirmed. */
+            arrival_instructions?: string;
+            cancellation_hours?: number;
+            in_home_cancellation_hours?: number;
+            /** @description Reserved before and after each in-home visit for travel. */
+            travel_minutes?: number;
+            price_cents?: number;
+            duration_minutes?: number;
+            buffer_before?: number;
+            buffer_after?: number;
+            /** Format: int64 */
+            notice_minutes?: number;
+            horizon_days?: number;
+            offers_in_home?: boolean;
+            published?: boolean;
+            /** @description Required when editing. Rejects stale edits. */
+            version?: number;
+        };
         PatchedSetQuantityRequest: {
             quantity?: number;
         };
@@ -921,6 +2052,22 @@ export interface components {
             first_name?: string;
             last_name?: string;
         };
+        /**
+         * @description * `charge` - charge
+         *     * `decline` - decline
+         *     * `refund` - refund
+         *     * `payout` - payout
+         * @enum {string}
+         */
+        PaymentActionActionEnum: "charge" | "decline" | "refund" | "payout";
+        PaymentActionRequest: {
+            action: components["schemas"]["PaymentActionActionEnum"];
+            /** Format: uuid */
+            key: string;
+            amount_cents?: number;
+            /** @description Required for staff refunds. */
+            reason?: string;
+        };
         PaymentConfig: {
             provider: components["schemas"]["ProviderEnum"];
             publishable_key: string;
@@ -931,6 +2078,19 @@ export interface components {
             exp_year: number;
             cvc: string;
             name_on_card: string;
+        };
+        PaymentSnapshot: {
+            /** Format: int64 */
+            captured_cents: number;
+            /** Format: int64 */
+            refunded_cents?: number;
+            /**
+             * Format: int64
+             * @description Localstead's fee, kept when the provider is paid out.
+             */
+            platform_fee_cents?: number;
+            /** Format: int64 */
+            paid_out_cents?: number;
         };
         PaymentSummary: {
             brand: string;
@@ -962,11 +2122,104 @@ export interface components {
             value: string;
         };
         /**
+         * @description * `draft` - Draft
+         *     * `submitted` - Submitted
+         *     * `returned` - Returned
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        ProviderApplicationStatus: "draft" | "submitted" | "returned" | "approved" | "rejected";
+        /**
          * @description * `mock` - mock
          *     * `stripe` - stripe
          * @enum {string}
          */
         ProviderEnum: "mock" | "stripe";
+        ProviderListingEditor: {
+            readonly slug: string;
+            title: string;
+            category: string;
+            description: string;
+            /** @description One inclusion per line. */
+            scope: string;
+            /** @description One exclusion per line. */
+            exclusions?: string;
+            /** @description Shared with the customer once a drop-off is confirmed. */
+            dropoff_instructions?: string;
+            /** @description Shared with the customer once an in-home visit is confirmed. */
+            arrival_instructions?: string;
+            cancellation_hours?: number;
+            in_home_cancellation_hours?: number;
+            /** @description Reserved before and after each in-home visit for travel. */
+            travel_minutes?: number;
+            price_cents: number;
+            duration_minutes: number;
+            buffer_before?: number;
+            buffer_after?: number;
+            /** Format: int64 */
+            notice_minutes?: number;
+            horizon_days?: number;
+            offers_in_home?: boolean;
+            published?: boolean;
+            /** @description Required when editing. Rejects stale edits. */
+            version?: number;
+        };
+        ProviderListingEditorRequest: {
+            title: string;
+            category: string;
+            description: string;
+            /** @description One inclusion per line. */
+            scope: string;
+            /** @description One exclusion per line. */
+            exclusions?: string;
+            /** @description Shared with the customer once a drop-off is confirmed. */
+            dropoff_instructions?: string;
+            /** @description Shared with the customer once an in-home visit is confirmed. */
+            arrival_instructions?: string;
+            cancellation_hours?: number;
+            in_home_cancellation_hours?: number;
+            /** @description Reserved before and after each in-home visit for travel. */
+            travel_minutes?: number;
+            price_cents: number;
+            duration_minutes: number;
+            buffer_before?: number;
+            buffer_after?: number;
+            /** Format: int64 */
+            notice_minutes?: number;
+            horizon_days?: number;
+            offers_in_home?: boolean;
+            published?: boolean;
+            /** @description Required when editing. Rejects stale edits. */
+            version?: number;
+        };
+        ProviderSummary: {
+            slug: string;
+            name: string;
+            readonly role: string;
+        };
+        /** @description A verified review. Booking identifiers, notes and contact details never appear here. */
+        PublicReview: {
+            /** Format: int64 */
+            rating: number;
+            comment?: string;
+            service: string;
+            readonly this_service: boolean;
+            readonly verified: boolean;
+            /** Format: date-time */
+            created_at?: string;
+        };
+        PublicReviews: {
+            /** @description Verified reviews for the whole workshop. */
+            count: number;
+            /** Format: double */
+            average: number | null;
+            /** @description Verified reviews for this service only. */
+            service_count: number;
+            /** Format: double */
+            service_average: number | null;
+            reviews: components["schemas"]["PublicReview"][];
+        };
         Quote: {
             /** Format: decimal */
             subtotal: string;
@@ -984,8 +2237,33 @@ export interface components {
             min_rating: number;
             count: number;
         };
+        /**
+         * @description * `schedule` - schedule
+         *     * `no_longer_needed` - no_longer_needed
+         *     * `provider_unavailable` - provider_unavailable
+         *     * `other` - other
+         * @enum {string}
+         */
+        ReasonEnum: "schedule" | "no_longer_needed" | "provider_unavailable" | "other";
+        RebookOption: {
+            slug: string | null;
+            available: boolean;
+            in_home: boolean;
+            price_cents: number;
+            price_changed: boolean;
+        };
         RefreshInputRequest: {
             refresh: string;
+        };
+        RefundStatus: {
+            status: string;
+        };
+        RefundWriteRequest: {
+            amount_cents: number;
+            /** Format: uuid */
+            key: string;
+            /** @description Why staff are refunding. Recorded in the payment journal. */
+            reason: string;
         };
         RegisterRequest: {
             username: string;
@@ -995,6 +2273,22 @@ export interface components {
             last_name?: string;
             password: string;
             password2: string;
+        };
+        /**
+         * @description * `hide` - hide
+         *     * `keep` - keep
+         * @enum {string}
+         */
+        ReportResolutionActionEnum: "hide" | "keep";
+        ReportResolutionRequest: {
+            /**
+             * @description hide removes the review or pauses the listing; keep leaves it public.
+             *
+             *     * `hide` - hide
+             *     * `keep` - keep
+             */
+            action: components["schemas"]["ReportResolutionActionEnum"];
+            note: string;
         };
         Review: {
             readonly id: number;
@@ -1011,6 +2305,18 @@ export interface components {
         ReviewAuthor: {
             display_name: string;
         };
+        ReviewDetails: {
+            readonly id: number;
+            rating: number;
+            comment?: string;
+        };
+        ReviewDetailsRequest: {
+            rating: number;
+            comment?: string;
+        };
+        ReviewReportWriteRequest: {
+            reason: string;
+        };
         ReviewRequest: {
             rating: number;
             title: string;
@@ -1025,10 +2331,172 @@ export interface components {
             };
         };
         /**
+         * @description * `open` - open
+         *     * `booked` - booked
+         *     * `closed` - closed
+         *     * `expired` - expired
+         * @enum {string}
+         */
+        ServiceJobStatus: "open" | "booked" | "closed" | "expired";
+        /** @description Public listing fields. Instructions, contact details and schedules stay private. */
+        ServiceListing: {
+            slug: string;
+            title: string;
+            category: string;
+            description: string;
+            /** @description One inclusion per line. */
+            scope: string;
+            /** @description One exclusion per line. */
+            exclusions?: string;
+            /** Format: int64 */
+            price_cents: number;
+            /** Format: int64 */
+            duration_minutes: number;
+            /** Format: int64 */
+            cancellation_hours?: number;
+            offers_in_home?: boolean;
+            provider: string;
+            provider_slug: string;
+            neighborhood: string;
+            timezone: string;
+            /** Format: double */
+            readonly rating_average: number | null;
+            readonly rating_count: number;
+            readonly earliest_start: string | null;
+        };
+        /**
+         * @description * `open` - open
+         *     * `withdrawn` - withdrawn
+         *     * `expired` - expired
+         *     * `accepted` - accepted
+         *     * `closed` - closed
+         * @enum {string}
+         */
+        ServiceOfferStatus: "open" | "withdrawn" | "expired" | "accepted" | "closed";
+        /**
          * @description * `shipped` - shipped
          * @enum {string}
          */
         ShipOrderStatusEnum: "shipped";
+        SlotResponse: {
+            timezone: string;
+            starts: string[];
+        };
+        /**
+         * @description * `upload` - upload
+         *     * `feed` - feed
+         * @enum {string}
+         */
+        SourceEnum: "upload" | "feed";
+        /**
+         * @description * `cancel` - cancel
+         *     * `reverse_completion` - reverse_completion
+         * @enum {string}
+         */
+        StaffActionsEnum: "cancel" | "reverse_completion";
+        StaffApplication: {
+            readonly id: number;
+            applicant: string;
+            name: string;
+            neighborhood: string;
+            /** Format: email */
+            contact_email: string;
+            /** @description Primary category. */
+            category: string;
+            categories: string[];
+            operating_mode?: components["schemas"]["OperatingModeEnum"];
+            zip_codes: string[];
+            status?: components["schemas"]["ProviderApplicationStatus"];
+            /** Format: int64 */
+            revision?: number;
+            reason?: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly history: components["schemas"]["StaffEvent"][];
+        };
+        StaffBooking: {
+            readonly id: number;
+            title: string;
+            provider_name: string;
+            customer: string;
+            status?: components["schemas"]["BookingStatus"];
+            /** Format: date-time */
+            start: string;
+            timezone: string;
+            /** Format: int64 */
+            price_cents: number;
+            readonly in_home: boolean;
+            issues: components["schemas"]["StaffIssue"][];
+            readonly history: components["schemas"]["StaffEvent"][];
+            readonly staff_actions: components["schemas"]["StaffActionsEnum"][];
+        };
+        /**
+         * @description * `cancel` - cancel
+         *     * `reverse_completion` - reverse_completion
+         *     * `resolve_issue` - resolve_issue
+         * @enum {string}
+         */
+        StaffBookingActionActionEnum: "cancel" | "reverse_completion" | "resolve_issue";
+        StaffBookingActionRequest: {
+            action: components["schemas"]["StaffBookingActionActionEnum"];
+            note: string;
+            issue?: number;
+        };
+        StaffCalendarDetails: {
+            enabled: boolean;
+            windows: {
+                [key: string]: number[][];
+            };
+        };
+        StaffCalendarWriteRequest: {
+            key: string;
+            windows: number[][];
+            version: number;
+            /** @default false */
+            inherit: boolean;
+            /**
+             * @description Save even though confirmed appointments fall outside the new hours. Those appointments stay booked.
+             * @default false
+             */
+            keep_affected: boolean;
+            enabled: boolean;
+        };
+        StaffEvent: {
+            action: string;
+            actor: string | null;
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        StaffIssue: {
+            readonly id: number;
+            kind: components["schemas"]["BookingIssueKind"];
+            description: string;
+            reporter: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            resolved_at?: string | null;
+            resolved_by: string | null;
+            resolution?: string;
+        };
+        StaffPayment: {
+            booking: number;
+            title: string;
+            provider_name: string;
+            booking_status: string;
+            readonly processor: boolean;
+            captured_cents: number;
+            refunded_cents: number;
+            platform_fee_cents: number;
+            paid_out_cents: number;
+            payout_status: string;
+            readonly refund_due: boolean;
+            readonly suggested_refund_cents: number;
+            readonly latest_refund_status: string | null;
+            readonly problems: string[];
+            readonly journal: components["schemas"]["StaffEvent"][];
+        };
         StaffProduct: {
             readonly id: number;
             readonly slug: string | null;
@@ -1038,6 +2506,28 @@ export interface components {
             stock: number;
             is_active?: boolean;
         };
+        StaffReport: {
+            kind: components["schemas"]["StaffReportKind"];
+            id: number;
+            subject: string;
+            detail: string;
+            /** @description Whether the reported item is public now. */
+            visible: boolean;
+            reason: string;
+            reporter: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            resolved_at: string | null;
+            resolved_by: string | null;
+            resolution: string;
+        };
+        /**
+         * @description * `review` - review
+         *     * `listing` - listing
+         * @enum {string}
+         */
+        StaffReportKind: "review" | "listing";
         StaffStats: {
             /** Format: decimal */
             revenue: string;
@@ -1046,9 +2536,44 @@ export interface components {
             average_order: string;
             top_products: components["schemas"]["StaffProduct"][];
         };
+        StaffSummary: {
+            worker: components["schemas"]["WorkerState"];
+            applications: number;
+            reports: number;
+            issues: number;
+            payments: number;
+            can_manage: boolean;
+        };
         StripePayment: {
             order: components["schemas"]["Order"];
             client_secret: string;
+        };
+        TeamChangeRequest: {
+            username: string;
+            role: components["schemas"]["TeamChangeRoleEnum"];
+        };
+        /**
+         * @description * `manager` - manager
+         *     * `scheduler` - scheduler
+         * @enum {string}
+         */
+        TeamChangeRoleEnum: "manager" | "scheduler";
+        TeamMember: {
+            readonly id: number;
+            readonly username: string;
+            role?: components["schemas"]["TeamMemberRoleEnum"];
+            readonly calendar: components["schemas"]["StaffCalendarDetails"] | null;
+            readonly calendar_version: number;
+        };
+        /**
+         * @description * `owner` - Owner
+         *     * `manager` - Manager
+         *     * `scheduler` - Scheduler
+         * @enum {string}
+         */
+        TeamMemberRoleEnum: "owner" | "manager" | "scheduler";
+        TransferDetails: {
+            paid_out_cents: number;
         };
         User: {
             readonly id: number;
@@ -1069,6 +2594,31 @@ export interface components {
         UserResponse: {
             user: components["schemas"]["User"];
         };
+        /**
+         * @description * `customer` - customer
+         *     * `provider` - provider
+         *     * `staff` - staff
+         * @enum {string}
+         */
+        ViewerEnum: "customer" | "provider" | "staff";
+        WorkerState: {
+            state: components["schemas"]["WorkerStateEnum"];
+            /** Format: date-time */
+            last_run_at: string | null;
+            /** Format: date-time */
+            last_success_at: string | null;
+            last_error: string;
+            queued_notifications: number;
+            failed_notifications: number;
+        };
+        /**
+         * @description * `ok` - ok
+         *     * `stale` - stale
+         *     * `failing` - failing
+         *     * `missing` - missing
+         * @enum {string}
+         */
+        WorkerStateEnum: "ok" | "stale" | "failing" | "missing";
     };
     responses: never;
     parameters: never;
@@ -1220,6 +2770,292 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffStats"];
+                };
+            };
+        };
+    };
+    bookings_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingSummary"][];
+                };
+            };
+        };
+    };
+    bookings_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewBookingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NewBookingRequest"];
+                "multipart/form-data": components["schemas"]["NewBookingRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingSummary"];
+                };
+            };
+        };
+    };
+    bookings_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ActionWriteRequest"];
+                "multipart/form-data": components["schemas"]["ActionWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingSummary"];
+                };
+            };
+        };
+    };
+    bookings_alternatives_retrieve: {
+        parameters: {
+            query: {
+                first: string;
+                last: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotResponse"];
+                };
+            };
+        };
+    };
+    bookings_issues_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueWrite"][];
+                };
+            };
+        };
+    };
+    bookings_issues_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["IssueWriteRequest"];
+                "multipart/form-data": components["schemas"]["IssueWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueWrite"];
+                };
+            };
+        };
+    };
+    bookings_payment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentActionRequest"];
+                "multipart/form-data": components["schemas"]["PaymentActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentSnapshot"];
+                };
+            };
+        };
+    };
+    bookings_review_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewDetailsRequest"];
+                "multipart/form-data": components["schemas"]["ReviewDetailsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDetails"];
+                };
+            };
+        };
+    };
+    bookings_review_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    bookings_stripe_checkout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutLink"];
+                };
+            };
+        };
+    };
+    bookings_stripe_refund_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RefundWriteRequest"];
+                "multipart/form-data": components["schemas"]["RefundWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundStatus"];
+                };
+            };
+        };
+    };
+    bookings_stripe_transfer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferDetails"];
                 };
             };
         };
@@ -1728,6 +3564,50 @@ export interface operations {
             };
         };
     };
+    notification_preferences_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettings"];
+                };
+            };
+        };
+    };
+    notification_preferences_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotificationSettingsRequest"];
+                "multipart/form-data": components["schemas"]["NotificationSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettings"];
+                };
+            };
+        };
+    };
     orders_list: {
         parameters: {
             query?: {
@@ -1902,6 +3782,512 @@ export interface operations {
             };
         };
     };
+    provider_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderSummary"][];
+                };
+            };
+        };
+    };
+    provider_bookings_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingSummary"][];
+                };
+            };
+        };
+    };
+    provider_calendar_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarSnapshot"];
+                };
+            };
+        };
+    };
+    provider_calendar_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CalendarWriteRequest"];
+                "multipart/form-data": components["schemas"]["CalendarWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarSnapshot"];
+                };
+            };
+        };
+    };
+    provider_calendar_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+        };
+    };
+    provider_calendar_import_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarSyncDetails"];
+                };
+            };
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    provider_calendar_import_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarImportWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CalendarImportWriteRequest"];
+                "multipart/form-data": components["schemas"]["CalendarImportWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarImportResult"];
+                };
+            };
+        };
+    };
+    provider_coverage_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageWrite"];
+                };
+            };
+        };
+    };
+    provider_coverage_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoverageWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CoverageWriteRequest"];
+                "multipart/form-data": components["schemas"]["CoverageWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageWrite"];
+                };
+            };
+        };
+    };
+    provider_listings_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderListingEditor"][];
+                };
+            };
+        };
+    };
+    provider_listings_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderListingEditorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProviderListingEditorRequest"];
+                "multipart/form-data": components["schemas"]["ProviderListingEditorRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderListingEditor"];
+                };
+            };
+        };
+    };
+    provider_listings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_slug: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProviderListingEditorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProviderListingEditorRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProviderListingEditorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderListingEditor"];
+                };
+            };
+        };
+    };
+    provider_listings_preview_retrieve: {
+        parameters: {
+            query: {
+                first: string;
+                last: string;
+            };
+            header?: never;
+            path: {
+                listing_slug: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingPreview"];
+                };
+            };
+        };
+    };
+    provider_stripe_connect_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectStatus"];
+                };
+            };
+        };
+    };
+    provider_stripe_connect_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutLink"];
+                };
+            };
+        };
+    };
+    provider_team_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMember"][];
+                };
+            };
+        };
+    };
+    provider_team_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamChangeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeamChangeRequest"];
+                "multipart/form-data": components["schemas"]["TeamChangeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMember"];
+                };
+            };
+        };
+    };
+    provider_team_destroy: {
+        parameters: {
+            query?: {
+                /** @description Move this person's upcoming appointments to the shared workshop calendar instead of refusing the removal. */
+                keep_appointments?: boolean;
+            };
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    provider_team_calendar_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCalendarWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffCalendarWriteRequest"];
+                "multipart/form-data": components["schemas"]["StaffCalendarWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCalendarDetails"];
+                };
+            };
+        };
+    };
+    provider_application_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetails"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    provider_application_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationDetailsRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationDetailsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetails"];
+                };
+            };
+        };
+    };
     reviews_destroy: {
         parameters: {
             query?: never;
@@ -1919,6 +4305,560 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    service_jobs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetails"][];
+                };
+            };
+        };
+    };
+    service_jobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JobDetailsRequest"];
+                "multipart/form-data": components["schemas"]["JobDetailsRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_offers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferDetails"][];
+                };
+            };
+        };
+    };
+    service_jobs_offers_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferDetailsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfferDetailsRequest"];
+                "multipart/form-data": components["schemas"]["OfferDetailsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_offers_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferAcceptanceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfferAcceptanceRequest"];
+                "multipart/form-data": components["schemas"]["OfferAcceptanceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_offers_withdraw_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferAcceptanceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfferAcceptanceRequest"];
+                "multipart/form-data": components["schemas"]["OfferAcceptanceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferDetails"];
+                };
+            };
+        };
+    };
+    service_jobs_matching_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchingJob"][];
+                };
+            };
+        };
+    };
+    service_reviews_report_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewReportWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewReportWriteRequest"];
+                "multipart/form-data": components["schemas"]["ReviewReportWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    services_list: {
+        parameters: {
+            query?: {
+                category?: string;
+                date?: string;
+                /** @description Highest price in cents. */
+                max_price?: number;
+                /**
+                 * @description drop_off lists bookable workshops; in_home lists providers that quote for in-home work.
+                 *
+                 *     * `drop_off` - drop_off
+                 *     * `in_home` - in_home
+                 */
+                mode?: "drop_off" | "in_home";
+                page?: number;
+                q?: string;
+                zip?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryPage"];
+                };
+            };
+        };
+    };
+    services_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceListing"];
+                };
+            };
+        };
+    };
+    services_availability_retrieve: {
+        parameters: {
+            query: {
+                first: string;
+                last: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotResponse"];
+                };
+            };
+        };
+    };
+    services_report_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingReportWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ListingReportWriteRequest"];
+                "multipart/form-data": components["schemas"]["ListingReportWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    services_reviews_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReviews"];
+                };
+            };
+        };
+    };
+    staff_marketplace_applications_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `draft` - Draft
+                 *     * `submitted` - Submitted
+                 *     * `returned` - Returned
+                 *     * `approved` - Approved
+                 *     * `rejected` - Rejected
+                 */
+                status?: "draft" | "submitted" | "returned" | "approved" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffApplication"][];
+                };
+            };
+        };
+    };
+    staff_marketplace_applications_decision_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationDecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApplicationDecisionRequest"];
+                "multipart/form-data": components["schemas"]["ApplicationDecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffApplication"];
+                };
+            };
+        };
+    };
+    staff_marketplace_bookings_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                /**
+                 * @description * `issues` - issues
+                 *     * `all` - all
+                 */
+                queue?: "issues" | "all";
+                /**
+                 * @description * `requested` - Requested
+                 *     * `confirmed` - Confirmed
+                 *     * `declined` - Declined
+                 *     * `cancelled` - Cancelled
+                 *     * `completed` - Completed
+                 *     * `expired` - Expired
+                 */
+                status?: "requested" | "confirmed" | "declined" | "cancelled" | "completed" | "expired";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffBooking"][];
+                };
+            };
+        };
+    };
+    staff_marketplace_bookings_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffBookingActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffBookingActionRequest"];
+                "multipart/form-data": components["schemas"]["StaffBookingActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffBooking"];
+                };
+            };
+        };
+    };
+    staff_marketplace_payments_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `attention` - attention
+                 *     * `all` - all
+                 */
+                queue?: "attention" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayment"][];
+                };
+            };
+        };
+    };
+    staff_marketplace_reports_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `open` - open
+                 *     * `resolved` - resolved
+                 */
+                status?: "open" | "resolved";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffReport"][];
+                };
+            };
+        };
+    };
+    staff_marketplace_reports_resolve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportResolutionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReportResolutionRequest"];
+                "multipart/form-data": components["schemas"]["ReportResolutionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffReport"];
+                };
+            };
+        };
+    };
+    staff_marketplace_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSummary"];
+                };
             };
         };
     };
@@ -2027,6 +4967,54 @@ export interface operations {
                 "application/json": components["schemas"]["ChangePasswordRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["ChangePasswordRequest"];
                 "multipart/form-data": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    users_password_reset_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordResetRequestRequest"];
+                "multipart/form-data": components["schemas"]["PasswordResetRequestRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    users_password_reset_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordResetConfirmRequest"];
+                "multipart/form-data": components["schemas"]["PasswordResetConfirmRequest"];
             };
         };
         responses: {

@@ -18,6 +18,7 @@ import { Route as CompareRouteImport } from './routes/compare'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WishlistRouteImport } from './routes/wishlist'
@@ -32,6 +33,21 @@ import { Route as ConfirmationNumberRouteImport } from './routes/confirmation/$n
 import { Route as OrderNumberRouteImport } from './routes/order/$number'
 import { Route as PaymentNumberRouteImport } from './routes/payment/$number'
 import { Route as ProductsSlugRouteImport } from './routes/products/$slug'
+import { Route as ServicesIndexRouteImport } from './routes/services/index'
+import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
+import { Route as ServicesApplyRouteImport } from './routes/services/apply'
+import { Route as ServicesAppointmentsRouteImport } from './routes/services/appointments'
+import { Route as ServicesForgotPasswordRouteImport } from './routes/services/forgot-password'
+import { Route as ServicesJobsRouteImport } from './routes/services/jobs'
+import { Route as ServicesLoginRouteImport } from './routes/services/login'
+import { Route as ServicesResetPasswordRouteImport } from './routes/services/reset-password'
+import { Route as ServicesSignupRouteImport } from './routes/services/signup'
+import { Route as ServicesStaffRouteImport } from './routes/services/staff'
+import { Route as ServicesSlugBookRouteImport } from './routes/services/$slug.book'
+import { Route as ServicesWorkspaceIndexRouteImport } from './routes/services/workspace/index'
+import { Route as ServicesWorkspaceProviderRouteImport } from './routes/services/workspace/$provider'
+import { Route as ServicesWorkspaceProviderCalendarRouteImport } from './routes/services/workspace/$provider.calendar'
+import { Route as ServicesWorkspaceProviderPreviewListingRouteImport } from './routes/services/workspace/$provider_.preview.$listing'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +92,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -148,6 +169,84 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesSlugRoute = ServicesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesApplyRoute = ServicesApplyRouteImport.update({
+  id: '/apply',
+  path: '/apply',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesAppointmentsRoute = ServicesAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesForgotPasswordRoute = ServicesForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesJobsRoute = ServicesJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesLoginRoute = ServicesLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesResetPasswordRoute = ServicesResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesSignupRoute = ServicesSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesStaffRoute = ServicesStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesSlugBookRoute = ServicesSlugBookRouteImport.update({
+  id: '/book',
+  path: '/book',
+  getParentRoute: () => ServicesSlugRoute,
+} as any)
+const ServicesWorkspaceIndexRoute = ServicesWorkspaceIndexRouteImport.update({
+  id: '/workspace/',
+  path: '/workspace/',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesWorkspaceProviderRoute =
+  ServicesWorkspaceProviderRouteImport.update({
+    id: '/workspace/$provider',
+    path: '/workspace/$provider',
+    getParentRoute: () => ServicesRoute,
+  } as any)
+const ServicesWorkspaceProviderCalendarRoute =
+  ServicesWorkspaceProviderCalendarRouteImport.update({
+    id: '/calendar',
+    path: '/calendar',
+    getParentRoute: () => ServicesWorkspaceProviderRoute,
+  } as any)
+const ServicesWorkspaceProviderPreviewListingRoute =
+  ServicesWorkspaceProviderPreviewListingRouteImport.update({
+    id: '/workspace/$provider_/preview/$listing',
+    path: '/workspace/$provider/preview/$listing',
+    getParentRoute: () => ServicesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -159,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
+  '/services': typeof ServicesRouteWithChildren
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wishlist': typeof WishlistRoute
@@ -172,7 +272,22 @@ export interface FileRoutesByFullPath {
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/services/$slug': typeof ServicesSlugRouteWithChildren
+  '/services/apply': typeof ServicesApplyRoute
+  '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/forgot-password': typeof ServicesForgotPasswordRoute
+  '/services/jobs': typeof ServicesJobsRoute
+  '/services/login': typeof ServicesLoginRoute
+  '/services/reset-password': typeof ServicesResetPasswordRoute
+  '/services/signup': typeof ServicesSignupRoute
+  '/services/staff': typeof ServicesStaffRoute
   '/admin/': typeof AdminIndexRoute
+  '/services/': typeof ServicesIndexRoute
+  '/services/$slug/book': typeof ServicesSlugBookRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRouteWithChildren
+  '/services/workspace/': typeof ServicesWorkspaceIndexRoute
+  '/services/workspace/$provider/calendar': typeof ServicesWorkspaceProviderCalendarRoute
+  '/services/workspace/$provider/preview/$listing': typeof ServicesWorkspaceProviderPreviewListingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -196,7 +311,22 @@ export interface FileRoutesByTo {
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/services/$slug': typeof ServicesSlugRouteWithChildren
+  '/services/apply': typeof ServicesApplyRoute
+  '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/forgot-password': typeof ServicesForgotPasswordRoute
+  '/services/jobs': typeof ServicesJobsRoute
+  '/services/login': typeof ServicesLoginRoute
+  '/services/reset-password': typeof ServicesResetPasswordRoute
+  '/services/signup': typeof ServicesSignupRoute
+  '/services/staff': typeof ServicesStaffRoute
   '/admin': typeof AdminIndexRoute
+  '/services': typeof ServicesIndexRoute
+  '/services/$slug/book': typeof ServicesSlugBookRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRouteWithChildren
+  '/services/workspace': typeof ServicesWorkspaceIndexRoute
+  '/services/workspace/$provider/calendar': typeof ServicesWorkspaceProviderCalendarRoute
+  '/services/workspace/$provider/preview/$listing': typeof ServicesWorkspaceProviderPreviewListingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -209,6 +339,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
+  '/services': typeof ServicesRouteWithChildren
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wishlist': typeof WishlistRoute
@@ -222,7 +353,22 @@ export interface FileRoutesById {
   '/order/$number': typeof OrderNumberRoute
   '/payment/$number': typeof PaymentNumberRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/services/$slug': typeof ServicesSlugRouteWithChildren
+  '/services/apply': typeof ServicesApplyRoute
+  '/services/appointments': typeof ServicesAppointmentsRoute
+  '/services/forgot-password': typeof ServicesForgotPasswordRoute
+  '/services/jobs': typeof ServicesJobsRoute
+  '/services/login': typeof ServicesLoginRoute
+  '/services/reset-password': typeof ServicesResetPasswordRoute
+  '/services/signup': typeof ServicesSignupRoute
+  '/services/staff': typeof ServicesStaffRoute
   '/admin/': typeof AdminIndexRoute
+  '/services/': typeof ServicesIndexRoute
+  '/services/$slug/book': typeof ServicesSlugBookRoute
+  '/services/workspace/$provider': typeof ServicesWorkspaceProviderRouteWithChildren
+  '/services/workspace/': typeof ServicesWorkspaceIndexRoute
+  '/services/workspace/$provider/calendar': typeof ServicesWorkspaceProviderCalendarRoute
+  '/services/workspace/$provider_/preview/$listing': typeof ServicesWorkspaceProviderPreviewListingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -236,6 +382,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/robots.txt'
     | '/search'
+    | '/services'
     | '/signup'
     | '/sitemap.xml'
     | '/wishlist'
@@ -249,7 +396,22 @@ export interface FileRouteTypes {
     | '/order/$number'
     | '/payment/$number'
     | '/products/$slug'
+    | '/services/$slug'
+    | '/services/apply'
+    | '/services/appointments'
+    | '/services/forgot-password'
+    | '/services/jobs'
+    | '/services/login'
+    | '/services/reset-password'
+    | '/services/signup'
+    | '/services/staff'
     | '/admin/'
+    | '/services/'
+    | '/services/$slug/book'
+    | '/services/workspace/$provider'
+    | '/services/workspace/'
+    | '/services/workspace/$provider/calendar'
+    | '/services/workspace/$provider/preview/$listing'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -273,7 +435,22 @@ export interface FileRouteTypes {
     | '/order/$number'
     | '/payment/$number'
     | '/products/$slug'
+    | '/services/$slug'
+    | '/services/apply'
+    | '/services/appointments'
+    | '/services/forgot-password'
+    | '/services/jobs'
+    | '/services/login'
+    | '/services/reset-password'
+    | '/services/signup'
+    | '/services/staff'
     | '/admin'
+    | '/services'
+    | '/services/$slug/book'
+    | '/services/workspace/$provider'
+    | '/services/workspace'
+    | '/services/workspace/$provider/calendar'
+    | '/services/workspace/$provider/preview/$listing'
   id:
     | '__root__'
     | '/'
@@ -285,6 +462,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/robots.txt'
     | '/search'
+    | '/services'
     | '/signup'
     | '/sitemap.xml'
     | '/wishlist'
@@ -298,7 +476,22 @@ export interface FileRouteTypes {
     | '/order/$number'
     | '/payment/$number'
     | '/products/$slug'
+    | '/services/$slug'
+    | '/services/apply'
+    | '/services/appointments'
+    | '/services/forgot-password'
+    | '/services/jobs'
+    | '/services/login'
+    | '/services/reset-password'
+    | '/services/signup'
+    | '/services/staff'
     | '/admin/'
+    | '/services/'
+    | '/services/$slug/book'
+    | '/services/workspace/$provider'
+    | '/services/workspace/'
+    | '/services/workspace/$provider/calendar'
+    | '/services/workspace/$provider_/preview/$listing'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -311,6 +504,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SearchRoute: typeof SearchRoute
+  ServicesRoute: typeof ServicesRouteWithChildren
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WishlistRoute: typeof WishlistRoute
@@ -387,6 +581,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -487,6 +688,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/': {
+      id: '/services/'
+      path: '/'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/$slug': {
+      id: '/services/$slug'
+      path: '/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof ServicesSlugRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/apply': {
+      id: '/services/apply'
+      path: '/apply'
+      fullPath: '/services/apply'
+      preLoaderRoute: typeof ServicesApplyRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/appointments': {
+      id: '/services/appointments'
+      path: '/appointments'
+      fullPath: '/services/appointments'
+      preLoaderRoute: typeof ServicesAppointmentsRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/forgot-password': {
+      id: '/services/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/services/forgot-password'
+      preLoaderRoute: typeof ServicesForgotPasswordRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/jobs': {
+      id: '/services/jobs'
+      path: '/jobs'
+      fullPath: '/services/jobs'
+      preLoaderRoute: typeof ServicesJobsRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/login': {
+      id: '/services/login'
+      path: '/login'
+      fullPath: '/services/login'
+      preLoaderRoute: typeof ServicesLoginRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/reset-password': {
+      id: '/services/reset-password'
+      path: '/reset-password'
+      fullPath: '/services/reset-password'
+      preLoaderRoute: typeof ServicesResetPasswordRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/signup': {
+      id: '/services/signup'
+      path: '/signup'
+      fullPath: '/services/signup'
+      preLoaderRoute: typeof ServicesSignupRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/staff': {
+      id: '/services/staff'
+      path: '/staff'
+      fullPath: '/services/staff'
+      preLoaderRoute: typeof ServicesStaffRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/$slug/book': {
+      id: '/services/$slug/book'
+      path: '/book'
+      fullPath: '/services/$slug/book'
+      preLoaderRoute: typeof ServicesSlugBookRouteImport
+      parentRoute: typeof ServicesSlugRoute
+    }
+    '/services/workspace/': {
+      id: '/services/workspace/'
+      path: '/workspace'
+      fullPath: '/services/workspace/'
+      preLoaderRoute: typeof ServicesWorkspaceIndexRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/workspace/$provider': {
+      id: '/services/workspace/$provider'
+      path: '/workspace/$provider'
+      fullPath: '/services/workspace/$provider'
+      preLoaderRoute: typeof ServicesWorkspaceProviderRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/workspace/$provider/calendar': {
+      id: '/services/workspace/$provider/calendar'
+      path: '/calendar'
+      fullPath: '/services/workspace/$provider/calendar'
+      preLoaderRoute: typeof ServicesWorkspaceProviderCalendarRouteImport
+      parentRoute: typeof ServicesWorkspaceProviderRoute
+    }
+    '/services/workspace/$provider_/preview/$listing': {
+      id: '/services/workspace/$provider_/preview/$listing'
+      path: '/workspace/$provider/preview/$listing'
+      fullPath: '/services/workspace/$provider/preview/$listing'
+      preLoaderRoute: typeof ServicesWorkspaceProviderPreviewListingRouteImport
+      parentRoute: typeof ServicesRoute
+    }
   }
 }
 
@@ -504,6 +810,70 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ServicesSlugRouteChildren {
+  ServicesSlugBookRoute: typeof ServicesSlugBookRoute
+}
+
+const ServicesSlugRouteChildren: ServicesSlugRouteChildren = {
+  ServicesSlugBookRoute: ServicesSlugBookRoute,
+}
+
+const ServicesSlugRouteWithChildren = ServicesSlugRoute._addFileChildren(
+  ServicesSlugRouteChildren,
+)
+
+interface ServicesWorkspaceProviderRouteChildren {
+  ServicesWorkspaceProviderCalendarRoute: typeof ServicesWorkspaceProviderCalendarRoute
+}
+
+const ServicesWorkspaceProviderRouteChildren: ServicesWorkspaceProviderRouteChildren =
+  {
+    ServicesWorkspaceProviderCalendarRoute:
+      ServicesWorkspaceProviderCalendarRoute,
+  }
+
+const ServicesWorkspaceProviderRouteWithChildren =
+  ServicesWorkspaceProviderRoute._addFileChildren(
+    ServicesWorkspaceProviderRouteChildren,
+  )
+
+interface ServicesRouteChildren {
+  ServicesSlugRoute: typeof ServicesSlugRouteWithChildren
+  ServicesApplyRoute: typeof ServicesApplyRoute
+  ServicesAppointmentsRoute: typeof ServicesAppointmentsRoute
+  ServicesForgotPasswordRoute: typeof ServicesForgotPasswordRoute
+  ServicesJobsRoute: typeof ServicesJobsRoute
+  ServicesLoginRoute: typeof ServicesLoginRoute
+  ServicesResetPasswordRoute: typeof ServicesResetPasswordRoute
+  ServicesSignupRoute: typeof ServicesSignupRoute
+  ServicesStaffRoute: typeof ServicesStaffRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
+  ServicesWorkspaceProviderRoute: typeof ServicesWorkspaceProviderRouteWithChildren
+  ServicesWorkspaceIndexRoute: typeof ServicesWorkspaceIndexRoute
+  ServicesWorkspaceProviderPreviewListingRoute: typeof ServicesWorkspaceProviderPreviewListingRoute
+}
+
+const ServicesRouteChildren: ServicesRouteChildren = {
+  ServicesSlugRoute: ServicesSlugRouteWithChildren,
+  ServicesApplyRoute: ServicesApplyRoute,
+  ServicesAppointmentsRoute: ServicesAppointmentsRoute,
+  ServicesForgotPasswordRoute: ServicesForgotPasswordRoute,
+  ServicesJobsRoute: ServicesJobsRoute,
+  ServicesLoginRoute: ServicesLoginRoute,
+  ServicesResetPasswordRoute: ServicesResetPasswordRoute,
+  ServicesSignupRoute: ServicesSignupRoute,
+  ServicesStaffRoute: ServicesStaffRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
+  ServicesWorkspaceProviderRoute: ServicesWorkspaceProviderRouteWithChildren,
+  ServicesWorkspaceIndexRoute: ServicesWorkspaceIndexRoute,
+  ServicesWorkspaceProviderPreviewListingRoute:
+    ServicesWorkspaceProviderPreviewListingRoute,
+}
+
+const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
+  ServicesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
@@ -514,6 +884,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SearchRoute: SearchRoute,
+  ServicesRoute: ServicesRouteWithChildren,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   WishlistRoute: WishlistRoute,

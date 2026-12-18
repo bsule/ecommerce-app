@@ -164,6 +164,331 @@ paths:
               schema:
                 $ref: '#/components/schemas/StaffStats'
           description: ''
+  /api/bookings/:
+    get:
+      operationId: bookings_list
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingSummary'
+          description: ''
+    post:
+      operationId: bookings_create
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewBookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewBookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewBookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingSummary'
+          description: ''
+  /api/bookings/{id}/action/:
+    post:
+      operationId: bookings_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ActionWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActionWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingSummary'
+          description: ''
+  /api/bookings/{id}/alternatives/:
+    get:
+      operationId: bookings_alternatives_retrieve
+      description: Starts a provider can propose for an appointment, on the same grid
+        customers see.
+      parameters:
+      - in: query
+        name: first
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: last
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotResponse'
+          description: ''
+  /api/bookings/{id}/issues/:
+    get:
+      operationId: bookings_issues_list
+      description: Either party can ask staff for help with an appointment.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueWrite'
+          description: ''
+    post:
+      operationId: bookings_issues_create
+      description: Either party can ask staff for help with an appointment.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IssueWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IssueWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueWrite'
+          description: ''
+  /api/bookings/{id}/payment/:
+    post:
+      operationId: bookings_payment_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSnapshot'
+          description: ''
+  /api/bookings/{id}/review/:
+    put:
+      operationId: bookings_review_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewDetailsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDetails'
+          description: ''
+    delete:
+      operationId: bookings_review_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/bookings/{id}/stripe-checkout/:
+    post:
+      operationId: bookings_stripe_checkout_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutLink'
+          description: ''
+  /api/bookings/{id}/stripe-refund/:
+    post:
+      operationId: bookings_stripe_refund_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundStatus'
+          description: ''
+  /api/bookings/{id}/stripe-transfer/:
+    post:
+      operationId: bookings_stripe_transfer_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferDetails'
+          description: ''
   /api/brands/:
     get:
       operationId: brands_list
@@ -812,6 +1137,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/Facets'
           description: ''
+  /api/notification-preferences/:
+    get:
+      operationId: notification_preferences_retrieve
+      tags:
+      - notification-preferences
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+          description: ''
+    put:
+      operationId: notification_preferences_update
+      tags:
+      - notification-preferences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationSettingsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+          description: ''
   /api/orders/:
     get:
       operationId: orders_list
@@ -991,6 +1357,569 @@ paths:
               schema:
                 $ref: '#/components/schemas/StripePayment'
           description: ''
+  /api/provider/:
+    get:
+      operationId: provider_list
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderSummary'
+          description: ''
+  /api/provider/{slug}/bookings/:
+    get:
+      operationId: provider_bookings_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookingSummary'
+          description: ''
+  /api/provider/{slug}/calendar/:
+    get:
+      operationId: provider_calendar_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarSnapshot'
+          description: ''
+    put:
+      operationId: provider_calendar_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalendarWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalendarWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarSnapshot'
+          description: ''
+  /api/provider/{slug}/calendar/export/:
+    get:
+      operationId: provider_calendar_export_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+          description: ''
+  /api/provider/{slug}/calendar/import/:
+    get:
+      operationId: provider_calendar_import_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarSyncDetails'
+          description: ''
+        '204':
+          description: No response body
+    put:
+      operationId: provider_calendar_import_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarImportWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalendarImportWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalendarImportWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarImportResult'
+          description: ''
+  /api/provider/{slug}/coverage/:
+    get:
+      operationId: provider_coverage_retrieve
+      description: ZIP codes a provider serves. Removing one never changes existing
+        appointments.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoverageWrite'
+          description: ''
+    put:
+      operationId: provider_coverage_update
+      description: ZIP codes a provider serves. Removing one never changes existing
+        appointments.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoverageWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CoverageWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CoverageWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoverageWrite'
+          description: ''
+  /api/provider/{slug}/listings/:
+    get:
+      operationId: provider_listings_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderListingEditor'
+          description: ''
+    post:
+      operationId: provider_listings_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderListingEditorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProviderListingEditorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProviderListingEditorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderListingEditor'
+          description: ''
+  /api/provider/{slug}/listings/{listing_slug}/:
+    patch:
+      operationId: provider_listings_partial_update
+      parameters:
+      - in: path
+        name: listing_slug
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProviderListingEditorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProviderListingEditorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProviderListingEditorRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderListingEditor'
+          description: ''
+  /api/provider/{slug}/listings/{listing_slug}/preview/:
+    get:
+      operationId: provider_listings_preview_retrieve
+      description: The customer view of a listing, including drafts, with the times
+        customers would see.
+      parameters:
+      - in: query
+        name: first
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: last
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: path
+        name: listing_slug
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingPreview'
+          description: ''
+  /api/provider/{slug}/stripe-connect/:
+    get:
+      operationId: provider_stripe_connect_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectStatus'
+          description: ''
+    post:
+      operationId: provider_stripe_connect_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutLink'
+          description: ''
+  /api/provider/{slug}/team/:
+    get:
+      operationId: provider_team_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeamMember'
+          description: ''
+    put:
+      operationId: provider_team_update
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeamChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeamChangeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMember'
+          description: ''
+  /api/provider/{slug}/team/{id}/:
+    delete:
+      operationId: provider_team_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: keep_appointments
+        schema:
+          type: boolean
+        description: Move this person's upcoming appointments to the shared workshop
+          calendar instead of refusing the removal.
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/provider/{slug}/team/{id}/calendar/:
+    put:
+      operationId: provider_team_calendar_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCalendarWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffCalendarWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffCalendarWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCalendarDetails'
+          description: ''
+  /api/provider/application/:
+    get:
+      operationId: provider_application_retrieve
+      tags:
+      - provider
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationDetails'
+          description: ''
+        '404':
+          description: No response body
+    put:
+      operationId: provider_application_update
+      tags:
+      - provider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationDetailsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationDetails'
+          description: ''
   /api/reviews/{id}/:
     delete:
       operationId: reviews_destroy
@@ -1008,6 +1937,682 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/service-jobs/:
+    get:
+      operationId: service_jobs_list
+      tags:
+      - service-jobs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobDetails'
+          description: ''
+    post:
+      operationId: service_jobs_create
+      tags:
+      - service-jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobDetailsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetails'
+          description: ''
+  /api/service-jobs/{id}/close/:
+    post:
+      operationId: service_jobs_close_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetails'
+          description: ''
+  /api/service-jobs/{id}/offers/:
+    get:
+      operationId: service_jobs_offers_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OfferDetails'
+          description: ''
+    put:
+      operationId: service_jobs_offers_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferDetailsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OfferDetailsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfferDetailsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferDetails'
+          description: ''
+  /api/service-jobs/{id}/offers/{offer_id}/accept/:
+    post:
+      operationId: service_jobs_offers_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: offer_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetails'
+          description: ''
+  /api/service-jobs/{id}/offers/{offer_id}/withdraw/:
+    post:
+      operationId: service_jobs_offers_withdraw_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: offer_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfferAcceptanceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferDetails'
+          description: ''
+  /api/service-jobs/matching/:
+    get:
+      operationId: service_jobs_matching_list
+      tags:
+      - service-jobs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MatchingJob'
+          description: ''
+  /api/service-reviews/{id}/report/:
+    post:
+      operationId: service_reviews_report_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - service-reviews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewReportWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewReportWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewReportWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/services/:
+    get:
+      operationId: services_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          maxLength: 60
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: max_price
+        schema:
+          type: integer
+          minimum: 0
+        description: Highest price in cents.
+      - in: query
+        name: mode
+        schema:
+          enum:
+          - drop_off
+          - in_home
+          type: string
+          minLength: 1
+        description: |-
+          drop_off lists bookable workshops; in_home lists providers that quote for in-home work.
+
+          * `drop_off` - drop_off
+          * `in_home` - in_home
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: zip
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{5}$
+      tags:
+      - services
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoveryPage'
+          description: ''
+  /api/services/{slug}/:
+    get:
+      operationId: services_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - services
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceListing'
+          description: ''
+  /api/services/{slug}/availability/:
+    get:
+      operationId: services_availability_retrieve
+      parameters:
+      - in: query
+        name: first
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: last
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - services
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotResponse'
+          description: ''
+  /api/services/{slug}/report/:
+    post:
+      operationId: services_report_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingReportWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ListingReportWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ListingReportWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          description: No response body
+  /api/services/{slug}/reviews/:
+    get:
+      operationId: services_reviews_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - services
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicReviews'
+          description: ''
+  /api/staff/marketplace/applications/:
+    get:
+      operationId: staff_marketplace_applications_list
+      parameters:
+      - in: query
+        name: status
+        schema:
+          enum:
+          - draft
+          - submitted
+          - returned
+          - approved
+          - rejected
+          type: string
+          minLength: 1
+        description: |-
+          * `draft` - Draft
+          * `submitted` - Submitted
+          * `returned` - Returned
+          * `approved` - Approved
+          * `rejected` - Rejected
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffApplication'
+          description: ''
+  /api/staff/marketplace/applications/{id}/decision/:
+    post:
+      operationId: staff_marketplace_applications_decision_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationDecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationDecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationDecisionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffApplication'
+          description: ''
+  /api/staff/marketplace/bookings/:
+    get:
+      operationId: staff_marketplace_bookings_list
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: queue
+        schema:
+          enum:
+          - issues
+          - all
+          type: string
+          minLength: 1
+        description: |-
+          * `issues` - issues
+          * `all` - all
+      - in: query
+        name: status
+        schema:
+          enum:
+          - requested
+          - confirmed
+          - declined
+          - cancelled
+          - completed
+          - expired
+          type: string
+          minLength: 1
+        description: |-
+          * `requested` - Requested
+          * `confirmed` - Confirmed
+          * `declined` - Declined
+          * `cancelled` - Cancelled
+          * `completed` - Completed
+          * `expired` - Expired
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffBooking'
+          description: ''
+  /api/staff/marketplace/bookings/{id}/action/:
+    post:
+      operationId: staff_marketplace_bookings_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffBookingActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffBookingActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffBookingActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffBooking'
+          description: ''
+  /api/staff/marketplace/payments/:
+    get:
+      operationId: staff_marketplace_payments_list
+      parameters:
+      - in: query
+        name: queue
+        schema:
+          enum:
+          - attention
+          - all
+          type: string
+          minLength: 1
+        description: |-
+          * `attention` - attention
+          * `all` - all
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffPayment'
+          description: ''
+  /api/staff/marketplace/reports/:
+    get:
+      operationId: staff_marketplace_reports_list
+      parameters:
+      - in: query
+        name: status
+        schema:
+          enum:
+          - open
+          - resolved
+          type: string
+          minLength: 1
+        description: |-
+          * `open` - open
+          * `resolved` - resolved
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffReport'
+          description: ''
+  /api/staff/marketplace/reports/{kind}/{id}/resolve/:
+    post:
+      operationId: staff_marketplace_reports_resolve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportResolutionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportResolutionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportResolutionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffReport'
+          description: ''
+  /api/staff/marketplace/summary/:
+    get:
+      operationId: staff_marketplace_summary_retrieve
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffSummary'
+          description: ''
   /api/users/login/:
     post:
       operationId: users_login_create
@@ -1121,6 +2726,52 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/users/password-reset/:
+    post:
+      operationId: users_password_reset_create
+      description: Email a reset link. The response is the same whether or not the
+        address exists.
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/users/password-reset/confirm/:
+    post:
+      operationId: users_password_reset_confirm_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/users/register/:
     post:
       operationId: users_register_create
@@ -1185,6 +2836,45 @@ components:
           type: string
       required:
       - access
+    ActionWriteActionEnum:
+      enum:
+      - confirm
+      - decline
+      - cancel
+      - propose
+      - accept
+      - reject
+      - complete
+      type: string
+      description: |-
+        * `confirm` - confirm
+        * `decline` - decline
+        * `cancel` - cancel
+        * `propose` - propose
+        * `accept` - accept
+        * `reject` - reject
+        * `complete` - complete
+    ActionWriteRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionWriteActionEnum'
+        version:
+          type: integer
+          minimum: 1
+        start:
+          type: string
+          format: date-time
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        key:
+          type: string
+          format: uuid
+          description: Idempotency key. Retrying the same action with the same key
+            returns the current appointment instead of failing.
+      required:
+      - action
+      - version
     AddLineRequest:
       type: object
       properties:
@@ -1268,6 +2958,319 @@ components:
       - line1
       - postal_code
       - region
+    ApplicationDecisionRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/DecisionEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - decision
+    ApplicationDetails:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        neighborhood:
+          type: string
+          maxLength: 100
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        category:
+          type: string
+          description: Primary category.
+          maxLength: 60
+        categories:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+          maxItems: 10
+        operating_mode:
+          $ref: '#/components/schemas/OperatingModeEnum'
+        zip_codes:
+          type: array
+          items:
+            type: string
+            pattern: ^[0-9]{5}$
+          maxItems: 30
+          minItems: 1
+        status:
+          type: string
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        revision:
+          type: integer
+          readOnly: true
+      required:
+      - category
+      - contact_email
+      - name
+      - neighborhood
+      - reason
+      - revision
+      - status
+      - zip_codes
+    ApplicationDetailsRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        neighborhood:
+          type: string
+          minLength: 1
+          maxLength: 100
+        contact_email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        category:
+          type: string
+          minLength: 1
+          description: Primary category.
+          maxLength: 60
+        categories:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 10
+        operating_mode:
+          $ref: '#/components/schemas/OperatingModeEnum'
+        zip_codes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            pattern: ^[0-9]{5}$
+          maxItems: 30
+          minItems: 1
+        submit:
+          type: boolean
+          writeOnly: true
+          default: true
+          description: False saves a draft without sending it to staff.
+      required:
+      - category
+      - contact_email
+      - name
+      - neighborhood
+      - zip_codes
+    AppointmentReview:
+      type: object
+      properties:
+        id:
+          type: integer
+        rating:
+          type: integer
+        comment:
+          type: string
+      required:
+      - comment
+      - id
+      - rating
+    BookingIssueKind:
+      enum:
+      - no_show
+      - quality
+      - payment
+      - wrong_status
+      - other
+      type: string
+      description: |-
+        * `no_show` - No Show
+        * `quality` - Quality
+        * `payment` - Payment
+        * `wrong_status` - Wrong Status
+        * `other` - Other
+    BookingPayment:
+      type: object
+      properties:
+        processor_checkout:
+          type: boolean
+          readOnly: true
+        latest_refund_status:
+          type: string
+          nullable: true
+          readOnly: true
+        captured_cents:
+          type: integer
+        refunded_cents:
+          type: integer
+        platform_fee_cents:
+          type: integer
+        paid_out_cents:
+          type: integer
+        payout_status:
+          type: string
+        charge_failure:
+          type: string
+      required:
+      - captured_cents
+      - charge_failure
+      - latest_refund_status
+      - paid_out_cents
+      - payout_status
+      - platform_fee_cents
+      - processor_checkout
+      - refunded_cents
+    BookingStatus:
+      enum:
+      - requested
+      - confirmed
+      - declined
+      - cancelled
+      - completed
+      - expired
+      type: string
+      description: |-
+        * `requested` - Requested
+        * `confirmed` - Confirmed
+        * `declined` - Declined
+        * `cancelled` - Cancelled
+        * `completed` - Completed
+        * `expired` - Expired
+    BookingSummary:
+      type: object
+      description: |-
+        One appointment as seen by ``context["user"]``.
+
+        Pass ``context={"user": ..., "roles": {provider_id: role}}``. Payment amounts are only
+        shown to the customer and to finance roles. The service address and instructions are only
+        shown to the customer and, once the appointment is confirmed, to the provider team.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 120
+        scope:
+          type: string
+        exclusions:
+          type: string
+        provider_name:
+          type: string
+        rebook:
+          allOf:
+          - $ref: '#/components/schemas/RebookOption'
+          nullable: true
+          readOnly: true
+        staff_name:
+          type: string
+          readOnly: true
+          nullable: true
+        timezone:
+          type: string
+        price_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        deadline:
+          type: string
+          format: date-time
+        cancellation_hours:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        cancel_by:
+          type: string
+          format: date-time
+          readOnly: true
+        notes:
+          type: string
+        version:
+          type: integer
+          readOnly: true
+        proposed_start:
+          type: string
+          format: date-time
+          nullable: true
+        proposed_deadline:
+          type: string
+          format: date-time
+          nullable: true
+        payment:
+          allOf:
+          - $ref: '#/components/schemas/BookingPayment'
+          nullable: true
+          readOnly: true
+        stripe_checkout_enabled:
+          type: boolean
+          readOnly: true
+        service_address:
+          type: string
+          readOnly: true
+        in_home:
+          type: boolean
+          readOnly: true
+        instructions:
+          type: string
+          readOnly: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventSummary'
+          readOnly: true
+        review:
+          allOf:
+          - $ref: '#/components/schemas/AppointmentReview'
+          nullable: true
+          readOnly: true
+        allowed_actions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        viewer:
+          allOf:
+          - $ref: '#/components/schemas/ViewerEnum'
+          readOnly: true
+      required:
+      - allowed_actions
+      - cancel_by
+      - deadline
+      - end
+      - events
+      - id
+      - in_home
+      - instructions
+      - payment
+      - price_cents
+      - provider_name
+      - rebook
+      - review
+      - scope
+      - service_address
+      - staff_name
+      - start
+      - stripe_checkout_enabled
+      - timezone
+      - title
+      - version
+      - viewer
     BrandCount:
       type: object
       properties:
@@ -1290,6 +3293,112 @@ components:
           type: integer
       required:
       - updated
+    CalendarImportResult:
+      type: object
+      properties:
+        busy_count:
+          type: integer
+        conflicts:
+          type: array
+          items:
+            type: integer
+        version:
+          type: integer
+      required:
+      - busy_count
+      - conflicts
+      - version
+    CalendarImportWriteRequest:
+      type: object
+      properties:
+        calendar:
+          type: string
+          maxLength: 131072
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - calendar
+      - version
+    CalendarSnapshot:
+      type: object
+      properties:
+        timezone:
+          type: string
+        version:
+          type: integer
+        days:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: array
+              items:
+                type: integer
+                maximum: 1440
+                minimum: 0
+      required:
+      - days
+      - timezone
+      - version
+    CalendarSyncDetails:
+      type: object
+      properties:
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        last_attempt_at:
+          type: string
+          format: date-time
+        last_success_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_error:
+          type: string
+        busy_count:
+          type: integer
+        conflicts:
+          type: array
+          items:
+            type: integer
+      required:
+      - busy_count
+      - conflicts
+      - last_attempt_at
+      - last_error
+      - last_success_at
+      - source
+    CalendarWriteRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 10
+        windows:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+              maximum: 1440
+              minimum: 0
+          maxItems: 12
+        version:
+          type: integer
+          minimum: 1
+        inherit:
+          type: boolean
+          default: false
+        keep_affected:
+          type: boolean
+          default: false
+          description: Save even though confirmed appointments fall outside the new
+            hours. Those appointments stay booked.
+      required:
+      - key
+      - version
+      - windows
     Cart:
       type: object
       properties:
@@ -1475,6 +3584,140 @@ components:
       required:
       - email
       - shipping_address
+    CheckoutLink:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+      required:
+      - url
+    ConnectStatus:
+      type: object
+      properties:
+        configured:
+          type: boolean
+        connected:
+          type: boolean
+        transfers_ready:
+          type: boolean
+      required:
+      - configured
+      - connected
+      - transfers_ready
+    CoverageWrite:
+      type: object
+      properties:
+        zip_codes:
+          type: array
+          items:
+            type: string
+            pattern: ^[0-9]{5}$
+          maxItems: 200
+      required:
+      - zip_codes
+    CoverageWriteRequest:
+      type: object
+      properties:
+        zip_codes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            pattern: ^[0-9]{5}$
+          maxItems: 200
+      required:
+      - zip_codes
+    DecisionEnum:
+      enum:
+      - approved
+      - returned
+      - rejected
+      type: string
+      description: |-
+        * `approved` - approved
+        * `returned` - returned
+        * `rejected` - rejected
+    DeliveryEnum:
+      enum:
+      - queued
+      - retrying
+      - sent
+      - skipped
+      - failed
+      type: string
+    DiscoveryPage:
+      type: object
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DiscoveryStatus'
+          description: |-
+            Why the results are empty, so the UI can suggest the right next step.
+
+            * `ok` - ok
+            * `no_coverage` - no_coverage
+            * `no_match` - no_match
+            * `no_availability` - no_availability
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        categories:
+          type: array
+          items:
+            type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceListing'
+      required:
+      - categories
+      - count
+      - page
+      - pages
+      - results
+      - status
+    DiscoveryStatus:
+      enum:
+      - ok
+      - no_coverage
+      - no_match
+      - no_availability
+      type: string
+      description: |-
+        * `ok` - ok
+        * `no_coverage` - no_coverage
+        * `no_match` - no_match
+        * `no_availability` - no_availability
+    EventSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        action:
+          type: string
+          maxLength: 30
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        delivery:
+          description: Email status of this update for the viewer, or null when they
+            were not notified (for example, they made the change).
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/DeliveryEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - action
+      - created_at
+      - delivery
+      - id
     FacetCount:
       type: object
       properties:
@@ -1529,6 +3772,16 @@ components:
       properties:
         status:
           $ref: '#/components/schemas/HealthStatus'
+        worker:
+          allOf:
+          - $ref: '#/components/schemas/WorkerStateEnum'
+          description: |-
+            Marketplace background worker. Reported, but does not fail the check.
+
+            * `ok` - ok
+            * `stale` - stale
+            * `failing` - failing
+            * `missing` - missing
       required:
       - status
     HealthStatus:
@@ -1539,6 +3792,48 @@ components:
       description: |-
         * `ok` - ok
         * `unavailable` - unavailable
+    IssueWrite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/BookingIssueKind'
+        description:
+          type: string
+          maxLength: 1000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        resolution:
+          type: string
+          readOnly: true
+      required:
+      - created_at
+      - description
+      - id
+      - kind
+      - resolution
+      - resolved_at
+    IssueWriteRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/BookingIssueKind'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - description
+      - kind
     ItemDetail:
       type: object
       properties:
@@ -1778,6 +4073,103 @@ components:
       - category
       - name
       - price
+    JobDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        zip_code:
+          type: string
+          pattern: ^[0-9]{5}$
+        category:
+          type: string
+          maxLength: 60
+        scope:
+          type: string
+          maxLength: 2000
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed:
+          type: boolean
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+        in_home:
+          type: boolean
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ServiceJobStatus'
+          readOnly: true
+      required:
+      - booking
+      - category
+      - closed
+      - expires_at
+      - id
+      - in_home
+      - scope
+      - status
+      - zip_code
+    JobDetailsRequest:
+      type: object
+      properties:
+        zip_code:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{5}$
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        scope:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        service_address:
+          type: string
+          writeOnly: true
+          maxLength: 240
+      required:
+      - category
+      - scope
+      - zip_code
+    ListingPreview:
+      type: object
+      properties:
+        listing:
+          $ref: '#/components/schemas/ServiceListing'
+        timezone:
+          type: string
+        starts:
+          type: array
+          items:
+            type: string
+            format: date-time
+        problems:
+          type: array
+          items:
+            type: string
+          description: What must be fixed before publishing.
+      required:
+      - listing
+      - problems
+      - starts
+      - timezone
+    ListingReportWriteRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 400
+      required:
+      - reason
     LoginRequest:
       type: object
       properties:
@@ -1805,6 +4197,55 @@ components:
       - access
       - refresh
       - user
+    MatchingJob:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        zip_code:
+          type: string
+          pattern: ^[0-9]{5}$
+        category:
+          type: string
+          maxLength: 60
+        scope:
+          type: string
+          maxLength: 2000
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        closed:
+          type: boolean
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+        in_home:
+          type: boolean
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ServiceJobStatus'
+          readOnly: true
+        listings:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferableListing'
+          readOnly: true
+      required:
+      - booking
+      - category
+      - closed
+      - expires_at
+      - id
+      - in_home
+      - listings
+      - scope
+      - status
+      - zip_code
     MergeRequest:
       type: object
       properties:
@@ -1813,6 +4254,147 @@ components:
           format: uuid
       required:
       - token
+    NewBookingRequest:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        start:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          default: ''
+          maxLength: 1000
+        request_key:
+          type: string
+          format: uuid
+      required:
+      - request_key
+      - slug
+      - start
+    NotificationSettings:
+      type: object
+      properties:
+        email_updates:
+          type: boolean
+          description: Email appointment updates. Updates always stay in appointment
+            history.
+      required:
+      - email_updates
+    NotificationSettingsRequest:
+      type: object
+      properties:
+        email_updates:
+          type: boolean
+          description: Email appointment updates. Updates always stay in appointment
+            history.
+      required:
+      - email_updates
+    NullEnum:
+      enum:
+      - null
+    OfferAcceptanceRequest:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+      required:
+      - revision
+    OfferDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        listing:
+          type: integer
+        provider_name:
+          type: string
+          readOnly: true
+        timezone:
+          type: string
+          readOnly: true
+        price_cents:
+          type: integer
+          maximum: 10000000
+          minimum: 1
+        scope:
+          type: string
+          maxLength: 2000
+        start:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        withdrawn:
+          type: boolean
+        revision:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ServiceOfferStatus'
+          readOnly: true
+      required:
+      - expires_at
+      - id
+      - listing
+      - price_cents
+      - provider_name
+      - revision
+      - scope
+      - start
+      - status
+      - timezone
+    OfferDetailsRequest:
+      type: object
+      properties:
+        listing:
+          type: integer
+        price_cents:
+          type: integer
+          maximum: 10000000
+          minimum: 1
+        scope:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        start:
+          type: string
+          format: date-time
+        withdrawn:
+          type: boolean
+      required:
+      - listing
+      - price_cents
+      - scope
+      - start
+    OfferableListing:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+      required:
+      - id
+      - title
+    OperatingModeEnum:
+      enum:
+      - drop_off
+      - in_home
+      - both
+      type: string
+      description: |-
+        * `drop_off` - Drop Off
+        * `in_home` - In Home
+        * `both` - Both
     Order:
       type: object
       properties:
@@ -2109,6 +4691,35 @@ components:
           type: integer
         total_pages:
           type: integer
+    PasswordResetConfirmRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+          maxLength: 64
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - new_password
+      - token
+      - uid
+    PasswordResetRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+      required:
+      - email
     PatchedBulkVisibilityRequest:
       type: object
       properties:
@@ -2168,6 +4779,79 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductSpecRequest'
+    PatchedProviderListingEditorRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        description:
+          type: string
+          minLength: 1
+        scope:
+          type: string
+          minLength: 1
+          description: One inclusion per line.
+        exclusions:
+          type: string
+          description: One exclusion per line.
+        dropoff_instructions:
+          type: string
+          description: Shared with the customer once a drop-off is confirmed.
+        arrival_instructions:
+          type: string
+          description: Shared with the customer once an in-home visit is confirmed.
+        cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        in_home_cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        travel_minutes:
+          type: integer
+          maximum: 120
+          minimum: 15
+          description: Reserved before and after each in-home visit for travel.
+        price_cents:
+          type: integer
+          maximum: 10000000
+          minimum: 100
+        duration_minutes:
+          type: integer
+          maximum: 720
+          minimum: 15
+        buffer_before:
+          type: integer
+          maximum: 180
+          minimum: 0
+        buffer_after:
+          type: integer
+          maximum: 180
+          minimum: 0
+        notice_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        horizon_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        offers_in_home:
+          type: boolean
+        published:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+          description: Required when editing. Rejects stale edits.
     PatchedSetQuantityRequest:
       type: object
       properties:
@@ -2206,6 +4890,37 @@ components:
         last_name:
           type: string
           maxLength: 150
+    PaymentActionActionEnum:
+      enum:
+      - charge
+      - decline
+      - refund
+      - payout
+      type: string
+      description: |-
+        * `charge` - charge
+        * `decline` - decline
+        * `refund` - refund
+        * `payout` - payout
+    PaymentActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/PaymentActionActionEnum'
+        key:
+          type: string
+          format: uuid
+        amount_cents:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          description: Required for staff refunds.
+          maxLength: 400
+      required:
+      - action
+      - key
     PaymentConfig:
       type: object
       properties:
@@ -2245,6 +4960,32 @@ components:
       - exp_month
       - exp_year
       - name_on_card
+    PaymentSnapshot:
+      type: object
+      properties:
+        captured_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        refunded_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        platform_fee_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Localstead's fee, kept when the provider is paid out.
+        paid_out_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - captured_cents
     PaymentSummary:
       type: object
       properties:
@@ -2319,6 +5060,20 @@ components:
       required:
       - label
       - value
+    ProviderApplicationStatus:
+      enum:
+      - draft
+      - submitted
+      - returned
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `submitted` - Submitted
+        * `returned` - Returned
+        * `approved` - Approved
+        * `rejected` - Rejected
     ProviderEnum:
       enum:
       - mock
@@ -2327,6 +5082,240 @@ components:
       description: |-
         * `mock` - mock
         * `stripe` - stripe
+    ProviderListingEditor:
+      type: object
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+        scope:
+          type: string
+          description: One inclusion per line.
+        exclusions:
+          type: string
+          description: One exclusion per line.
+        dropoff_instructions:
+          type: string
+          description: Shared with the customer once a drop-off is confirmed.
+        arrival_instructions:
+          type: string
+          description: Shared with the customer once an in-home visit is confirmed.
+        cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        in_home_cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        travel_minutes:
+          type: integer
+          maximum: 120
+          minimum: 15
+          description: Reserved before and after each in-home visit for travel.
+        price_cents:
+          type: integer
+          maximum: 10000000
+          minimum: 100
+        duration_minutes:
+          type: integer
+          maximum: 720
+          minimum: 15
+        buffer_before:
+          type: integer
+          maximum: 180
+          minimum: 0
+        buffer_after:
+          type: integer
+          maximum: 180
+          minimum: 0
+        notice_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        horizon_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        offers_in_home:
+          type: boolean
+        published:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+          description: Required when editing. Rejects stale edits.
+      required:
+      - category
+      - description
+      - duration_minutes
+      - price_cents
+      - scope
+      - slug
+      - title
+    ProviderListingEditorRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        description:
+          type: string
+          minLength: 1
+        scope:
+          type: string
+          minLength: 1
+          description: One inclusion per line.
+        exclusions:
+          type: string
+          description: One exclusion per line.
+        dropoff_instructions:
+          type: string
+          description: Shared with the customer once a drop-off is confirmed.
+        arrival_instructions:
+          type: string
+          description: Shared with the customer once an in-home visit is confirmed.
+        cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        in_home_cancellation_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+        travel_minutes:
+          type: integer
+          maximum: 120
+          minimum: 15
+          description: Reserved before and after each in-home visit for travel.
+        price_cents:
+          type: integer
+          maximum: 10000000
+          minimum: 100
+        duration_minutes:
+          type: integer
+          maximum: 720
+          minimum: 15
+        buffer_before:
+          type: integer
+          maximum: 180
+          minimum: 0
+        buffer_after:
+          type: integer
+          maximum: 180
+          minimum: 0
+        notice_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        horizon_days:
+          type: integer
+          maximum: 60
+          minimum: 1
+        offers_in_home:
+          type: boolean
+        published:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+          description: Required when editing. Rejects stale edits.
+      required:
+      - category
+      - description
+      - duration_minutes
+      - price_cents
+      - scope
+      - title
+    ProviderSummary:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+        role:
+          type: string
+          readOnly: true
+      required:
+      - name
+      - role
+      - slug
+    PublicReview:
+      type: object
+      description: A verified review. Booking identifiers, notes and contact details
+        never appear here.
+      properties:
+        rating:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        comment:
+          type: string
+          maxLength: 1500
+        service:
+          type: string
+        this_service:
+          type: boolean
+          readOnly: true
+        verified:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - rating
+      - service
+      - this_service
+      - verified
+    PublicReviews:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Verified reviews for the whole workshop.
+        average:
+          type: number
+          format: double
+          nullable: true
+        service_count:
+          type: integer
+          description: Verified reviews for this service only.
+        service_average:
+          type: number
+          format: double
+          nullable: true
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicReview'
+      required:
+      - average
+      - count
+      - reviews
+      - service_average
+      - service_count
     Quote:
       type: object
       properties:
@@ -2369,6 +5358,38 @@ components:
       required:
       - count
       - min_rating
+    ReasonEnum:
+      enum:
+      - schedule
+      - no_longer_needed
+      - provider_unavailable
+      - other
+      type: string
+      description: |-
+        * `schedule` - schedule
+        * `no_longer_needed` - no_longer_needed
+        * `provider_unavailable` - provider_unavailable
+        * `other` - other
+    RebookOption:
+      type: object
+      properties:
+        slug:
+          type: string
+          nullable: true
+        available:
+          type: boolean
+        in_home:
+          type: boolean
+        price_cents:
+          type: integer
+        price_changed:
+          type: boolean
+      required:
+      - available
+      - in_home
+      - price_cents
+      - price_changed
+      - slug
     RefreshInputRequest:
       type: object
       properties:
@@ -2377,6 +5398,31 @@ components:
           minLength: 1
       required:
       - refresh
+    RefundStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    RefundWriteRequest:
+      type: object
+      properties:
+        amount_cents:
+          type: integer
+          minimum: 1
+        key:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+          description: Why staff are refunding. Recorded in the payment journal.
+          maxLength: 400
+      required:
+      - amount_cents
+      - key
+      - reason
     RegisterRequest:
       type: object
       properties:
@@ -2409,6 +5455,32 @@ components:
       - password
       - password2
       - username
+    ReportResolutionActionEnum:
+      enum:
+      - hide
+      - keep
+      type: string
+      description: |-
+        * `hide` - hide
+        * `keep` - keep
+    ReportResolutionRequest:
+      type: object
+      properties:
+        action:
+          allOf:
+          - $ref: '#/components/schemas/ReportResolutionActionEnum'
+          description: |-
+            hide removes the review or pauses the listing; keep leaves it public.
+
+            * `hide` - hide
+            * `keep` - keep
+        note:
+          type: string
+          minLength: 1
+          maxLength: 400
+      required:
+      - action
+      - note
     Review:
       type: object
       properties:
@@ -2456,6 +5528,43 @@ components:
           type: string
       required:
       - display_name
+    ReviewDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 1500
+      required:
+      - id
+      - rating
+    ReviewDetailsRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 1500
+      required:
+      - rating
+    ReviewReportWriteRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 400
+      required:
+      - reason
     ReviewRequest:
       type: object
       properties:
@@ -2492,11 +5601,444 @@ components:
       - histogram
       - rating_avg
       - review_count
+    ServiceJobStatus:
+      enum:
+      - open
+      - booked
+      - closed
+      - expired
+      type: string
+      description: |-
+        * `open` - open
+        * `booked` - booked
+        * `closed` - closed
+        * `expired` - expired
+    ServiceListing:
+      type: object
+      description: Public listing fields. Instructions, contact details and schedules
+        stay private.
+      properties:
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          maxLength: 60
+        description:
+          type: string
+        scope:
+          type: string
+          description: One inclusion per line.
+        exclusions:
+          type: string
+          description: One exclusion per line.
+        price_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        duration_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        cancellation_hours:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        offers_in_home:
+          type: boolean
+        provider:
+          type: string
+        provider_slug:
+          type: string
+        neighborhood:
+          type: string
+        timezone:
+          type: string
+        rating_average:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        rating_count:
+          type: integer
+          readOnly: true
+        earliest_start:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - category
+      - description
+      - duration_minutes
+      - earliest_start
+      - neighborhood
+      - price_cents
+      - provider
+      - provider_slug
+      - rating_average
+      - rating_count
+      - scope
+      - slug
+      - timezone
+      - title
+    ServiceOfferStatus:
+      enum:
+      - open
+      - withdrawn
+      - expired
+      - accepted
+      - closed
+      type: string
+      description: |-
+        * `open` - open
+        * `withdrawn` - withdrawn
+        * `expired` - expired
+        * `accepted` - accepted
+        * `closed` - closed
     ShipOrderStatusEnum:
       enum:
       - shipped
       type: string
       description: '* `shipped` - shipped'
+    SlotResponse:
+      type: object
+      properties:
+        timezone:
+          type: string
+        starts:
+          type: array
+          items:
+            type: string
+            format: date-time
+      required:
+      - starts
+      - timezone
+    SourceEnum:
+      enum:
+      - upload
+      - feed
+      type: string
+      description: |-
+        * `upload` - upload
+        * `feed` - feed
+    StaffActionsEnum:
+      enum:
+      - cancel
+      - reverse_completion
+      type: string
+      description: |-
+        * `cancel` - cancel
+        * `reverse_completion` - reverse_completion
+    StaffApplication:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        applicant:
+          type: string
+        name:
+          type: string
+          maxLength: 100
+        neighborhood:
+          type: string
+          maxLength: 100
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        category:
+          type: string
+          description: Primary category.
+          maxLength: 60
+        categories:
+          type: array
+          items:
+            type: string
+        operating_mode:
+          $ref: '#/components/schemas/OperatingModeEnum'
+        zip_codes:
+          type: array
+          items:
+            type: string
+        status:
+          $ref: '#/components/schemas/ProviderApplicationStatus'
+        revision:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        reason:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffEvent'
+          readOnly: true
+      required:
+      - applicant
+      - categories
+      - category
+      - contact_email
+      - history
+      - id
+      - name
+      - neighborhood
+      - updated_at
+      - zip_codes
+    StaffBooking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 120
+        provider_name:
+          type: string
+        customer:
+          type: string
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        start:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+        price_cents:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        in_home:
+          type: boolean
+          readOnly: true
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffIssue'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffEvent'
+          readOnly: true
+        staff_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffActionsEnum'
+          readOnly: true
+      required:
+      - customer
+      - history
+      - id
+      - in_home
+      - issues
+      - price_cents
+      - provider_name
+      - staff_actions
+      - start
+      - timezone
+      - title
+    StaffBookingActionActionEnum:
+      enum:
+      - cancel
+      - reverse_completion
+      - resolve_issue
+      type: string
+      description: |-
+        * `cancel` - cancel
+        * `reverse_completion` - reverse_completion
+        * `resolve_issue` - resolve_issue
+    StaffBookingActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/StaffBookingActionActionEnum'
+        note:
+          type: string
+          minLength: 1
+          maxLength: 400
+        issue:
+          type: integer
+      required:
+      - action
+      - note
+    StaffCalendarDetails:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        windows:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: array
+              items:
+                type: integer
+                maximum: 1440
+                minimum: 0
+      required:
+      - enabled
+      - windows
+    StaffCalendarWriteRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 10
+        windows:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+              maximum: 1440
+              minimum: 0
+          maxItems: 12
+        version:
+          type: integer
+          minimum: 1
+        inherit:
+          type: boolean
+          default: false
+        keep_affected:
+          type: boolean
+          default: false
+          description: Save even though confirmed appointments fall outside the new
+            hours. Those appointments stay booked.
+        enabled:
+          type: boolean
+      required:
+      - enabled
+      - key
+      - version
+      - windows
+    StaffEvent:
+      type: object
+      properties:
+        action:
+          type: string
+        actor:
+          type: string
+          nullable: true
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor
+      - created_at
+      - note
+    StaffIssue:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/BookingIssueKind'
+        description:
+          type: string
+          maxLength: 1000
+        reporter:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolved_by:
+          type: string
+          nullable: true
+        resolution:
+          type: string
+          maxLength: 400
+      required:
+      - created_at
+      - description
+      - id
+      - kind
+      - reporter
+      - resolved_by
+    StaffPayment:
+      type: object
+      properties:
+        booking:
+          type: integer
+        title:
+          type: string
+        provider_name:
+          type: string
+        booking_status:
+          type: string
+        processor:
+          type: boolean
+          readOnly: true
+        captured_cents:
+          type: integer
+        refunded_cents:
+          type: integer
+        platform_fee_cents:
+          type: integer
+        paid_out_cents:
+          type: integer
+        payout_status:
+          type: string
+        refund_due:
+          type: boolean
+          readOnly: true
+        suggested_refund_cents:
+          type: integer
+          readOnly: true
+        latest_refund_status:
+          type: string
+          nullable: true
+          readOnly: true
+        problems:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        journal:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffEvent'
+          readOnly: true
+      required:
+      - booking
+      - booking_status
+      - captured_cents
+      - journal
+      - latest_refund_status
+      - paid_out_cents
+      - payout_status
+      - platform_fee_cents
+      - problems
+      - processor
+      - provider_name
+      - refund_due
+      - refunded_cents
+      - suggested_refund_cents
+      - title
     StaffProduct:
       type: object
       properties:
@@ -2526,6 +6068,56 @@ components:
       - price
       - slug
       - stock
+    StaffReport:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/StaffReportKind'
+        id:
+          type: integer
+        subject:
+          type: string
+        detail:
+          type: string
+        visible:
+          type: boolean
+          description: Whether the reported item is public now.
+        reason:
+          type: string
+        reporter:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolved_by:
+          type: string
+          nullable: true
+        resolution:
+          type: string
+      required:
+      - created_at
+      - detail
+      - id
+      - kind
+      - reason
+      - reporter
+      - resolution
+      - resolved_at
+      - resolved_by
+      - subject
+      - visible
+    StaffReportKind:
+      enum:
+      - review
+      - listing
+      type: string
+      description: |-
+        * `review` - review
+        * `listing` - listing
     StaffStats:
       type: object
       properties:
@@ -2548,6 +6140,28 @@ components:
       - orders
       - revenue
       - top_products
+    StaffSummary:
+      type: object
+      properties:
+        worker:
+          $ref: '#/components/schemas/WorkerState'
+        applications:
+          type: integer
+        reports:
+          type: integer
+        issues:
+          type: integer
+        payments:
+          type: integer
+        can_manage:
+          type: boolean
+      required:
+      - applications
+      - can_manage
+      - issues
+      - payments
+      - reports
+      - worker
     StripePayment:
       type: object
       properties:
@@ -2558,6 +6172,67 @@ components:
       required:
       - client_secret
       - order
+    TeamChangeRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/TeamChangeRoleEnum'
+      required:
+      - role
+      - username
+    TeamChangeRoleEnum:
+      enum:
+      - manager
+      - scheduler
+      type: string
+      description: |-
+        * `manager` - manager
+        * `scheduler` - scheduler
+    TeamMember:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/TeamMemberRoleEnum'
+        calendar:
+          allOf:
+          - $ref: '#/components/schemas/StaffCalendarDetails'
+          readOnly: true
+          nullable: true
+        calendar_version:
+          type: integer
+          readOnly: true
+      required:
+      - calendar
+      - calendar_version
+      - id
+      - username
+    TeamMemberRoleEnum:
+      enum:
+      - owner
+      - manager
+      - scheduler
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `manager` - Manager
+        * `scheduler` - Scheduler
+    TransferDetails:
+      type: object
+      properties:
+        paid_out_cents:
+          type: integer
+      required:
+      - paid_out_cents
     User:
       type: object
       properties:
@@ -2601,6 +6276,54 @@ components:
           $ref: '#/components/schemas/User'
       required:
       - user
+    ViewerEnum:
+      enum:
+      - customer
+      - provider
+      - staff
+      type: string
+      description: |-
+        * `customer` - customer
+        * `provider` - provider
+        * `staff` - staff
+    WorkerState:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/WorkerStateEnum'
+        last_run_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_success_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_error:
+          type: string
+        queued_notifications:
+          type: integer
+        failed_notifications:
+          type: integer
+      required:
+      - failed_notifications
+      - last_error
+      - last_run_at
+      - last_success_at
+      - queued_notifications
+      - state
+    WorkerStateEnum:
+      enum:
+      - ok
+      - stale
+      - failing
+      - missing
+      type: string
+      description: |-
+        * `ok` - ok
+        * `stale` - stale
+        * `failing` - failing
+        * `missing` - missing
   securitySchemes:
     cookieAuth:
       type: apiKey

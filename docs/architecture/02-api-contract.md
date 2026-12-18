@@ -24,15 +24,14 @@ Query: `page` (1-based, default 1), `page_size` (default 12, max 48).
 ### Error envelope (every non-2xx response)
 ```json
 {
-  "error": {
-    "code": "validation_error",
-    "message": "Some fields are invalid.",
-    "fields": { "email": ["Enter a valid email address."] },
-    "details": {}
-  }
+  "code": "validation_error",
+  "message": "Check the submitted values.",
+  "fields": { "email": ["Enter a valid email address."] },
+  "details": {}
 }
 ```
-`fields` only on validation errors; `details` optional machine data.
+The envelope is the top-level body, not nested under a key. `fields` appears only
+on validation errors. `details` is optional machine data.
 
 | HTTP | `code` | When |
 |---|---|---|
@@ -46,6 +45,11 @@ Query: `page` (1-based, default 1), `page_size` (default 12, max 48).
 | 404 | `not_found` | generic |
 | 404 | `item_not_found` | item id/slug unknown or inactive |
 | 409 | `already_reviewed` | user already reviewed item |
+| 409 | `stale_version` | marketplace: someone else saved the listing, calendar or booking first |
+| 409 | `slot_unavailable` | marketplace: the chosen start time is no longer free |
+| 409 | `invalid_state` | marketplace: the action is not allowed now (for example after the cancellation cutoff) |
+| 409 | `idempotency_conflict` | marketplace: an action or refund key was reused with different details |
+| 409 | `affects_appointments` | marketplace: the change would strand confirmed appointments. `details: { "bookings": [ids] }` |
 | 429 | `throttled` | rate limited. `details: { "retry_after" }` |
 | 500 | `server_error` | unhandled |
 
@@ -60,7 +64,9 @@ Query: `page` (1-based, default 1), `page_size` (default 12, max 48).
 ## 1. Core
 
 ### `GET /api/health/` 🔓
-`200 {"status": "ok"}`
+`200 {"status": "ok", "worker": "ok"}` while the database is reachable, otherwise
+`503 {"status": "unavailable"}`. `worker` reports the marketplace background
+worker as `ok`, `stale`, `failing` or `missing`. It never fails the check.
 
 ### `GET /api/schema/` 🔓 (OpenAPI YAML) · `GET /api/docs/` (Swagger UI, DEBUG only)
 
@@ -97,6 +103,16 @@ Request `{ "refresh": "<jwt>" }` → `204`. Blacklists the refresh token. Invali
 Request any of `{ "first_name", "last_name", "email" }` → `200 User`.
 ### `POST /api/users/me/password/` 🔐 · throttle scope `auth`
 Request `{ "current_password": "…", "new_password": "…" }` → `204`. Wrong current → `400 validation_error` on `current_password`.
+
+---
+
+### `POST /api/users/password-reset/` 🔓 · throttle scope `auth`
+`{ "email" }` → `204`. Always `204`, whether or not an account uses the address.
+Emails a single-use link to `${SERVICE_WEB_ORIGIN}/services/reset-password?uid=…&token=…`.
+
+### `POST /api/users/password-reset/confirm/` 🔓 · throttle scope `auth`
+`{ "uid", "token", "new_password" }` → `204`. A used, expired or invalid link
+returns `400` with `fields.token`. A weak password returns `fields.new_password`.
 
 ---
 
@@ -324,6 +340,8 @@ Atomic: lock items (`select_for_update`), verify stock (`400 insufficient_stock`
 | Scope | Rate |
 |---|---|
 | `auth` | 10/min per client IP |
+| `service_write` | 60/min (`SERVICE_WRITE_THROTTLE_RATE`). Marketplace writes only; reads are not counted. |
+| `service_search` | 300/min (`SERVICE_SEARCH_THROTTLE_RATE`). Marketplace discovery. |
 | `anon` | 600/min |
 | `user` | 1200/min |
 Client IP = `X-Forwarded-For` with `NUM_PROXIES = TRUSTED_PROXY_COUNT`.
@@ -369,3 +387,84 @@ endpoints:
 `POST /api/payments/stripe/webhook/` accepts signed Stripe test events. A
 successful matching payment marks the order paid. Cancellation releases its
 reservation. Repeated events preserve the original outcome.
+
+## 11. Localstead services marketplace
+
+`backend/schema.yml` has the exact request and response shapes. This section
+lists the endpoints and the rules that are not visible from types alone.
+
+- **Money.** Marketplace money is integer cents (`price_cents`, `amount_cents`),
+  not decimal strings.
+- **Times.** Times are ISO 8601 UTC. Each booking and calendar also returns the
+  provider's IANA `timezone`.
+- **Roles.** Provider roles are `owner`, `manager` and `scheduler`. Listings and
+  coverage need owner or manager. Calendars and appointments allow all three.
+  Payment amounts are shown to owners, managers and the customer.
+- **Staff permissions.** Staff need `services.view_marketplace_operations`
+  (group **Marketplace support**) to read. They need
+  `services.manage_marketplace_operations` (group **Marketplace operations**)
+  to act.
+
+### Discovery and booking
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /api/services/` 🔓 | `zip`, `q`, `category`, `max_price` (cents), `mode` (`drop_off`/`in_home`), `date`, `page`. Returns `{status, count, page, pages, categories, results}`. `status` is `ok`, `no_coverage`, `no_match` or `no_availability`. Page size 12, stable order. |
+| `GET /api/services/<slug>/` 🔓 | Listing with scope, exclusions, terms, rating and `earliest_start` |
+| `GET /api/services/<slug>/availability/?first=&last=` 🔓 | Exact bookable starts (15-minute grid, DST-aware, at most 31 days) |
+| `GET /api/services/<slug>/reviews/` 🔓 | Visible verified reviews with workshop and service aggregates. No booking ids or private fields. |
+| `POST /api/services/<slug>/report/` 🔐 | Report a listing. One open report per person. |
+| `GET/POST /api/bookings/` 🔐 | The customer's appointments, or a request with `request_key` (idempotent) |
+| `POST /api/bookings/<id>/action/` 🔐 | `confirm`, `decline`, `cancel`, `propose`, `accept`, `reject`, `complete`, with `version` and an optional idempotency `key`. A provider cancel needs a `reason`. Each booking returns its `allowed_actions` for the viewer. |
+| `GET /api/bookings/<id>/alternatives/` 🔐 | Open starts for proposing or rebooking |
+| `GET/POST /api/bookings/<id>/issues/` 🔐 | Either party raises an issue for staff. One open issue per person. |
+| `PUT/DELETE /api/bookings/<id>/review/` 🔐 | The customer creates, edits or removes the review of a completed appointment. One review per booking. |
+| `POST /api/service-reviews/<id>/report/` 🔐 | A provider reports a review |
+| `GET/PUT /api/notification-preferences/` 🔐 | `{ "email_updates": bool }`. Each booking event's `delivery` shows the viewer's email status: `queued`, `retrying`, `sent`, `skipped` or `failed`. |
+
+### Jobs and quotes
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET/POST /api/service-jobs/` 🔐 | The customer's jobs. Posting needs a covered ZIP. The in-home address stays private. |
+| `GET /api/service-jobs/matching/` 🔐 | Jobs matching the provider's coverage and categories |
+| `GET/PUT /api/service-jobs/<id>/offers/` 🔐 | The customer compares offers. The provider submits or revises their offer, and each revision is numbered. |
+| `POST /api/service-jobs/<id>/offers/<offer>/accept/` 🔐 | Accept exactly one live offer. A conflict lists the `open_offers` that remain. |
+| `POST /api/service-jobs/<id>/offers/<offer>/withdraw/`, `POST /api/service-jobs/<id>/close/` 🔐 | Withdraw an offer (owner or manager), or close a job (customer) |
+
+### Provider workspace
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET/PUT /api/provider/application/` 🔐 | Draft (`submit: false`) or submit. Returned applications can be revised. |
+| `GET /api/provider/` 🔐 | Workspaces the user belongs to, with `role` |
+| `GET/PUT /api/provider/<slug>/calendar/` 🔐 | Weekly or date hours, with `version`. Pass `keep_affected` to save despite `affects_appointments`. |
+| `GET /api/provider/<slug>/bookings/` 🔐 | The team's appointments |
+| `GET/POST /api/provider/<slug>/listings/`, `PATCH …/<listing>/` 🔐 | Drafts and edits. `version` is required on PATCH. Publishing returns the list of problems to fix. |
+| `GET /api/provider/<slug>/listings/<listing>/preview/` 🔐 | The customer view and upcoming starts before publishing |
+| `GET/PUT /api/provider/<slug>/coverage/` 🔐 | ZIP coverage |
+| `GET/PUT /api/provider/<slug>/team/`, `DELETE …/team/<id>/` 🔐 | The owner manages members. `?keep_appointments=true` moves the member's upcoming appointments to the shared calendar instead of returning `affects_appointments`. |
+| `PUT /api/provider/<slug>/team/<id>/calendar/` 🔐 | A member's own hours, with `keep_affected` |
+| `GET/PUT /api/provider/<slug>/calendar/import/` 🔐 | GET returns the last sync status (`204` if never synced). PUT replaces busy times from an iCalendar upload. |
+| `GET /api/provider/<slug>/calendar/export/` 🔐 | Confirmed intervals as iCalendar, without personal details |
+| `GET/POST /api/provider/<slug>/stripe-connect/` 🔐 | Stripe test-mode Connect onboarding (owner) |
+
+### Payments
+
+| Endpoint | Notes |
+| --- | --- |
+| `POST /api/bookings/<id>/payment/` 🔐 | `action` is `charge` or `decline` (customer sandbox), or `refund` (reason required) or `payout` (operations staff). The fee is `SERVICE_PLATFORM_FEE_BPS` of the amount held. |
+| `POST /api/bookings/<id>/stripe-checkout/` 🔐 | Stripe test checkout session |
+| `POST /api/bookings/<id>/stripe-refund/` 🛡 | Operations staff. Takes `key`, `amount_cents` and `reason`, and is capped at the amount still held. |
+| `POST /api/bookings/<id>/stripe-transfer/` 🛡 | Operations staff. Payout to the connected provider after completion. A failure marks the payout `failed` and can be retried. |
+| `POST /api/services/stripe-webhook/` 🔓 | Signed test events, each stored once. Handles checkout success, expiry and failure, refunds and transfer reversals. |
+
+### Staff queues (🛡 marketplace staff)
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /api/staff/marketplace/summary/` | Queue counts, `can_manage` and `worker` health |
+| `GET /api/staff/marketplace/applications/`, `POST …/<id>/decision/` | `approved`, `returned` or `rejected`. Returning or rejecting needs a reason. |
+| `GET /api/staff/marketplace/reports/`, `POST …/<kind>/<id>/resolve/` | Hide or keep a listing or review, with a note. Hiding a listing unpublishes it. |
+| `GET /api/staff/marketplace/bookings/`, `POST …/<id>/action/` | `cancel`, `reverse_completion` or `resolve_issue`, with a note. Recorded as `staff_*` events. |
+| `GET /api/staff/marketplace/payments/` | Journal, `refund_due`, `suggested_refund_cents` and reconciliation `problems` |

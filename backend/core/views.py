@@ -5,9 +5,16 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from services.worker_status import WORKER_STATES
+
 
 class HealthSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=["ok", "unavailable"])
+    worker = serializers.ChoiceField(
+        choices=WORKER_STATES,
+        required=False,
+        help_text="Marketplace background worker. Reported, but does not fail the check.",
+    )
 
 
 @extend_schema(responses={200: HealthSerializer, 503: HealthSerializer})
@@ -20,4 +27,10 @@ def health(request):
             cursor.execute("SELECT 1")
     except DatabaseError:
         return Response({"status": "unavailable"}, status=503)
-    return Response({"status": "ok"})
+    from services.worker_status import worker_status
+
+    try:
+        worker = worker_status()["state"]
+    except DatabaseError:
+        return Response({"status": "unavailable"}, status=503)
+    return Response({"status": "ok", "worker": worker})

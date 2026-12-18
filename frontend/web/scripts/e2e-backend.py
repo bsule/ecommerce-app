@@ -14,6 +14,8 @@ import psycopg
 from psycopg import sql
 
 BACKEND = Path(__file__).resolve().parents[3] / "backend"
+# Browser tests read this to run management commands against the same database.
+STATE = Path(__file__).resolve().parents[1] / ".e2e-database"
 
 
 @contextmanager
@@ -44,11 +46,14 @@ signal.signal(signal.SIGTERM, finish)
 with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
     directory = Path(temporary)
     with isolated_database(directory) as database_url:
+        STATE.write_text(database_url)
         env = {
             **os.environ,
             "DATABASE_URL": database_url,
             "DJANGO_DEBUG": "true",
             "DJANGO_AUTH_THROTTLE_RATE": "120/min",
+            "SERVICE_WRITE_THROTTLE_RATE": "1000/min",
+            "SERVICE_SEARCH_THROTTLE_RATE": "5000/min",
             "MEDIA_PUBLIC_URL": "http://127.0.0.1:8001/media/",
             "DJANGO_MEDIA_ROOT": str(directory / "media"),
         }
@@ -57,11 +62,19 @@ with TemporaryDirectory(prefix="ecom-e2e-") as temporary:
             ["seed"],
             ["shell", "-c", (
                 "from django.contrib.auth import get_user_model; "
+                "from django.contrib.auth.models import Group; "
                 "get_user_model().objects.create_user("
-                "username='e2e-staff', password='E2E-Staff-451!', is_staff=True)"
+                "username='e2e-staff', password='E2E-Staff-451!', is_staff=True"
+                ").groups.add(Group.objects.get(name='Marketplace operations'))"
+            )],
+            ["seed_services", "--provider-user", "e2e-staff", "--demo-accounts"],
+            ["shell", "-c", (
+                "from services.models import Listing; "
+                "Listing.objects.filter(slug='spoke-house-cleaning').update(offers_in_home=True)"
             )],
             ["runserver", "127.0.0.1:8001", "--noreload"],
         ):
             subprocess.run(
                 [sys.executable, "manage.py", *command], cwd=BACKEND, env=env, check=True
             )
+        STATE.unlink(missing_ok=True)

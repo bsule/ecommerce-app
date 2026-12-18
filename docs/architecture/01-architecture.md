@@ -20,11 +20,17 @@
                 │ server-to-server HTTP, Authorization: Bearer <access>, X-Cart-Token, X-Forwarded-For│
 ┌───────────────▼─────────────────────────────────────────────┐                                     │
 │ Django 5.2 + DRF (:8000)                                    │◄────────────────────────────────────┘
-│  apps: core, users, items, reviews, cart, orders            │
+│  apps: core, users, items, reviews, cart, orders, services  │
 │  SimpleJWT (blacklist), drf-spectacular, django-filter      │
 │  SQLite → (PG1) Postgres                                    │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+A separate worker process, `manage.py run_service_jobs --interval 30`, shares the
+Django database. It expires marketplace requests, delivers queued appointment
+emails with retries, imports calendar files and writes a heartbeat. Marketplace
+booking guarantees, such as non-overlapping appointments, rely on PostgreSQL
+exclusion constraints.
 
 **Key principle:** the browser only ever talks to the Start server (plus loading images from Django media). All Django calls happen on the Start server inside server functions. That gives us:
 - JWTs never exposed to JS (XSS can't steal them).
@@ -53,6 +59,8 @@ ecommerce-app/
 │   ├── reviews/                  # NEW
 │   ├── cart/
 │   ├── orders/                   # NEW
+│   ├── services/                 # Localstead marketplace: providers, listings, availability,
+│   │                             # bookings, quotes, payments, reviews, staff queues, worker commands
 │   ├── seed_media/               # committed source images for seeding
 │   ├── media/                    # gitignored, created by seed
 │   ├── schema.yml                # generated OpenAPI (committed)
@@ -109,11 +117,15 @@ DATABASE_URL=sqlite:///db.sqlite3
 MEDIA_PUBLIC_URL=http://127.0.0.1:8000/media/
 TRUSTED_PROXY_COUNT=1            # Start server is the proxy; used for X-Forwarded-For
 ```
+Marketplace settings, such as the fee, throttles, worker staleness, email and
+Stripe test keys, are listed with their defaults at the end of
+`backend/.env.example`.
 
 ### Frontend `.env` (see `frontend/web/.env.example`) — **server-only** (no `VITE_` prefix)
 ```
 DJANGO_API_URL=http://127.0.0.1:8000
 COOKIE_SECURE=false
+SERVICES_HOME=true               # optional: make /services the homepage (/?shop=true keeps retail)
 ```
 Read `process.env.*` **inside** handlers/middleware, never at module top level.
 
@@ -126,7 +138,8 @@ make dev-web        # cd frontend/web && npm run dev
 make seed           # uv run python manage.py seed --reset
 make schema         # export backend/schema.yml + npm run gen:api
 make check          # backend: ruff, manage.py check, pytest, schema --validate; web: lint, typecheck, vitest, build
-make e2e            # Playwright (spins up both servers)
+make e2e            # Playwright (Django :8001 + storefront :3001 + services-home build :3002)
+make marketplace-demo  # migrate + seed_services --demo-accounts (one account per marketplace role)
 ```
 
 ## 4. Approved dependencies
@@ -164,6 +177,22 @@ make e2e            # Playwright (spins up both servers)
 | `/admin/*` | `admin/*` | `false` | — | S1 (stretch) |
 | `/sitemap.xml`, `/robots.txt` | server routes | — | — | Q3 |
 | `/api/health` | `api/health.ts` server route | — | — | P0-2 |
+
+**Localstead marketplace** (`src/routes/services*`), all under the `services.tsx` layout:
+
+| URL | File | Notes |
+|---|---|---|
+| `/services` | `services/index.tsx` | Discovery: ZIP, query, category, price, mode, date and page in the URL |
+| `/services/$slug` | `services/$slug.tsx` | Listing, terms, verified reviews, report listing |
+| `/services/$slug/book` | `services/$slug.book.tsx` | `ssr: 'data-only'`. `?date=&start=` survive sign-in, notes are kept in sessionStorage. |
+| `/services/appointments` | `services/appointments.tsx` | Customer appointments, actions, payment, review, notification settings |
+| `/services/jobs` | `services/jobs.tsx` | Job posts and quotes (customer and provider views) |
+| `/services/apply` | `services/apply.tsx` | Provider application: draft, submit, revise |
+| `/services/workspace`, `/services/workspace/$provider` | `services/workspace/*` | Role-gated listings, calendar, coverage, team, payouts, requests |
+| `/services/workspace/$provider/preview/$listing` | `services/workspace/$provider_.preview.$listing.tsx` | Customer view before publishing |
+| `/services/workspace/$provider/calendar` | `services/workspace/$provider.calendar.ts` | Server route: private .ics export |
+| `/services/staff` | `services/staff.tsx` | Staff queues (`?queue=&show=&q=`) and worker health |
+| `/services/login`, `/signup`, `/forgot-password`, `/reset-password` | `services/*.tsx` | Branded account and recovery screens. Redirects are allow-listed in `lib/auth-redirect.ts`. |
 
 `_authed` is a pathless layout whose `beforeLoad` throws `redirect({ to: '/login', search: { redirect: location.href } })` when `context.session.user` is null.
 

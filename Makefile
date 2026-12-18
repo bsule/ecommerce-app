@@ -1,4 +1,4 @@
-.PHONY: setup dev dev-backend dev-web seed schema check check-backend check-web e2e
+.PHONY: setup dev dev-backend dev-web seed schema check check-backend check-web e2e marketplace-demo
 
 setup:
 	cd backend && uv sync --locked && uv run python manage.py migrate && uv run python manage.py seed
@@ -15,6 +15,9 @@ dev-web:
 
 seed:
 	cd backend && uv run python manage.py seed --reset
+
+marketplace-demo:
+	cd backend && uv run python manage.py migrate && uv run python manage.py seed_services --demo-accounts
 
 schema:
 	cd backend && uv run python manage.py spectacular --file schema.yml --validate --fail-on-warn

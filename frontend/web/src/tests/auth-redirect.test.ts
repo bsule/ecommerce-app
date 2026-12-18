@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { authSearch } from '@/lib/auth-redirect'
+import { authSearch, marketplaceAuthSearch } from '@/lib/auth-redirect'
 import { errorMessage } from '@/lib/api/errors'
 
 test('accepts only known local post-sign-in destinations', () => {
@@ -16,6 +16,19 @@ test('accepts only known local post-sign-in destinations', () => {
     '/admin?outside=1',
   ]) {
     expect(authSearch.parse({ redirect }).redirect).toBeUndefined()
+  }
+})
+
+test('keeps a chosen appointment time through marketplace sign-in', () => {
+  const kept =
+    '/services/spoke-house-cleaning/book?date=2027-01-04&start=2027-01-04T17%3A00%3A00Z'
+  expect(marketplaceAuthSearch.parse({ redirect: kept }).redirect).toBe(kept)
+  for (const redirect of [
+    '/services/x/book?date=2027-01-04&start=//evil.example',
+    '/services/x/book?next=https://evil.example',
+    '/services/x/book#start',
+  ]) {
+    expect(marketplaceAuthSearch.parse({ redirect }).redirect).toBeUndefined()
   }
 })
 

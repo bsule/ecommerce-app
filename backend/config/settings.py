@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "orders",
     "users.apps.UsersConfig",
     "items.apps.ItemsConfig",
+    "services",
     "cart.apps.CartConfig",
 ]
 
@@ -80,11 +81,14 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
+        "core.throttling.ScopedRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "600/min",
         "user": "1200/min",
         "auth": env("DJANGO_AUTH_THROTTLE_RATE", default="10/min"),
+        "service_write": env("SERVICE_WRITE_THROTTLE_RATE", default="60/min"),
+        "service_search": env("SERVICE_SEARCH_THROTTLE_RATE", default="300/min"),
     },
     "NUM_PROXIES": env.int("TRUSTED_PROXY_COUNT", default=1),
     "COERCE_DECIMAL_TO_STRING": True,
@@ -130,8 +134,16 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
+        "WorkerStateEnum": "services.worker_status.WORKER_STATES",
         "OrderStatus": "orders.models.Order.Status",
         "HealthStatus": ["ok", "unavailable"],
+        "DiscoveryStatus": ["ok", "no_coverage", "no_match", "no_availability"],
+        "BookingIssueKind": "services.models.BookingIssue.Kind",
+        "StaffReportKind": ["review", "listing"],
+        "ProviderApplicationStatus": "services.models.ProviderApplication.Status",
+        "BookingStatus": "services.models.Booking.Status",
+        "ServiceJobStatus": ["open", "booked", "closed", "expired"],
+        "ServiceOfferStatus": ["open", "withdrawn", "expired", "accepted", "closed"],
     },
 }
 
@@ -191,3 +203,37 @@ PAYMENTS_PROVIDER = env("PAYMENTS_PROVIDER", default="mock")
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
 STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
+
+EMAIL_BACKEND = env(
+    "DJANGO_EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = env("DJANGO_EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("DJANGO_EMAIL_PORT", default=25)
+EMAIL_HOST_USER = env("DJANGO_EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("DJANGO_EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("DJANGO_EMAIL_USE_TLS", default=False)
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", default="localstead@localhost")
+
+SERVICE_STRIPE_TEST_KEY = env("SERVICE_STRIPE_TEST_KEY", default="")
+SERVICE_STRIPE_WEBHOOK_SECRET = env("SERVICE_STRIPE_WEBHOOK_SECRET", default="")
+# Localstead keeps this share of each appointment, in basis points, when paying providers.
+SERVICE_PLATFORM_FEE_BPS = env.int("SERVICE_PLATFORM_FEE_BPS", default=1000)
+SERVICE_WEB_ORIGIN = env("SERVICE_WEB_ORIGIN", default="http://localhost:3000")
+
+# Structured enough to grep; ids only, never addresses, notes or payment details.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+    },
+    "loggers": {
+        "services": {"handlers": ["console"], "level": env("SERVICE_LOG_LEVEL", default="INFO")},
+    },
+}
+# A worker that has not checked in for this long is reported as stale.
+SERVICE_WORKER_STALE_MINUTES = env.int("SERVICE_WORKER_STALE_MINUTES", default=10)

@@ -12,3 +12,4 @@ frontend/web/.tanstack/
 frontend/web/dist/
 playwright-report/
 test-results/
+frontend/web/.e2e-database

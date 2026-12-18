@@ -7,6 +7,7 @@ import {
   MessageSquareQuote,
   PenLine,
 } from 'lucide-react'
+import { z } from 'zod'
 import { EmptyState, PageHeader } from '@/components/MarketplacePage'
 import {
   acceptOffer,
@@ -18,6 +19,10 @@ import {
 } from '@/lib/service-jobs'
 import { servicePrice } from '@/lib/services'
 import { appointmentTime } from '@/lib/appointments'
+
+const jobsSearch = z.object({
+  category: z.string().trim().max(60).optional().catch(undefined),
+})
 
 const jobStatus = {
   open: 'Open for offers',
@@ -35,13 +40,16 @@ const offerStatus = {
 } as const
 
 export const Route = createFileRoute('/services/jobs')({
-  loader: () => loadJobs(),
+  validateSearch: jobsSearch,
+  loaderDeps: ({ search }) => ({ category: search.category }),
+  loader: ({ deps }) => loadJobs({ data: deps.category }),
   head: () => ({ meta: [{ title: 'Jobs and quotes | Localstead' }] }),
   component: Jobs,
 })
 
 function Jobs() {
   const { jobs, matching } = Route.useLoaderData()
+  const { category } = Route.useSearch()
   const router = useRouter()
   const post = useMutation({
     mutationFn: postJob,
@@ -101,7 +109,9 @@ function Jobs() {
               <label>
                 Service category
                 <input
+                  key={category ?? 'empty'}
                   name="category"
+                  defaultValue={category}
                   required
                   maxLength={60}
                   placeholder="Bike cleaning"

@@ -4,36 +4,43 @@ import { redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 import { sessionClient } from '@/server/session.server'
 
-export const loadJobs = createServerFn().handler(async () => {
-  const api = await sessionClient()
-  const [own, matching] = await Promise.all([
-    api.GET('/api/service-jobs/'),
-    api.GET('/api/service-jobs/matching/'),
-  ])
-  if (own.response.status === 401)
-    throw redirect({
-      to: '/services/login',
-      search: { redirect: '/services/jobs' },
-    })
-  if (!own.data || !matching.data) throw new Error('Jobs could not be loaded.')
-  const jobs = await Promise.all(
-    own.data.map(async (job) => {
-      const result = await api.GET('/api/service-jobs/{id}/offers/', {
-        params: { path: { id: job.id } },
+export const loadJobs = createServerFn()
+  .validator(z.string().trim().max(60).optional())
+  .handler(async ({ data: category }) => {
+    const api = await sessionClient()
+    const [own, matching] = await Promise.all([
+      api.GET('/api/service-jobs/'),
+      api.GET('/api/service-jobs/matching/'),
+    ])
+    if (own.response.status === 401)
+      throw redirect({
+        to: '/services/login',
+        search: {
+          redirect: category
+            ? `/services/jobs?category=${encodeURIComponent(category)}`
+            : '/services/jobs',
+        },
       })
-      return { ...job, offers: result.data ?? [] }
-    }),
-  )
-  const matchingJobs = await Promise.all(
-    matching.data.map(async (job) => {
-      const result = await api.GET('/api/service-jobs/{id}/offers/', {
-        params: { path: { id: job.id } },
-      })
-      return { ...job, offers: result.data ?? [] }
-    }),
-  )
-  return { jobs, matching: matchingJobs }
-})
+    if (!own.data || !matching.data)
+      throw new Error('Jobs could not be loaded.')
+    const jobs = await Promise.all(
+      own.data.map(async (job) => {
+        const result = await api.GET('/api/service-jobs/{id}/offers/', {
+          params: { path: { id: job.id } },
+        })
+        return { ...job, offers: result.data ?? [] }
+      }),
+    )
+    const matchingJobs = await Promise.all(
+      matching.data.map(async (job) => {
+        const result = await api.GET('/api/service-jobs/{id}/offers/', {
+          params: { path: { id: job.id } },
+        })
+        return { ...job, offers: result.data ?? [] }
+      }),
+    )
+    return { jobs, matching: matchingJobs }
+  })
 
 export const postJob = createServerFn({ method: 'POST' })
   .validator(

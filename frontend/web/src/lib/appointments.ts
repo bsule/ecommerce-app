@@ -212,12 +212,62 @@ export function dayKey(offset = 0, timeZone = 'UTC') {
   return date.toISOString().slice(0, 10)
 }
 
+export function dayInZone(value: string, timeZone: string) {
+  return new Intl.DateTimeFormat('sv-SE', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone,
+  }).format(new Date(value))
+}
+
 export function appointmentTime(value: string, timeZone: string) {
   return new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone,
   }).format(new Date(value))
+}
+
+export function appointmentClock(value: string, timeZone: string) {
+  return new Intl.DateTimeFormat('en-US', {
+    timeStyle: 'short',
+    timeZone,
+  }).format(new Date(value))
+}
+
+export function formatTimeZoneShort(timeZone: string) {
+  try {
+    return (
+      new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        timeZoneName: 'short',
+      })
+        .formatToParts(new Date())
+        .find((part) => part.type === 'timeZoneName')?.value ?? timeZone
+    )
+  } catch {
+    return timeZone
+  }
+}
+
+export function formatTimeZone(timeZone: string) {
+  try {
+    const now = new Date()
+    const generic = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      timeZoneName: 'longGeneric',
+    })
+      .formatToParts(now)
+      .find((part) => part.type === 'timeZoneName')?.value
+    const short = formatTimeZoneShort(timeZone)
+    if (generic && !generic.startsWith('GMT') && generic !== short) {
+      return `${generic} (${short})`
+    }
+    return short
+  } catch {
+    return timeZone
+  }
 }
 
 export const saveListing = createServerFn({ method: 'POST' })

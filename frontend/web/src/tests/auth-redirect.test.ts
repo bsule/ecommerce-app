@@ -23,10 +23,16 @@ test('keeps a chosen appointment time through marketplace sign-in', () => {
   const kept =
     '/services/spoke-house-cleaning/book?date=2027-01-04&start=2027-01-04T17%3A00%3A00Z'
   expect(marketplaceAuthSearch.parse({ redirect: kept }).redirect).toBe(kept)
+  expect(
+    marketplaceAuthSearch.parse({
+      redirect: '/services/jobs?category=Bike%20cleaning',
+    }).redirect,
+  ).toBe('/services/jobs?category=Bike%20cleaning')
   for (const redirect of [
     '/services/x/book?date=2027-01-04&start=//evil.example',
     '/services/x/book?next=https://evil.example',
     '/services/x/book#start',
+    '/services/jobs?category=//evil.example',
   ]) {
     expect(marketplaceAuthSearch.parse({ redirect }).redirect).toBeUndefined()
   }

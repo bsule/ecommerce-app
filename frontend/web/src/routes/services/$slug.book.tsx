@@ -3,9 +3,13 @@ import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 import {
+  appointmentClock,
   appointmentTime,
   availability,
+  dayInZone,
   dayKey,
+  formatTimeZone,
+  formatTimeZoneShort,
   requestBooking,
 } from '@/lib/appointments'
 import { servicePrice, serviceQuery } from '@/lib/services'
@@ -21,6 +25,13 @@ const bookingSearch = z.object({
 })
 
 const notesKey = (slug: string) => `localstead:booking-notes:${slug}`
+
+function formatDayLabel(day: string) {
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T12:00:00Z`))
+}
 
 export const Route = createFileRoute('/services/$slug/book')({
   validateSearch: bookingSearch,
@@ -45,7 +56,14 @@ function BookingForm() {
   const { today, latest, signedIn } = Route.useLoaderData()
   const { data: service } = useSuspenseQuery(serviceQuery(slug))
   const navigate = useNavigate()
-  const [day, setDay] = useState(search.date ?? today)
+  const rawEarliestDay = service.earliest_start
+    ? dayInZone(service.earliest_start, service.timezone)
+    : ''
+  const earliestDay =
+    rawEarliestDay && rawEarliestDay >= today && rawEarliestDay <= latest
+      ? rawEarliestDay
+      : ''
+  const [day, setDay] = useState(search.date ?? (earliestDay || today))
   const [start, setStart] = useState(search.start ?? '')
   // Restores notes typed before a sign-in redirect. The form renders on the
   // client only (ssr: 'data-only'), so sessionStorage is available here.
@@ -114,21 +132,36 @@ function BookingForm() {
       }}
     >
       <h2>Choose a time</h2>
-      <label>
-        Date
-        <input
-          required
-          type="date"
-          min={today}
-          max={latest}
-          value={day}
-          onChange={(event) => {
-            setDay(event.target.value)
-            setStart('')
-            setKey('')
-          }}
-        />
-      </label>
+      <div className="market-date-row">
+        <label>
+          Date
+          <input
+            required
+            type="date"
+            min={today}
+            max={latest}
+            value={day}
+            onChange={(event) => {
+              setDay(event.target.value)
+              setStart('')
+              setKey('')
+            }}
+          />
+        </label>
+        {earliestDay && day !== earliestDay && (
+          <button
+            type="button"
+            className="market-link-button"
+            onClick={() => {
+              setDay(earliestDay)
+              setStart('')
+              setKey('')
+            }}
+          >
+            Jump to next opening ({formatDayLabel(earliestDay)})
+          </button>
+        )}
+      </div>
       <div aria-live="polite">
         {query.isFetching ? (
           <p role="status">Checking times…</p>
@@ -138,7 +171,10 @@ function BookingForm() {
           </p>
         ) : query.data?.starts.length ? (
           <fieldset className="market-slots">
-            <legend>Available times · {query.data.timezone}</legend>
+            <legend>
+              Available times · {formatDayLabel(day)} (
+              {formatTimeZoneShort(query.data.timezone)})
+            </legend>
             {query.data.starts.map((value) => (
               <label key={value}>
                 <input
@@ -151,12 +187,14 @@ function BookingForm() {
                     setKey('')
                   }}
                 />{' '}
-                {appointmentTime(value, query.data.timezone)}
+                <span>{appointmentClock(value, query.data.timezone)}</span>
               </label>
             ))}
           </fieldset>
         ) : (
-          <p>No times on this date. Try another day.</p>
+          <p className="market-slots-empty">
+            No times on this date. Try another day.
+          </p>
         )}
       </div>
       {stale && (
@@ -190,8 +228,8 @@ function BookingForm() {
           </li>
           <li>
             {selectable
-              ? `Requested time: ${appointmentTime(start, service.timezone)} (${service.timezone}).`
-              : `Times are shown in ${service.timezone}.`}
+              ? `Requested time: ${appointmentTime(start, service.timezone)} (${formatTimeZoneShort(service.timezone)}).`
+              : `Times are shown in ${formatTimeZone(service.timezone)}.`}
           </li>
           <li>
             This is a request. The provider has {deadlineHours} hours (or until

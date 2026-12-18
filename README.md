@@ -1,9 +1,11 @@
-# Ecom
+# Localstead
 
-Ecom is a TanStack Start app backed by Django REST Framework. It has two parts:
+Localstead is a TanStack Start app backed by Django REST Framework. It has two
+parts:
 
-- an electronics storefront at `/`
-- **Localstead**, a local services marketplace at `/services`
+- **Localstead**, a local services marketplace at `/services`, where customers
+  book nearby workshops and providers run their calendars
+- **Ecom**, an electronics storefront at `/`
 
 Local development uses SQLite by default, or PostgreSQL in Docker, with seeded
 demo products, workshops and accounts. Payments use built-in sandboxes or
@@ -59,7 +61,10 @@ flowchart LR
 - [Architecture](docs/architecture/01-architecture.md)
 - [API contract](docs/architecture/02-api-contract.md) (`backend/schema.yml` is the generated source of truth)
 - [Marketplace runbook](docs/marketplace-runbook.md) and [marketplace plan with acceptance record](docs/service-marketplace-plan.md)
-- [Design system](docs/architecture/06-design-system.md)
+- [Design system](docs/architecture/06-design-system.md), including the
+  [Localstead marketplace UI](docs/architecture/06-design-system.md#7-localstead-marketplace)
+- [AGENTS.md](AGENTS.md): conventions and gotchas for anyone, human or agent,
+  changing the code
 - [Catalog routes and query integration](frontend/web/src/lib/catalog.ts)
 - [Browser-local wishlist, compare and recent collections](frontend/web/src/lib/saved.ts)
 

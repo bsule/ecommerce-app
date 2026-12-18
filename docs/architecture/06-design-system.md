@@ -1,5 +1,8 @@
 # 06 — Design System & Page Designs
 
+Sections 1–6 cover the Ecom electronics store. Section 7 covers the Localstead
+marketplace, which has its own palette and components.
+
 ## 1. Direction: "Editorial tech"
 
 A calm, premium electronics store. Think product photography on soft neutral stages, a lot of whitespace, precise typography, and one confident accent color. Motion is subtle and has a purpose (it shows where things came from), never decorative.
@@ -228,3 +231,60 @@ Split screen: left 50% = `--color-stage` panel with a 3×3 collage of product im
 - Live regions: cart updates (`aria-live="polite"` "Added iPhone 15 to cart"), result count changes on filter.
 - Hit targets ≥ 40px on touch.
 - Images: product `alt` = product name (+ view); decorative images `alt=""`.
+
+## 7. Localstead marketplace
+
+Localstead is calm and practical: warm paper backgrounds, deep green actions,
+quiet text for secondary details, and generous spacing. All styles live in
+`frontend/web/src/styles/services.css`.
+
+### Palette
+
+Tokens are defined on `.market-palette` with `light-dark()`, so both themes come
+from one declaration. Popovers portal outside `.market`, so give their content
+the `market-palette` class.
+
+| Token | Use |
+|---|---|
+| `--paper` | Page background and form fields |
+| `--panel` | Cards, side cards, menus |
+| `--ink` / `--quiet` | Primary text / secondary text and icons |
+| `--edge` | Borders and dividers |
+| `--action` / `--action-text` | Primary buttons, active nav, focus rings |
+| `--amber`, `--info`, `--danger` | Status colours (requested, completed, cancelled or errors) |
+
+Never use the store's tokens (`--surface`, `--accent`, the purple accents) on
+marketplace pages.
+
+### Building blocks
+
+- **Page frame:** `MarketplaceHeader` (sticky pill nav and account menu) and the
+  footer come from the `services.tsx` layout. Pages start with `PageHeader`
+  (eyebrow, title, intro, actions) from `components/MarketplacePage.tsx`.
+- **Layout:** `.market-page-grid` gives a main column plus a sticky aside of
+  `.market-side-card`s. The provider workspace uses `WorkspaceSection` cards
+  in `.market-ws-grid`.
+- **Status:** `.market-status` pills coloured by `data-status` (`requested`,
+  `confirmed`, `completed`, `cancelled`, `draft`, …). Appointment cards pair a
+  pill with a date tile.
+- **Buttons:** `.market-button` (primary), `.market-button-quiet` (secondary,
+  destructive-but-reversible such as Decline), `.market-icon-button` (icon
+  plus `sr-only` text). Group them in `.market-button-row`, right-aligned.
+- **Forms:** `.market-form` with `.market-form-row` (`-3`, `-4` variants),
+  `fieldset` and `legend` for groups, `.market-check` for checkboxes,
+  `.market-hint` for help text. Selects use the themed SVG chevron.
+- **Messages:** `.market-banner` for errors, `.market-banner market-banner-ok`
+  for success, `EmptyState` for empty lists.
+- **Fold rows:** `<details className="market-listing-editor">` gives a row with
+  an animated plus/minus marker and an animated height. Motion is skipped when
+  `prefers-reduced-motion` is set.
+
+### Rules
+
+- No coloured stripe on the left edge of a card or callout (`border-left`
+  accents). Show status with a pill, an icon or a fully tinted box instead.
+- No hover underline on nav links, menu links or button-styled links.
+- Interactive controls respond immediately. Toggles update optimistically and
+  roll back on failure instead of disabling and dimming while they save.
+- Keep visible labels stable. E2E tests select controls by label and button
+  text, so rename them only together with the specs in `frontend/web/e2e/`.

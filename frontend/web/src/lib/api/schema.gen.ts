@@ -1423,6 +1423,7 @@ export interface components {
             readonly rebook: components["schemas"]["RebookOption"] | null;
             readonly staff_name: string | null;
             timezone: string;
+            /** Format: int64 */
             price_cents: number;
             status?: components["schemas"]["BookingStatus"];
             /** Format: date-time */
@@ -1431,6 +1432,7 @@ export interface components {
             end: string;
             /** Format: date-time */
             deadline: string;
+            /** Format: int64 */
             cancellation_hours?: number;
             /** Format: date-time */
             readonly cancel_by: string;
@@ -1861,6 +1863,7 @@ export interface components {
             image?: (string) | null;
             /** Format: decimal */
             unit_price: string;
+            /** Format: int64 */
             quantity: number;
             /** Format: decimal */
             line_total: string;
@@ -2023,6 +2026,7 @@ export interface components {
             duration_minutes?: number;
             buffer_before?: number;
             buffer_after?: number;
+            /** Format: int64 */
             notice_minutes?: number;
             horizon_days?: number;
             offers_in_home?: boolean;
@@ -2076,10 +2080,16 @@ export interface components {
             name_on_card: string;
         };
         PaymentSnapshot: {
+            /** Format: int64 */
             captured_cents: number;
+            /** Format: int64 */
             refunded_cents?: number;
-            /** @description Localstead's fee, kept when the provider is paid out. */
+            /**
+             * Format: int64
+             * @description Localstead's fee, kept when the provider is paid out.
+             */
             platform_fee_cents?: number;
+            /** Format: int64 */
             paid_out_cents?: number;
         };
         PaymentSummary: {
@@ -2147,6 +2157,7 @@ export interface components {
             duration_minutes: number;
             buffer_before?: number;
             buffer_after?: number;
+            /** Format: int64 */
             notice_minutes?: number;
             horizon_days?: number;
             offers_in_home?: boolean;
@@ -2174,6 +2185,7 @@ export interface components {
             duration_minutes: number;
             buffer_before?: number;
             buffer_after?: number;
+            /** Format: int64 */
             notice_minutes?: number;
             horizon_days?: number;
             offers_in_home?: boolean;
@@ -2188,6 +2200,7 @@ export interface components {
         };
         /** @description A verified review. Booking identifiers, notes and contact details never appear here. */
         PublicReview: {
+            /** Format: int64 */
             rating: number;
             comment?: string;
             service: string;
@@ -2335,8 +2348,11 @@ export interface components {
             scope: string;
             /** @description One exclusion per line. */
             exclusions?: string;
+            /** Format: int64 */
             price_cents: number;
+            /** Format: int64 */
             duration_minutes: number;
+            /** Format: int64 */
             cancellation_hours?: number;
             offers_in_home?: boolean;
             provider: string;
@@ -2391,6 +2407,7 @@ export interface components {
             operating_mode?: components["schemas"]["OperatingModeEnum"];
             zip_codes: string[];
             status?: components["schemas"]["ProviderApplicationStatus"];
+            /** Format: int64 */
             revision?: number;
             reason?: string;
             /** Format: date-time */
@@ -2406,6 +2423,7 @@ export interface components {
             /** Format: date-time */
             start: string;
             timezone: string;
+            /** Format: int64 */
             price_cents: number;
             readonly in_home: boolean;
             issues: components["schemas"]["StaffIssue"][];

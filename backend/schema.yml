@@ -3176,8 +3176,9 @@ components:
           type: string
         price_cents:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         status:
           $ref: '#/components/schemas/BookingStatus'
         start:
@@ -3191,8 +3192,9 @@ components:
           format: date-time
         cancellation_hours:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         cancel_by:
           type: string
           format: date-time
@@ -4471,8 +4473,9 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         line_total:
           type: string
           format: decimal
@@ -4834,8 +4837,9 @@ components:
           minimum: 0
         notice_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         horizon_days:
           type: integer
           maximum: 60
@@ -4961,21 +4965,25 @@ components:
       properties:
         captured_cents:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         refunded_cents:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         platform_fee_cents:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
           description: Localstead's fee, kept when the provider is paid out.
         paid_out_cents:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
       required:
       - captured_cents
     PaymentSummary:
@@ -5132,8 +5140,9 @@ components:
           minimum: 0
         notice_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         horizon_days:
           type: integer
           maximum: 60
@@ -5212,8 +5221,9 @@ components:
           minimum: 0
         notice_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         horizon_days:
           type: integer
           maximum: 60
@@ -5257,8 +5267,9 @@ components:
       properties:
         rating:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         comment:
           type: string
           maxLength: 1500
@@ -5627,16 +5638,19 @@ components:
           description: One exclusion per line.
         price_cents:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         duration_minutes:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         cancellation_hours:
           type: integer
-          maximum: 32767
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         offers_in_home:
           type: boolean
         provider:
@@ -5758,8 +5772,9 @@ components:
           $ref: '#/components/schemas/ProviderApplicationStatus'
         revision:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         reason:
           type: string
         updated_at:
@@ -5804,8 +5819,9 @@ components:
           type: string
         price_cents:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         in_home:
           type: boolean
           readOnly: true

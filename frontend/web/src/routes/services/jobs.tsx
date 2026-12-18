@@ -1,5 +1,11 @@
+import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router'
 import {
   BriefcaseBusiness,
   Home,
@@ -24,11 +30,13 @@ const jobsSearch = z.object({
   category: z.string().trim().max(60).optional().catch(undefined),
 })
 
+const draftKey = 'localstead:quote-draft'
+
 const jobStatus = {
   open: 'Open for offers',
   booked: 'Booked',
   closed: 'Closed',
-  expired: 'Expired — no offer was accepted',
+  expired: 'Expired without an accepted offer',
 } as const
 
 const offerStatus = {
@@ -43,14 +51,47 @@ export const Route = createFileRoute('/services/jobs')({
   validateSearch: jobsSearch,
   loaderDeps: ({ search }) => ({ category: search.category }),
   loader: ({ deps }) => loadJobs({ data: deps.category }),
-  head: () => ({ meta: [{ title: 'Jobs and quotes | Localstead' }] }),
+  head: () => ({ meta: [{ title: 'Request a quote | Localstead' }] }),
   component: Jobs,
 })
 
 function Jobs() {
-  const { jobs, matching } = Route.useLoaderData()
-  const { category } = Route.useSearch()
+  const { signedIn, jobs, matching } = Route.useLoaderData()
+  const { category: initialCategory } = Route.useSearch()
   const router = useRouter()
+  const navigate = useNavigate()
+  const [categoryValue, setCategoryValue] = useState(initialCategory ?? '')
+  const [zipValue, setZipValue] = useState('')
+  const [scopeValue, setScopeValue] = useState('')
+  const [addressValue, setAddressValue] = useState('')
+
+  useEffect(() => {
+    let active = true
+    queueMicrotask(() => {
+      if (!active) return
+      try {
+        const raw = window.sessionStorage.getItem(draftKey)
+        if (!raw) return
+        window.sessionStorage.removeItem(draftKey)
+        const saved = JSON.parse(raw) as Partial<{
+          category: string
+          zip: string
+          scope: string
+          address: string
+        }>
+        if (saved.category) setCategoryValue(saved.category)
+        if (saved.zip) setZipValue(saved.zip)
+        if (saved.scope) setScopeValue(saved.scope)
+        if (saved.address) setAddressValue(saved.address)
+      } catch {
+        // Ignore malformed draft
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const post = useMutation({
     mutationFn: postJob,
     onSuccess: () => router.invalidate(),
@@ -71,12 +112,17 @@ function Jobs() {
     mutationFn: withdrawOffer,
     onSuccess: () => router.invalidate(),
   })
+
+  const quoteRedirect = initialCategory
+    ? `/services/jobs?category=${encodeURIComponent(initialCategory)}`
+    : '/services/jobs'
+
   return (
     <main className="market-main market-page">
       <PageHeader
         eyebrow="Quotes"
-        title="Jobs and quotes"
-        intro="Describe the work once and get private offers from nearby workshops. Accept the one that suits you and it’s booked."
+        title="Request a quote"
+        intro="Describe what you need once and compare private offers from nearby workshops. Pick the one that fits and it’s booked."
       />
       {(close.isError || withdraw.isError) && (
         <p role="alert" className="market-banner">
@@ -85,23 +131,44 @@ function Jobs() {
       )}
       <div className="market-page-grid">
         <section className="market-card market-form-card">
-          <h2>Request a quote</h2>
+          <h2>Describe your job</h2>
           <form
             className="market-form"
             onSubmit={(event) => {
               event.preventDefault()
-              const form = event.currentTarget
-              const data = new FormData(form)
+              if (!signedIn) {
+                window.sessionStorage.setItem(
+                  draftKey,
+                  JSON.stringify({
+                    category: categoryValue,
+                    zip: zipValue,
+                    scope: scopeValue,
+                    address: addressValue,
+                  }),
+                )
+                void navigate({
+                  to: '/services/login',
+                  search: { redirect: quoteRedirect },
+                })
+                return
+              }
               post.mutate(
                 {
                   data: {
-                    zip_code: String(data.get('zip')),
-                    service_address: String(data.get('address')),
-                    category: String(data.get('category')),
-                    scope: String(data.get('scope')),
+                    zip_code: zipValue,
+                    service_address: addressValue,
+                    category: categoryValue,
+                    scope: scopeValue,
                   },
                 },
-                { onSuccess: (error) => !error && form.reset() },
+                {
+                  onSuccess: (error) => {
+                    if (error) return
+                    setZipValue('')
+                    setScopeValue('')
+                    setAddressValue('')
+                  },
+                },
               )
             }}
           >
@@ -109,9 +176,9 @@ function Jobs() {
               <label>
                 Service category
                 <input
-                  key={category ?? 'empty'}
                   name="category"
-                  defaultValue={category}
+                  value={categoryValue}
+                  onChange={(event) => setCategoryValue(event.target.value)}
                   required
                   maxLength={60}
                   placeholder="Bike cleaning"
@@ -121,6 +188,8 @@ function Jobs() {
                 ZIP code
                 <input
                   name="zip"
+                  value={zipValue}
+                  onChange={(event) => setZipValue(event.target.value)}
                   pattern="[0-9]{5}"
                   inputMode="numeric"
                   autoComplete="postal-code"
@@ -133,16 +202,20 @@ function Jobs() {
               What do you need done?
               <textarea
                 name="scope"
+                value={scopeValue}
+                onChange={(event) => setScopeValue(event.target.value)}
                 required
                 maxLength={2000}
                 rows={5}
-                placeholder="For example: road bike, full drivetrain clean and a brake check. Free most weekday evenings."
+                placeholder="Road bike needs a full drivetrain clean and a brake check. Free most weekday evenings."
               />
             </label>
             <label>
               In-home service address (optional)
               <input
                 name="address"
+                value={addressValue}
+                onChange={(event) => setAddressValue(event.target.value)}
                 maxLength={240}
                 autoComplete="street-address"
                 aria-describedby="address-hint"
@@ -166,7 +239,7 @@ function Jobs() {
               className="market-button market-form-submit"
               disabled={post.isPending}
             >
-              Post job
+              {signedIn ? 'Post job' : 'Sign in to post'}
             </button>
           </form>
         </section>
@@ -202,7 +275,8 @@ function Jobs() {
 
       <section className="market-section" aria-labelledby="my-jobs">
         <h2 id="my-jobs" className="market-heading">
-          My job posts <span className="market-count">{jobs.length}</span>
+          My job posts{' '}
+          {signedIn && <span className="market-count">{jobs.length}</span>}
         </h2>
         {(accept.data || accept.isError) && (
           <p role="alert" className="market-banner">
@@ -210,10 +284,39 @@ function Jobs() {
               'This offer may have changed. Review the latest offers and try again.'}
           </p>
         )}
-        {!jobs.length && (
-          <EmptyState Icon={BriefcaseBusiness} title="No job posts yet">
-            Post a job above and offers from nearby workshops will appear here.
+        {!signedIn ? (
+          <EmptyState
+            Icon={BriefcaseBusiness}
+            title="Track your quote requests"
+            actions={
+              <>
+                <Link
+                  to="/services/login"
+                  search={{ redirect: quoteRedirect }}
+                  className="market-button"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/services/signup"
+                  search={{ redirect: quoteRedirect }}
+                  className="market-button-quiet"
+                >
+                  Create account
+                </Link>
+              </>
+            }
+          >
+            Sign in to view your job posts and compare offers from local
+            workshops.
           </EmptyState>
+        ) : (
+          !jobs.length && (
+            <EmptyState Icon={BriefcaseBusiness} title="No job posts yet">
+              Post a job above and offers from nearby workshops will appear
+              here.
+            </EmptyState>
+          )
         )}
         <div className="market-appointments">
           {jobs.map((job) => (

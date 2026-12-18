@@ -3,6 +3,7 @@ import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, Outlet, useMatch } from '@tanstack/react-router'
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   CalendarCheck2,
   CalendarDays,
@@ -69,6 +70,11 @@ function ServiceDetail() {
             <h1>{data.title}</h1>
             <p className="market-detail-lead">{data.description}</p>
           </header>
+          {isBooking && (
+            <div id="book" className="market-detail-booking">
+              <Outlet />
+            </div>
+          )}
           <section className="market-detail-section">
             <h2>What’s included</h2>
             <ul className="market-detail-list">
@@ -140,12 +146,19 @@ function ServiceDetail() {
                 to="/services"
                 search={{ category: data.category }}
                 hash="listings"
+                className="market-button-quiet"
               >
-                Browse more {data.category.toLowerCase()}
+                <span>Browse more {data.category.toLowerCase()}</span>
+                <ArrowRight size={15} aria-hidden="true" />
               </Link>
               {data.offers_in_home && (
-                <Link to="/services/jobs" search={{ category: data.category }}>
-                  Request an in-home quote
+                <Link
+                  to="/services/jobs"
+                  search={{ category: data.category }}
+                  className="market-button-quiet"
+                >
+                  <span>Request an in-home quote</span>
+                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               )}
             </div>
@@ -179,11 +192,6 @@ function ServiceDetail() {
               </li>
             </ul>
           </section>
-          {isBooking && (
-            <div id="book" className="market-detail-booking">
-              <Outlet />
-            </div>
-          )}
         </div>
         <aside className="market-detail-side">
           <div className="market-card market-booking-summary">

@@ -21,6 +21,7 @@ const publicPages = [
   `/services/spoke-house-cleaning/book?date=${bookingDay}`,
   '/services/login',
   '/services/signup',
+  '/services/jobs',
   '/services/forgot-password',
   '/services/reset-password?uid=x&token=y',
 ]

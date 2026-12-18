@@ -4,9 +4,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bike,
+  CalendarCheck2,
   Clock3,
   MapPin,
   Search,
+  Sparkles,
 } from 'lucide-react'
 import { appointmentTime } from '@/lib/appointments'
 import {
@@ -51,32 +53,29 @@ function Discovery() {
       <section className="market-hero">
         <div className="market-intro">
           <p className="market-location">
-            <MapPin size={16} /> San Francisco pilot
+            <MapPin size={16} aria-hidden="true" /> San Francisco pilot
           </p>
           <h1>
             Good work.
             <br />
-            Close to home.
+            <span>Close to home.</span>
           </h1>
           <p>
-            Find a nearby bike workshop for anything from a quick wash to a full
-            detail.
+            Pick a nearby workshop service at a clear price, or ask local shops
+            for a custom quote.
           </p>
           <form
             className="market-search"
-            key={JSON.stringify(search)}
+            key={`${search.q ?? ''}|${search.zip ?? ''}`}
             onSubmit={(event) => {
               event.preventDefault()
               const fields = new FormData(event.currentTarget)
-              const price = String(fields.get('max_price') ?? '')
               void navigate({
                 search: {
+                  ...search,
                   q: String(fields.get('q')).trim() || undefined,
-                  date: String(fields.get('date')) || undefined,
-                  zip: String(fields.get('zip')) || undefined,
-                  category: search.category,
-                  mode: search.mode,
-                  max_price: price ? Number(price) * 100 : undefined,
+                  zip: String(fields.get('zip')).trim() || undefined,
+                  page: undefined,
                 },
                 hash: 'listings',
               })
@@ -86,7 +85,7 @@ function Discovery() {
               Service
               <input
                 name="q"
-                placeholder="Bike cleaning"
+                placeholder="Bike cleaning or tune-up"
                 maxLength={100}
                 defaultValue={search.q}
               />
@@ -103,34 +102,50 @@ function Discovery() {
                 defaultValue={search.zip}
               />
             </label>
-            <label className="market-search-date">
-              Date (optional)
-              <input type="date" name="date" defaultValue={search.date} />
-            </label>
-            <label className="market-search-date market-search-price">
-              Max price (USD)
-              <input
-                type="number"
-                name="max_price"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                defaultValue={
-                  search.max_price !== undefined
-                    ? search.max_price / 100
-                    : undefined
-                }
-              />
-            </label>
             <button type="submit" className="market-button">
-              <Search size={18} /> Find services
+              <Search size={18} aria-hidden="true" /> Find services
             </button>
           </form>
+          <p className="market-hero-note">
+            Need an in-home visit or custom job?{' '}
+            <Link to="/services/jobs">Request a quote</Link>
+          </p>
         </div>
         <div className="market-photo" aria-hidden="true">
           <img src="/marketplace-workshop.webp" alt="" fetchPriority="high" />
         </div>
       </section>
+
+      <ol className="market-how" aria-label="How Localstead works">
+        <li>
+          <span className="market-how-icon" aria-hidden="true">
+            <Sparkles size={16} />
+          </span>
+          <div>
+            <strong>Pick a service or quote</strong>
+            <span>Book a fixed-price drop-off or request custom quotes.</span>
+          </div>
+        </li>
+        <li>
+          <span className="market-how-icon" aria-hidden="true">
+            <Clock3 size={16} />
+          </span>
+          <div>
+            <strong>Choose a day &amp; time</strong>
+            <span>Reserve an open slot without paying upfront.</span>
+          </div>
+        </li>
+        <li>
+          <span className="market-how-icon" aria-hidden="true">
+            <CalendarCheck2 size={16} />
+          </span>
+          <div>
+            <strong>Workshop confirms</strong>
+            <span>Get confirmation within 24 hours and drop your bike off.</span>
+          </div>
+        </li>
+      </ol>
+
       <section id="listings" className="market-listings" aria-busy={pending}>
         <div className="market-section-title">
           <h2>
@@ -178,7 +193,8 @@ function Discovery() {
                 <div className="market-card-meta">
                   <strong>{servicePrice.format(item.price_cents / 100)}</strong>
                   <span>
-                    <Clock3 size={15} /> {item.duration_minutes} min
+                    <Clock3 size={15} aria-hidden="true" />{' '}
+                    {item.duration_minutes} min
                   </span>
                 </div>
               </Link>
@@ -197,7 +213,7 @@ function Discovery() {
                 : emptyStates[data.status].body}
             </p>
             <Link to="/services" hash="listings">
-              Browse all services <ArrowRight size={16} />
+              Browse all services <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         )}
@@ -244,47 +260,109 @@ function Filters({
       search: { ...search, ...changes, page: undefined },
       hash: 'listings',
     })
+  const hasFilters = Boolean(
+    search.q ||
+      search.zip ||
+      search.category ||
+      search.mode ||
+      search.date ||
+      search.max_price !== undefined,
+  )
   return (
-    <div
-      className="market-actions market-filters"
-      role="group"
-      aria-label="Filters"
-    >
-      <label>
-        Category
-        <select
-          value={search.category ?? ''}
-          onChange={(event) =>
-            update({ category: event.target.value || undefined })
-          }
+    <div className="market-filter-bar">
+      {categories.length > 0 && (
+        <div
+          className="market-pills"
+          role="group"
+          aria-label="Categories"
         >
-          <option value="">All categories</option>
+          <button
+            type="button"
+            className="market-pill"
+            aria-pressed={!search.category}
+            onClick={() => update({ category: undefined })}
+          >
+            All
+          </button>
           {categories.map((category) => (
-            <option key={category} value={category}>
+            <button
+              key={category}
+              type="button"
+              className="market-pill"
+              aria-pressed={search.category === category}
+              onClick={() =>
+                update({
+                  category: search.category === category ? undefined : category,
+                })
+              }
+            >
               {category}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
-      <label>
-        Service type
-        <select
-          value={search.mode ?? ''}
-          onChange={(event) =>
-            update({
-              mode:
-                event.target.value === 'drop_off' ||
-                event.target.value === 'in_home'
-                  ? event.target.value
-                  : undefined,
-            })
-          }
-        >
-          <option value="">Any</option>
-          <option value="drop_off">Drop-off</option>
-          <option value="in_home">In-home quotes</option>
-        </select>
-      </label>
+        </div>
+      )}
+      <div
+        className="market-actions market-filters"
+        role="group"
+        aria-label="Filters"
+      >
+        <label>
+          Service type
+          <select
+            value={search.mode ?? ''}
+            onChange={(event) =>
+              update({
+                mode:
+                  event.target.value === 'drop_off' ||
+                  event.target.value === 'in_home'
+                    ? event.target.value
+                    : undefined,
+              })
+            }
+          >
+            <option value="">Any</option>
+            <option value="drop_off">Drop-off</option>
+            <option value="in_home">In-home quotes</option>
+          </select>
+        </label>
+        <label>
+          Date
+          <input
+            type="date"
+            value={search.date ?? ''}
+            onChange={(event) =>
+              update({ date: event.target.value || undefined })
+            }
+          />
+        </label>
+        <label className="market-filter-price">
+          Max price (USD)
+          <input
+            type="number"
+            min="0"
+            step="1"
+            inputMode="numeric"
+            placeholder="Any"
+            value={
+              search.max_price !== undefined ? search.max_price / 100 : ''
+            }
+            onChange={(event) => {
+              const raw = event.target.value.trim()
+              update({
+                max_price:
+                  raw && Number.isFinite(Number(raw))
+                    ? Math.max(0, Math.round(Number(raw) * 100))
+                    : undefined,
+              })
+            }}
+          />
+        </label>
+        {hasFilters && (
+          <Link to="/services" hash="listings" className="market-clear-link">
+            Clear filters
+          </Link>
+        )}
+      </div>
     </div>
   )
 }

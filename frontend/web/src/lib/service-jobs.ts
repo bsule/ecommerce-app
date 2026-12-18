@@ -1,26 +1,20 @@
 import { errorMessage } from '@/lib/api/errors'
 import { createServerFn } from '@tanstack/react-start'
-import { redirect } from '@tanstack/react-router'
 import { z } from 'zod'
 import { sessionClient } from '@/server/session.server'
 
 export const loadJobs = createServerFn()
   .validator(z.string().trim().max(60).optional())
-  .handler(async ({ data: category }) => {
+  .handler(async () => {
     const api = await sessionClient()
-    const [own, matching] = await Promise.all([
-      api.GET('/api/service-jobs/'),
-      api.GET('/api/service-jobs/matching/'),
-    ])
+    const own = await api.GET('/api/service-jobs/')
     if (own.response.status === 401)
-      throw redirect({
-        to: '/services/login',
-        search: {
-          redirect: category
-            ? `/services/jobs?category=${encodeURIComponent(category)}`
-            : '/services/jobs',
-        },
-      })
+      return {
+        signedIn: false as const,
+        jobs: [],
+        matching: [],
+      }
+    const matching = await api.GET('/api/service-jobs/matching/')
     if (!own.data || !matching.data)
       throw new Error('Jobs could not be loaded.')
     const jobs = await Promise.all(
@@ -39,7 +33,7 @@ export const loadJobs = createServerFn()
         return { ...job, offers: result.data ?? [] }
       }),
     )
-    return { jobs, matching: matchingJobs }
+    return { signedIn: true as const, jobs, matching: matchingJobs }
   })
 
 export const postJob = createServerFn({ method: 'POST' })

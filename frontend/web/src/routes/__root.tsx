@@ -24,10 +24,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { title: 'Ecom' },
       ],
-      links: [
-        { rel: 'stylesheet', href: style },
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-      ],
+      links: [{ rel: 'stylesheet', href: style }],
     }),
     shellComponent: RootDocument,
   },
@@ -43,6 +40,11 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang="en" data-theme={theme}>
       <head>
         <HeadContent />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          href={marketplace ? '/localstead-favicon.svg' : '/favicon.svg'}
+        />
       </head>
       <body>
         <a className="skip" href="#main">

@@ -107,7 +107,7 @@ function BookingForm() {
   if (send.data?.ok)
     return (
       <section className="market-card market-book-panel" aria-live="polite">
-        <h2>Request sent — not confirmed yet</h2>
+        <h2>Request sent</h2>
         <p>
           {service.provider} will confirm, decline or suggest another time
           within {deadlineHours} hours (or before the appointment, if sooner).
@@ -199,7 +199,7 @@ function BookingForm() {
       </div>
       {stale && (
         <p role="alert">
-          That time was just taken. Pick another time below — your notes are
+          That time was just taken. Pick another time below. Your notes are
           still here.
         </p>
       )}
@@ -218,26 +218,18 @@ function BookingForm() {
         <h3>Before you request</h3>
         <ul>
           <li>
-            Price: {servicePrice.format(service.price_cents / 100)}, paid to the
-            provider. Nothing is charged now.
+            {servicePrice.format(service.price_cents / 100)}, paid to{' '}
+            {service.provider}. You won’t be charged now.
           </li>
           <li>
-            {service.duration_minutes} minutes · Drop-off at {service.provider}{' '}
-            ({service.neighborhood}). Drop-off instructions are shared once the
-            appointment is confirmed.
-          </li>
-          <li>
+            {service.duration_minutes} min drop-off in {service.neighborhood} ·{' '}
             {selectable
-              ? `Requested time: ${appointmentTime(start, service.timezone)} (${formatTimeZoneShort(service.timezone)}).`
-              : `Times are shown in ${formatTimeZone(service.timezone)}.`}
+              ? `Requested for ${appointmentTime(start, service.timezone)} (${formatTimeZoneShort(service.timezone)}).`
+              : `Times in ${formatTimeZone(service.timezone)}.`}
           </li>
           <li>
-            This is a request. The provider has {deadlineHours} hours (or until
-            the start time, if sooner) to confirm it.
-          </li>
-          <li>
-            Free cancellation until {service.cancellation_hours} hours before
-            the start.
+            Confirmed within {deadlineHours} hours (or before start) · Free
+            cancellation up to {service.cancellation_hours}h before.
           </li>
         </ul>
       </section>

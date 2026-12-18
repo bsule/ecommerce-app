@@ -41,21 +41,15 @@ const links = [
   },
   {
     to: '/services/jobs',
-    label: 'Jobs and quotes',
-    short: 'Quotes',
+    label: 'Request a quote',
+    short: 'Quote',
     Icon: BriefcaseBusiness,
   },
   {
     to: '/services/appointments',
-    label: 'My appointments',
+    label: 'My bookings',
     short: 'Bookings',
     Icon: CalendarDays,
-  },
-  {
-    to: '/services/workspace',
-    label: 'Provider workspace',
-    short: 'Workspace',
-    Icon: Store,
   },
 ] as const
 
@@ -144,7 +138,7 @@ function AccountMenu({ viewer }: { viewer: NonNullable<Viewer> }) {
             <CalendarDays size={16} aria-hidden="true" /> My appointments
           </Link>
           <Link to="/services/jobs" onClick={() => setOpen(false)}>
-            <BriefcaseBusiness size={16} aria-hidden="true" /> Jobs and quotes
+            <BriefcaseBusiness size={16} aria-hidden="true" /> Request a quote
           </Link>
           <Link to="/services/workspace" onClick={() => setOpen(false)}>
             <Store size={16} aria-hidden="true" /> Provider workspace

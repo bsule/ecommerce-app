@@ -75,7 +75,7 @@ function nextStep(destination: string | undefined, signup: boolean) {
   if (path.startsWith('/services/staff'))
     return 'Next, you’ll go to the staff queues.'
   if (path.startsWith('/services/jobs'))
-    return 'Next, you’ll go to jobs and quotes.'
+    return 'Next, you’ll go back to your quote request.'
   if (path.startsWith('/services/appointments'))
     return 'Next, you’ll see your appointments.'
   return signup
